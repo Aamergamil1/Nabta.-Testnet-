@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nabta Afro - سوق زراعي متكامل</title>
+  <title>Nabta Afro - سوق زراعي متكامل (Testnet)</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Pi Network SDK (Testnet Sandbox) -->
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     :root {
       --primary: #8E44AD;
@@ -60,20 +62,20 @@
     }
 
     .top-header .logo {
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 800;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
     }
 
     .back-btn {
       position: absolute;
-      right: 16px;
+      right: 14px;
       background: rgba(255, 255, 255, 0.2);
       border: none;
       color: #FFFFFF;
-      padding: 5px 12px;
+      padding: 5px 11px;
       border-radius: 20px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: none;
@@ -86,6 +88,29 @@
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.35);
       border-radius: 16px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pi-wallet-bar {
+      background: #f3eaf8;
+      border-bottom: 1px solid #e3d1ee;
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .pi-connect-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
       padding: 4px 10px;
       font-size: 11px;
       font-weight: 800;
@@ -148,7 +173,7 @@
     .filter-panel {
       display: none;
       background: #FFFFFF;
-      margin: 6px 16px 10px;
+      margin: 6px 16px 12px;
       padding: 14px;
       border-radius: 16px;
       border: 1px solid #e2d4ec;
@@ -204,6 +229,10 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .search-results-box {
+      padding: 0 16px 16px;
     }
 
     /* 2. فئات التصفح الرئيسية (6 فئات دائرية أفقية) */
@@ -273,21 +302,7 @@
       white-space: nowrap;
     }
 
-    /* 3. المحتوى الديناميكي - قائمة أفقية للمنتجات المميزة */
-    .horizontal-products {
-      display: flex;
-      gap: 14px;
-      overflow-x: auto;
-      padding: 6px 16px 16px;
-      scrollbar-width: none;
-    }
-
-    .horizontal-products::-webkit-scrollbar {
-      display: none;
-    }
-
     .product-card {
-      flex: 0 0 182px;
       background: var(--card-bg);
       border-radius: 16px;
       overflow: hidden;
@@ -299,7 +314,7 @@
 
     .product-img {
       width: 100%;
-      height: 112px;
+      height: 124px;
       background: linear-gradient(135deg, #eafaf1, #f5eef8);
       display: flex;
       align-items: center;
@@ -312,6 +327,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
     }
 
     .product-info {
@@ -453,11 +469,6 @@
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
       padding: 0 16px 20px;
-    }
-
-    .subpage-grid .product-card {
-      flex: unset;
-      width: 100%;
     }
 
     .auction-timer {
@@ -812,7 +823,13 @@
     <button class="orders-badge" id="ordersBadgeBtn" onclick="openOrdersModal()">🧾 طلباتي (<span id="ordersCount">0</span>)</button>
   </header>
 
-  <!-- ==================== الصفحة الرئيسية ==================== -->
+  <!-- شريط حالة محفظة Pi Testnet -->
+  <div class="pi-wallet-bar">
+    <span id="piWalletStatus">🧪 شبكة التست (Testnet): غير متصل</span>
+    <button type="button" class="pi-connect-btn" id="piConnectBtn" onclick="connectPiTestnet()">ربط محفظة Pi</button>
+  </div>
+
+  <!-- ==================== الصفحة الرئيسية (بدون منتجات مميزة لك) ==================== -->
   <main id="page-home" class="page active">
     <!-- شريط البحث وزر الفلترة -->
     <div class="search-wrapper">
@@ -845,22 +862,32 @@
             <option value="plants">🌱 النباتات</option>
             <option value="animals">🐄 الحيوانات</option>
             <option value="inputs">💧 المدخلات</option>
+            <option value="auctions">📣 المزادات</option>
             <option value="services">🛠️ الخدمات</option>
           </select>
         </div>
         <div>
-          <label class="form-label" for="filterMaxPrice">أقصى سعر (π)</label>
+          <label class="form-label" for="filterMaxPrice">أقصى سعر (Test π)</label>
           <input type="number" step="0.1" id="filterMaxPrice" class="form-control" placeholder="مثال: 100" oninput="applyFilters()">
         </div>
       </div>
       <div>
         <label class="form-label" for="filterLocation">الموقع الجغرافي</label>
-        <input type="text" id="filterLocation" class="form-control" placeholder="مثال: حدائق أكتوبر، الخرطوم..." oninput="applyFilters()">
+        <input type="text" id="filterLocation" class="form-control" placeholder="مثال: حدائق أكتوبر، الفيوم..." oninput="applyFilters()">
       </div>
       <div class="filter-actions">
         <button type="button" class="btn-apply-filter" onclick="toggleFilterPanel()">تطبيق</button>
         <button type="button" class="btn-reset-filter" onclick="resetFilters()">إعادة ضبط</button>
       </div>
+    </div>
+
+    <!-- نتائج البحث والتصفية (تظهر عند البحث أو الفلترة) -->
+    <div id="searchResultsSection" style="display:none;">
+      <div class="section-title">
+        <span>نتائج البحث والتصفية</span>
+        <span style="font-size:11.5px;color:var(--primary);cursor:pointer;" onclick="resetFilters()">مسح الكل</span>
+      </div>
+      <div class="subpage-grid" id="searchResultsGrid"></div>
     </div>
 
     <!-- 2. فئات التصفح الرئيسية (6 فئات دائرية أفقية) -->
@@ -900,23 +927,7 @@
         <span class="category-label">المجتمع</span>
       </div>
     </div>
-
-    <!-- 3. المحتوى الديناميكي: منتجات مميزة لك -->
-    <div class="section-title">
-      <span id="featuredSectionTitle">منتجات مميزة لك</span>
-      <span style="font-size: 12px; color: var(--primary); cursor: pointer;" onclick="navigateTo('featured-all')">عرض الكل</span>
-    </div>
-
-    <div class="horizontal-products" id="featuredList"></div>
   </main>
-
-  <!-- ==================== صفحة عرض كل المنتجات المميزة ==================== -->
-  <section id="page-featured-all" class="page">
-    <div class="subpage-header">
-      <h2 class="subpage-title">كل المنتجات المميزة ⭐</h2>
-    </div>
-    <div class="subpage-grid" id="grid-featured-all"></div>
-  </section>
 
   <!-- ==================== الصفحات الفرعية ==================== -->
   <section id="page-plants" class="page">
@@ -979,7 +990,7 @@
     <form class="form-card" id="productForm" onsubmit="handlePublish(event)">
       <div class="form-title">
         <span>نموذج رفع منتج جديد</span>
-        <span style="font-size: 11px; color: var(--primary);">الدفع بـ Pi</span>
+        <span style="font-size: 11px; color: var(--primary);">Testnet Pi</span>
       </div>
 
       <div class="form-group">
@@ -995,6 +1006,7 @@
             <option value="plants">🌱 النباتات</option>
             <option value="animals">🐄 الحيوانات</option>
             <option value="inputs">💧 المدخلات</option>
+            <option value="auctions">📣 المزادات</option>
             <option value="services">🛠️ الخدمات</option>
           </select>
         </div>
@@ -1012,7 +1024,7 @@
           <input type="number" id="prodQty" class="form-control" min="1" placeholder="مثال: 50" required>
         </div>
         <div>
-          <label class="form-label" for="prodPrice"><span>السعر (بـ Pi) *</span></label>
+          <label class="form-label" for="prodPrice"><span>السعر (Test π) *</span></label>
           <input type="number" step="0.01" min="0.01" id="prodPrice" class="form-control" placeholder="مثال: 12.5" required>
         </div>
       </div>
@@ -1100,14 +1112,14 @@
   </div>
 </div>
 
-<!-- نافذة إتمام الشراء بـ Pi -->
+<!-- نافذة إتمام الشراء بمحفظة Pi Testnet -->
 <div class="modal-backdrop" id="buyModal" onclick="closeModalById('buyModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
-      <h3 style="font-size: 16px; font-weight: 800; color: var(--secondary);">🛒 تأكيد شراء المنتج</h3>
+      <h3 style="font-size: 15.5px; font-weight: 800; color: var(--secondary);">🛒 الدفع بمحفظة Pi (Testnet)</h3>
       <button class="modal-close" onclick="closeModalById('buyModal')">✕</button>
     </div>
-    <form id="buyForm" onsubmit="confirmPurchase(event)">
+    <form id="buyForm" onsubmit="confirmPurchaseWithPi(event)">
       <div class="order-summary-box" id="buySummary"></div>
       <div class="form-group">
         <label class="form-label" for="buyQty"><span>الكمية المطلوبة *</span></label>
@@ -1118,10 +1130,12 @@
         <input type="text" id="buyAddress" class="form-control" placeholder="مثال: مساكن دهشور، حدائق أكتوبر" required>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;margin-bottom:12px;">
-        <span>الإجمالي المستحق:</span>
-        <span style="color:var(--secondary);" id="buyTotalPrice">0 π</span>
+        <span>الإجمالي المستحق (Testnet):</span>
+        <span style="color:var(--secondary);" id="buyTotalPrice">0 Test π</span>
       </div>
-      <button type="submit" class="btn-buy" style="width:100%;padding:10px;font-size:13.5px;">إتمام الشراء الآن بـ Pi</button>
+      <button type="submit" id="piPaySubmitBtn" class="btn-buy" style="width:100%;padding:10px;font-size:13px;">
+        π دفع بعملات التست (Pi Testnet)
+      </button>
     </form>
   </div>
 </div>
@@ -1130,7 +1144,7 @@
 <div class="modal-backdrop" id="ordersModal" onclick="closeModalById('ordersModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
-      <h3 style="font-size: 16px; font-weight: 800; color: var(--primary);">🧾 سجل مشترياتك</h3>
+      <h3 style="font-size: 16px; font-weight: 800; color: var(--primary);">🧾 سجل مشتريات Testnet</h3>
       <button class="modal-close" onclick="closeModalById('ordersModal')">✕</button>
     </div>
     <div id="ordersListBody" style="font-size: 12.5px; color: var(--text-main);"></div>
@@ -1138,15 +1152,157 @@
 </div>
 
 <script>
+  // نماذج منتجات بصور فوتوغرافية حقيقية من الفئات الخمس (النباتات، الحيوانات، المدخلات، المزادات، الخدمات)
   let catalogItems = [
-    { id: 1, name: "فول سوداني نقاوة", priceNum: 12.5, priceText: "12.5 π", category: "plants", chip: "البذور والحبوب", qty: "100 كجم", location: "حدائق أكتوبر", desc: "فول سوداني نقاوة ممتازة مفروز بعناية وجاهز للشحن.", icon: "🥜", images: [], video: null, featured: true },
-    { id: 2, name: "سماد عضوي مركز", priceNum: 8.0, priceText: "8.0 π", category: "inputs", chip: "الأسمدة والمبيدات", qty: "40 شيكارة", location: "الجيزة", desc: "سماد عضوي معالج غني بالعناصر الغذائية لرفع خصوبة التربة.", icon: "🧪", images: [], video: null, featured: true },
-    { id: 3, name: "عجل بلدي تسمين", priceNum: 450, priceText: "450 π", category: "animals", chip: "الماشية (أبقار، أغنام)", qty: "3 رؤوس", location: "الفيوم", desc: "عجل بلدي صحة ممتازة وتغذية طبيعية كاملة.", icon: "🐂", images: [], video: null, featured: true },
-    { id: 4, name: "بذور طماطم هجين", priceNum: 4.2, priceText: "4.2 π", category: "plants", chip: "البذور والحبوب", qty: "25 عبوة", location: "النوبارية", desc: "بذور عالية الإنتاجية ومقاومة للأمراض الشائعة.", icon: "🍅", images: [], video: null, featured: true },
-    { id: 5, name: "نظام ري بالتنقيط", priceNum: 35.0, priceText: "35.0 π", category: "inputs", chip: "معدات الري", qty: "10 أطقم", location: "حدائق أكتوبر", desc: "شبكة ري موفرة للمياه مناسبة للمزارع الصغيرة والمتوسطة.", icon: "🚿", images: [], video: null, featured: true },
-    { id: 6, name: "شاحنة نقل مبردة للمحاصيل", priceNum: 40.0, priceText: "40.0 π / رحلة", category: "services", chip: "النقل والشحن الزراعي", qty: "متاح يومياً", location: "القاهرة والجيزة", desc: "نقل آمن ومبرد للحفاظ على طزاجة الخضروات والفاكهة.", icon: "🚚", images: [], video: null, featured: false },
-    { id: 7, name: "دفعة 5 طن فول سوداني", priceNum: 1250, priceText: "1,250 π", category: "auctions", chip: "المزادات الحية النشطة", timer: "متبقي: 02:15:40", location: "الخرطوم", desc: "مزاد مباشر على دفعة تصدير عالية الجودة.", icon: "🥜", isAuction: true },
-    { id: 8, name: "أفضل موعد لزراعة القمح هذا الموسم؟", priceNum: 0, priceText: "34 مشاركة", category: "community", chip: "مناقشات المزارعين", location: "مجتمع Nabta Afro", desc: "شاركونا تجاربكم حول مواعيد الزراعة والري.", icon: "💬", isCommunity: true }
+    // 1. النباتات
+    {
+      id: 101,
+      name: "فول سوداني نقاوة محمص",
+      priceNum: 12.5,
+      priceText: "12.5 Test π",
+      category: "plants",
+      chip: "البذور والحبوب",
+      qty: "100 كجم",
+      location: "حدائق أكتوبر",
+      desc: "فول سوداني نقاوة ممتازة مفروز بعناية وجاهز للشحن.",
+      photo: "https://images.unsplash.com/photo-1589927986089-35812388d1f4?auto=format&fit=crop&w=600&q=75",
+      images: [],
+      video: null
+    },
+    {
+      id: 102,
+      name: "شتلات وطماطم مزرعة طازجة",
+      priceNum: 4.5,
+      priceText: "4.5 Test π",
+      category: "plants",
+      chip: "الفواكه والخضروات",
+      qty: "50 كجم",
+      location: "الفيوم",
+      desc: "محصول طماطم مزرعة طازج عالي الجودة.",
+      photo: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=600&q=75",
+      images: [],
+      video: null
+    },
+
+    // 2. الحيوانات
+    {
+      id: 201,
+      name: "أبقار ومواشي مرعى طبيعي",
+      priceNum: 450,
+      priceText: "450 Test π",
+      category: "animals",
+      chip: "الماشية (أبقار، أغنام)",
+      qty: "3 رؤوس",
+      location: "الجيزة",
+      desc: "مواشي بصحة ممتازة وتغذية طبيعية من المزرعة.",
+      photo: "https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=600&q=75",
+      images: [],
+      video: null
+    },
+    {
+      id: 202,
+      name: "عسل نحل طبيعي من المزرعة",
+      priceNum: 18,
+      priceText: "18 Test π",
+      category: "animals",
+      chip: "المنتجات الحيوانية",
+      qty: "20 عبوة",
+      location: "حدائق أكتوبر",
+      desc: "عسل طبيعي نقي معبأ حديثاً من المناحل.",
+      photo: "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=600&q=75",
+      images: [],
+      video: null
+    },
+
+    // 3. المدخلات
+    {
+      id: 301,
+      name: "منظومة ري بالتنقيط للمزارع",
+      priceNum: 35,
+      priceText: "35 Test π",
+      category: "inputs",
+      chip: "معدات الري",
+      qty: "12 طقم",
+      location: "النوبارية",
+      desc: "معدات ري موفرة للمياه لتوزيع منتظم على المحاصيل.",
+      photo: "https://images.unsplash.com/photo-1563514227147-6d2ff665a6a0?auto=format&fit=crop&w=600&q=75",
+      images: [],
+      video: null
+    },
+    {
+      id: 302,
+      name: "تربة زراعية وأسمدة عضوية",
+      priceNum: 9.5,
+      priceText: "9.5 Test π",
+      category: "inputs",
+      chip: "الأسمدة والمبيدات",
+      qty: "30 كيس",
+      location: "حدائق أكتوبر",
+      desc: "تربة غنية بالمواد العضوية لتعزيز نمو الجذور.",
+      photo: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=600&q=75",
+      images: [],
+      video: null
+    },
+
+    // 4. المزادات
+    {
+      id: 401,
+      name: "مزاد محصول حبوب موسمي",
+      priceNum: 850,
+      priceText: "850 Test π",
+      category: "auctions",
+      chip: "المزادات الحية النشطة",
+      timer: "متبقي: 01:40:15",
+      qty: "2 طن",
+      location: "الخرطوم",
+      desc: "مزاد مباشر على محصول حبوب مفروز وجاهز للتسليم.",
+      photo: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=600&q=75",
+      isAuction: true
+    },
+
+    // 5. الخدمات
+    {
+      id: 501,
+      name: "تأجير جرار ومعدات حرث زراعي",
+      priceNum: 40,
+      priceText: "40 Test π / يوم",
+      category: "services",
+      chip: "تأجير المعدات",
+      qty: "متاح يومياً",
+      location: "الجيزة",
+      desc: "خدمة حرث وتجهيز الأراضي الزراعية بمعدات حديثة.",
+      photo: "https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?auto=format&fit=crop&w=600&q=75",
+      images: [],
+      video: null
+    },
+    {
+      id: 502,
+      name: "نقل وشحن محاصيل زراعية",
+      priceNum: 55,
+      priceText: "55 Test π / رحلة",
+      category: "services",
+      chip: "النقل والشحن الزراعي",
+      qty: "متاح",
+      location: "حدائق أكتوبر",
+      desc: "نقل آمن وسريع للمنتجات الزراعية إلى الأسواق.",
+      photo: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=75",
+      images: [],
+      video: null
+    },
+
+    // المجتمع
+    {
+      id: 601,
+      name: "أفضل موعد لزراعة القمح هذا الموسم؟",
+      priceNum: 0,
+      priceText: "34 مشاركة",
+      category: "community",
+      chip: "مناقشات المزارعين",
+      location: "مجتمع Nabta Afro",
+      desc: "شاركونا تجاربكم حول مواعيد الزراعة والري.",
+      icon: "💬",
+      isCommunity: true
+    }
   ];
 
   const subpagesChips = {
@@ -1162,6 +1318,40 @@
   let activeChipByPage = {};
   let currentBuyingItem = null;
   let userOrders = [];
+  let piAuthenticatedUser = null;
+
+  // تهيئة Pi SDK في وضع التست (Sandbox Testnet)
+  (function initPiSDK() {
+    if (window.Pi && typeof window.Pi.init === "function") {
+      try {
+        window.Pi.init({ version: "2.0", sandbox: true });
+      } catch (e) {
+        console.warn("Pi init warning:", e);
+      }
+    }
+  })();
+
+  async function connectPiTestnet() {
+    const statusEl = document.getElementById("piWalletStatus");
+    const btnEl = document.getElementById("piConnectBtn");
+
+    if (window.Pi && typeof window.Pi.authenticate === "function") {
+      try {
+        const scopes = ["username", "payments"];
+        const auth = await window.Pi.authenticate(scopes, () => {});
+        piAuthenticatedUser = auth.user?.username || "PiTestUser";
+        statusEl.textContent = `🧪 Testnet متصل: @${piAuthenticatedUser}`;
+        btnEl.textContent = "متصل";
+        return;
+      } catch (err) {
+        console.warn("Pi auth fallback to testnet demo:", err);
+      }
+    }
+
+    piAuthenticatedUser = "Testnet_Demo_Wallet";
+    statusEl.textContent = `🧪 Testnet جاهز (@${piAuthenticatedUser})`;
+    btnEl.textContent = "جاهز";
+  }
 
   function getCategoryIcon(cat) {
     return { plants: "🌱", animals: "🐄", inputs: "💧", services: "🛠️", auctions: "📣", community: "🤝" }[cat] || "🌱";
@@ -1171,16 +1361,19 @@
     if (item.images && item.images.length > 0) {
       return `<img src="${item.images[0].dataUrl}" alt="${item.name}">`;
     }
+    if (item.photo) {
+      return `<img src="${item.photo}" alt="${item.name}" onerror="this.outerHTML='<span>${item.icon || getCategoryIcon(item.category)}</span>'">`;
+    }
     return `<span>${item.icon || getCategoryIcon(item.category)}</span>`;
   }
 
-  function buildProductCardHTML(item, horizontal = false) {
+  function buildProductCardHTML(item) {
     const encoded = encodeURIComponent(JSON.stringify(item));
     const canBuy = !item.isCommunity;
-    const buyLabel = item.isAuction ? "زايد الآن بـ Pi" : "شراء الآن";
+    const buyLabel = item.isAuction ? "زايد بـ Test π" : "شراء بـ Test π";
 
     return `
-      <div class="product-card" style="${horizontal ? '' : 'flex:unset;width:100%;'}">
+      <div class="product-card" style="flex:unset;width:100%;">
         <div class="product-img">${renderCardMedia(item)}</div>
         <div class="product-info">
           <div class="product-name">${item.name}</div>
@@ -1198,7 +1391,7 @@
     `;
   }
 
-  // البحث والتصفية الموحدة
+  // البحث والتصفية على الصفحة الرئيسية
   function toggleFilterPanel() {
     document.getElementById("filterPanel").classList.toggle("open");
   }
@@ -1218,13 +1411,18 @@
     const loc = document.getElementById("filterLocation").value.trim().toLowerCase();
 
     const isFiltering = Boolean(q || cat !== "all" || !isNaN(maxPriceVal) || loc);
-    document.getElementById("featuredSectionTitle").textContent = isFiltering ? "نتائج البحث والتصفية" : "منتجات مميزة لك";
+    const resultsSection = document.getElementById("searchResultsSection");
+    const resultsGrid = document.getElementById("searchResultsGrid");
 
-    const baseList = isFiltering
-      ? catalogItems.filter(i => !i.isCommunity)
-      : catalogItems.filter(i => i.featured);
+    if (!isFiltering) {
+      resultsSection.style.display = "none";
+      resultsGrid.innerHTML = "";
+      return;
+    }
 
-    const filtered = baseList.filter(item => {
+    resultsSection.style.display = "block";
+    const filtered = catalogItems.filter(item => {
+      if (item.isCommunity) return false;
       const matchSearch = !q ||
         item.name.toLowerCase().includes(q) ||
         (item.desc && item.desc.toLowerCase().includes(q)) ||
@@ -1235,18 +1433,12 @@
       return matchSearch && matchCat && matchPrice && matchLoc;
     });
 
-    const container = document.getElementById("featuredList");
     if (!filtered.length) {
-      container.innerHTML = `<div style="padding:12px;font-size:13px;color:var(--text-muted);">لا توجد منتجات مطابقة لمعايير البحث أو التصفية.</div>`;
+      resultsGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:16px;font-size:13px;color:var(--text-muted);">لا توجد منتجات مطابقة لمعايير البحث أو التصفية.</div>`;
       return;
     }
-    container.innerHTML = filtered.map(item => buildProductCardHTML(item, true)).join("");
-  }
 
-  function renderAllFeatured() {
-    const grid = document.getElementById("grid-featured-all");
-    const list = catalogItems.filter(i => !i.isCommunity);
-    grid.innerHTML = list.map(item => buildProductCardHTML(item, false)).join("");
+    resultsGrid.innerHTML = filtered.map(item => buildProductCardHTML(item)).join("");
   }
 
   // الصفحات الفرعية والشيبس
@@ -1281,7 +1473,7 @@
       return;
     }
 
-    grid.innerHTML = items.map(item => buildProductCardHTML(item, false)).join("");
+    grid.innerHTML = items.map(item => buildProductCardHTML(item)).join("");
   }
 
   // نافذة تفاصيل المنتج
@@ -1289,16 +1481,21 @@
     const item = JSON.parse(decodeURIComponent(encodedItem));
     document.getElementById("modalTitle").textContent = item.name;
 
-    const galleryHTML = item.images && item.images.length
-      ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">${item.images.map(im => `<img src="${im.dataUrl}" style="width:100%;height:75px;object-fit:cover;border-radius:8px;">`).join("")}</div>`
-      : `<div style="font-size:48px;text-align:center;padding:10px;background:#f8f9fa;border-radius:12px;margin-bottom:10px;">${item.icon || getCategoryIcon(item.category)}</div>`;
+    let galleryHTML = "";
+    if (item.images && item.images.length) {
+      galleryHTML = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">${item.images.map(im => `<img src="${im.dataUrl}" style="width:100%;height:75px;object-fit:cover;border-radius:8px;">`).join("")}</div>`;
+    } else if (item.photo) {
+      galleryHTML = `<div style="margin-bottom:10px;border-radius:12px;overflow:hidden;"><img src="${item.photo}" alt="${item.name}" style="width:100%;height:170px;object-fit:cover;display:block;"></div>`;
+    } else {
+      galleryHTML = `<div style="font-size:48px;text-align:center;padding:10px;background:#f8f9fa;border-radius:12px;margin-bottom:10px;">${item.icon || getCategoryIcon(item.category)}</div>`;
+    }
 
     const videoHTML = item.video
       ? `<div style="margin-top:10px;"><div style="font-weight:700;margin-bottom:4px;">🎬 فيديو المنتج (${item.video.duration} ثانية):</div><video src="${item.video.url}" controls playsinline style="width:100%;border-radius:10px;max-height:200px;background:#000;"></video></div>`
       : "";
 
     const buyBtnHTML = !item.isCommunity
-      ? `<button class="btn-buy" style="width:100%;padding:10px;margin-top:12px;font-size:13.5px;" onclick="closeModalById('productModal'); openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛒 شراء الآن (${item.priceText})</button>`
+      ? `<button class="btn-buy" style="width:100%;padding:10px;margin-top:12px;font-size:13px;" onclick="closeModalById('productModal'); openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛒 شراء بـ Test π (${item.priceText})</button>`
       : "";
 
     document.getElementById("modalBody").innerHTML = `
@@ -1314,7 +1511,7 @@
     document.getElementById("productModal").classList.add("open");
   }
 
-  // نافذة الشراء والطلبات
+  // نافذة الشراء والدفع بمحفظة Pi Testnet
   function openBuyModal(encodedItem) {
     currentBuyingItem = JSON.parse(decodeURIComponent(encodedItem));
     document.getElementById("buyQty").value = 1;
@@ -1322,6 +1519,7 @@
       <div><strong>المنتج:</strong> ${currentBuyingItem.name}</div>
       <div><strong>سعر الوحدة:</strong> ${currentBuyingItem.priceText}</div>
       <div><strong>الموقع:</strong> ${currentBuyingItem.location || "غير محدد"}</div>
+      <div style="font-size:11px;color:var(--primary);margin-top:3px;"><strong>الشبكة:</strong> Pi Testnet Sandbox</div>
     `;
     updateBuyTotal();
     document.getElementById("buyModal").classList.add("open");
@@ -1332,31 +1530,76 @@
     const qty = Math.max(1, parseInt(document.getElementById("buyQty").value || "1", 10));
     const unitPrice = parseFloat(currentBuyingItem.priceNum || 0);
     const total = (qty * unitPrice).toFixed(2).replace(/\.00$/, "");
-    document.getElementById("buyTotalPrice").textContent = `${total} π`;
+    document.getElementById("buyTotalPrice").textContent = `${total} Test π`;
   }
 
-  function confirmPurchase(event) {
+  async function confirmPurchaseWithPi(event) {
     event.preventDefault();
     if (!currentBuyingItem) return;
 
     const qty = Math.max(1, parseInt(document.getElementById("buyQty").value || "1", 10));
     const address = document.getElementById("buyAddress").value.trim();
     const unitPrice = parseFloat(currentBuyingItem.priceNum || 0);
-    const total = (qty * unitPrice).toFixed(2).replace(/\.00$/, "");
+    const totalNum = parseFloat((qty * unitPrice).toFixed(2));
+    const totalLabel = `${totalNum} Test π`;
+    const payBtn = document.getElementById("piPaySubmitBtn");
+
+    payBtn.disabled = true;
+    payBtn.textContent = "جاري المعالجة عبر Pi Testnet...";
+
+    let txHashOrId = "TESTNET-" + String(Date.now()).slice(-7);
+
+    if (window.Pi && typeof window.Pi.createPayment === "function") {
+      try {
+        await new Promise((resolve, reject) => {
+          window.Pi.createPayment(
+            {
+              amount: totalNum,
+              memo: `Testnet order: ${currentBuyingItem.name} (x${qty})`,
+              metadata: {
+                productId: currentBuyingItem.id,
+                qty,
+                address,
+                network: "testnet"
+              }
+            },
+            {
+              onReadyForServerApproval: (paymentId) => {
+                txHashOrId = paymentId;
+              },
+              onReadyForServerCompletion: (paymentId, txid) => {
+                txHashOrId = txid || paymentId;
+                resolve();
+              },
+              onCancel: () => reject(new Error("تم إلغاء عملية الدفع في محفظة Pi.")),
+              onError: (err) => reject(err)
+            }
+          );
+        });
+      } catch (err) {
+        alert(err?.message || "لم تكتمل عملية الدفع في Pi Testnet.");
+        payBtn.disabled = false;
+        payBtn.textContent = "π دفع بعملات التست (Pi Testnet)";
+        return;
+      }
+    }
 
     userOrders.unshift({
       id: "ORD-" + String(Date.now()).slice(-5),
+      txId: txHashOrId,
       productName: currentBuyingItem.name,
       qty,
       address,
-      totalText: `${total} π`,
+      totalText: totalLabel,
       time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
     });
 
     document.getElementById("ordersCount").textContent = userOrders.length;
     document.getElementById("buyForm").reset();
+    payBtn.disabled = false;
+    payBtn.textContent = "π دفع بعملات التست (Pi Testnet)";
     closeModalById("buyModal");
-    alert(`تم تسجيل طلب شراء "${currentBuyingItem.name}" (${qty} × ${total} π) بنجاح!`);
+    alert(`تم إتمام الدفع بعملات التست (${totalLabel}) وتسجيل الطلب بنجاح!`);
   }
 
   function openOrdersModal() {
@@ -1371,7 +1614,7 @@
             <span>${o.totalText}</span>
           </div>
           <div style="color:var(--text-muted);margin-top:3px;">الكمية: ${o.qty} | العنوان: ${o.address}</div>
-          <div style="font-size:10.5px;color:var(--secondary);margin-top:2px;">رقم الطلب: ${o.id} • ${o.time}</div>
+          <div style="font-size:10.5px;color:var(--secondary);margin-top:2px;">رقم الطلب: ${o.id} | مرجع التست: ${o.txId} • ${o.time}</div>
         </div>
       `).join("");
     }
@@ -1538,13 +1781,13 @@
       chip,
       qty: `${qty} وحدة`,
       priceNum,
-      priceText: `${priceNum} π`,
+      priceText: `${priceNum} Test π`,
       location,
       desc,
       icon: getCategoryIcon(category),
       images: [...compressedImages],
       video: selectedVideo ? { ...selectedVideo } : null,
-      featured: true
+      isAuction: category === "auctions"
     };
 
     catalogItems.unshift(newItem);
@@ -1562,8 +1805,8 @@
     document.getElementById("videoPreviewBox").style.display = "none";
 
     applyFilters();
-    alert("تم نشر المنتج بنجاح مع زر الشراء وسيظهر في جميع الأقسام!");
-    navigateTo("home");
+    alert("تم نشر المنتج بنجاح وسيظهر في صفحته الفرعية وفي البحث والتصفية!");
+    navigateTo(category);
   }
 
   // التنقل بين الصفحات
@@ -1580,17 +1823,12 @@
 
     if (pageKey === "home") {
       applyFilters();
-    } else if (pageKey === "featured-all") {
-      renderAllFeatured();
     } else if (pageKey !== "merchant") {
       initSubpage(pageKey);
     }
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
-
-  // التشغيل الأولي
-  applyFilters();
 </script>
 </body>
 </html>
