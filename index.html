@@ -231,26 +231,23 @@
       cursor: pointer;
     }
 
-    .search-results-box {
-      padding: 0 16px 16px;
-    }
-
     /* 2. فئات التصفح الرئيسية (6 فئات دائرية أفقية) */
     .section-title {
       font-size: 16px;
       font-weight: 800;
       color: var(--text-main);
-      padding: 12px 16px 8px;
+      padding: 10px 16px 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
     .categories-strip {
       display: flex;
       gap: 12px;
       overflow-x: auto;
-      padding: 10px 20px 14px;
+      padding: 8px 20px 12px;
       scroll-padding-inline: 20px;
       scrollbar-width: none;
     }
@@ -270,12 +267,12 @@
     }
 
     .category-item:hover, .category-item:active {
-      transform: translateY(-5px);
+      transform: translateY(-4px);
     }
 
     .category-circle {
-      width: 66px;
-      height: 66px;
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
       background: linear-gradient(135deg, #8E44AD, #6F3C9B);
       color: #FFFFFF;
@@ -283,13 +280,19 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(111, 60, 155, 0.3);
+      box-shadow: 0 4px 12px rgba(111, 60, 155, 0.28);
       padding: 6px;
       text-align: center;
+      border: 2.5px solid transparent;
+    }
+
+    .category-item.selected .category-circle {
+      border-color: var(--secondary);
+      box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.25);
     }
 
     .category-icon {
-      font-size: 24px;
+      font-size: 23px;
       line-height: 1.1;
     }
 
@@ -300,6 +303,20 @@
       color: var(--text-main);
       text-align: center;
       white-space: nowrap;
+    }
+
+    .category-item.selected .category-label {
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    /* شبكة المنتجات في صفين بالصفحة الرئيسية والصفحات الفرعية */
+    .products-two-col-grid,
+    .subpage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 0 16px 20px;
     }
 
     .product-card {
@@ -314,7 +331,7 @@
 
     .product-img {
       width: 100%;
-      height: 124px;
+      height: 122px;
       background: linear-gradient(135deg, #eafaf1, #f5eef8);
       display: flex;
       align-items: center;
@@ -339,20 +356,20 @@
     }
 
     .product-name {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--text-main);
       line-height: 1.3;
     }
 
     .product-meta-line {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--text-muted);
       line-height: 1.35;
     }
 
     .product-price {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
       color: var(--secondary);
     }
@@ -371,7 +388,7 @@
       border: none;
       border-radius: 10px;
       padding: 7px 10px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
       text-align: center;
@@ -464,15 +481,8 @@
       box-shadow: 0 2px 8px rgba(142, 68, 173, 0.2);
     }
 
-    .subpage-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      padding: 0 16px 20px;
-    }
-
     .auction-timer {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: #d35400;
       background: #fef5e7;
@@ -482,7 +492,7 @@
     }
 
     .community-meta {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-muted);
     }
 
@@ -829,7 +839,7 @@
     <button type="button" class="pi-connect-btn" id="piConnectBtn" onclick="connectPiTestnet()">ربط محفظة Pi</button>
   </div>
 
-  <!-- ==================== الصفحة الرئيسية (بدون منتجات مميزة لك) ==================== -->
+  <!-- ==================== الصفحة الرئيسية ==================== -->
   <main id="page-home" class="page active">
     <!-- شريط البحث وزر الفلترة -->
     <div class="search-wrapper">
@@ -857,7 +867,7 @@
       <div class="filter-grid">
         <div>
           <label class="form-label" for="filterCategory">الصنف</label>
-          <select id="filterCategory" class="form-control" onchange="applyFilters()">
+          <select id="filterCategory" class="form-control" onchange="syncCategoryHighlight(); applyFilters();">
             <option value="all">كل الأصناف</option>
             <option value="plants">🌱 النباتات</option>
             <option value="animals">🐄 الحيوانات</option>
@@ -881,52 +891,52 @@
       </div>
     </div>
 
-    <!-- نتائج البحث والتصفية (تظهر عند البحث أو الفلترة) -->
-    <div id="searchResultsSection" style="display:none;">
-      <div class="section-title">
-        <span>نتائج البحث والتصفية</span>
-        <span style="font-size:11.5px;color:var(--primary);cursor:pointer;" onclick="resetFilters()">مسح الكل</span>
-      </div>
-      <div class="subpage-grid" id="searchResultsGrid"></div>
-    </div>
-
-    <!-- 2. فئات التصفح الرئيسية (6 فئات دائرية أفقية) -->
+    <!-- 2. فئات التصفح الرئيسية (الضغط يفلتر في الصفحة الرئيسية، والضغط المزدوج أو زر الصفحة الفرعية يفتح القسم الفرعي) -->
     <div class="section-title">
       <span>أقسام السوق</span>
-      <span style="font-size: 12px; color: var(--secondary);">اسحب للمزيد ←</span>
+      <span style="font-size: 11.5px; color: var(--secondary); cursor: pointer;" onclick="resetFilters()">الكل</span>
     </div>
 
     <div class="categories-strip">
-      <div class="category-item" onclick="navigateTo('plants')">
+      <div class="category-item" id="cat-btn-plants" onclick="filterHomeByCategory('plants')">
         <div class="category-circle"><span class="category-icon">🌱</span></div>
         <span class="category-label">النباتات</span>
       </div>
 
-      <div class="category-item" onclick="navigateTo('animals')">
+      <div class="category-item" id="cat-btn-animals" onclick="filterHomeByCategory('animals')">
         <div class="category-circle"><span class="category-icon">🐄</span></div>
         <span class="category-label">الحيوانات</span>
       </div>
 
-      <div class="category-item" onclick="navigateTo('inputs')">
+      <div class="category-item" id="cat-btn-inputs" onclick="filterHomeByCategory('inputs')">
         <div class="category-circle"><span class="category-icon">💧</span></div>
         <span class="category-label">المدخلات</span>
       </div>
 
-      <div class="category-item" onclick="navigateTo('auctions')">
+      <div class="category-item" id="cat-btn-auctions" onclick="filterHomeByCategory('auctions')">
         <div class="category-circle"><span class="category-icon">📣</span></div>
         <span class="category-label">المزادات</span>
       </div>
 
-      <div class="category-item" onclick="navigateTo('services')">
+      <div class="category-item" id="cat-btn-services" onclick="filterHomeByCategory('services')">
         <div class="category-circle"><span class="category-icon">🛠️</span></div>
         <span class="category-label">الخدمات</span>
       </div>
 
-      <div class="category-item" onclick="navigateTo('community')">
+      <div class="category-item" id="cat-btn-community" onclick="navigateTo('community')">
         <div class="category-circle"><span class="category-icon">🤝</span></div>
         <span class="category-label">المجتمع</span>
       </div>
     </div>
+
+    <!-- عنوان قائمة المنتجات في الصفحة الرئيسية + رابط الصفحة الفرعية عند الفلترة -->
+    <div class="section-title">
+      <span id="homeProductsTitle">منتجات السوق (في صفين)</span>
+      <span id="homeSubpageLink" style="font-size: 11.5px; color: var(--primary); cursor: pointer;" onclick="openSelectedSubpage()">عرض الكل</span>
+    </div>
+
+    <!-- عرض المنتجات في صفين دائماً على الصفحة الرئيسية -->
+    <div class="products-two-col-grid" id="homeProductsGrid"></div>
   </main>
 
   <!-- ==================== الصفحات الفرعية ==================== -->
@@ -1039,7 +1049,6 @@
         <textarea id="prodDesc" class="form-control" placeholder="اكتب تفاصيل الجودة، طريقة التعبئة، أو شروط التسليم..." required></textarea>
       </div>
 
-      <!-- رفع حتى 10 صور مضغوطة -->
       <div class="form-group">
         <div class="form-label">
           <span>صور المنتج (حتى 10 صور)</span>
@@ -1055,7 +1064,6 @@
         <div class="images-preview" id="imagesPreview"></div>
       </div>
 
-      <!-- رفع فيديو قصير بحد أقصى 30 ثانية -->
       <div class="form-group">
         <div class="form-label">
           <span>فيديو قصير للمنتج</span>
@@ -1152,9 +1160,7 @@
 </div>
 
 <script>
-  // نماذج منتجات بصور فوتوغرافية حقيقية من الفئات الخمس (النباتات، الحيوانات، المدخلات، المزادات، الخدمات)
   let catalogItems = [
-    // 1. النباتات
     {
       id: 101,
       name: "فول سوداني نقاوة محمص",
@@ -1171,7 +1177,7 @@
     },
     {
       id: 102,
-      name: "شتلات وطماطم مزرعة طازجة",
+      name: "طماطم مزرعة طازجة",
       priceNum: 4.5,
       priceText: "4.5 Test π",
       category: "plants",
@@ -1183,8 +1189,6 @@
       images: [],
       video: null
     },
-
-    // 2. الحيوانات
     {
       id: 201,
       name: "أبقار ومواشي مرعى طبيعي",
@@ -1213,8 +1217,6 @@
       images: [],
       video: null
     },
-
-    // 3. المدخلات
     {
       id: 301,
       name: "منظومة ري بالتنقيط للمزارع",
@@ -1243,8 +1245,6 @@
       images: [],
       video: null
     },
-
-    // 4. المزادات
     {
       id: 401,
       name: "مزاد محصول حبوب موسمي",
@@ -1259,8 +1259,6 @@
       photo: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=600&q=75",
       isAuction: true
     },
-
-    // 5. الخدمات
     {
       id: 501,
       name: "تأجير جرار ومعدات حرث زراعي",
@@ -1289,8 +1287,6 @@
       images: [],
       video: null
     },
-
-    // المجتمع
     {
       id: 601,
       name: "أفضل موعد لزراعة القمح هذا الموسم؟",
@@ -1314,13 +1310,21 @@
     community: ["مناقشات المزارعين", "تجارب وقصص نجاح", "أسعار السوق اليوم", "التعاونيات والمبادرات"]
   };
 
+  const categoryNamesAr = {
+    all: "كل المنتجات",
+    plants: "النباتات 🌱",
+    animals: "الحيوانات 🐄",
+    inputs: "المدخلات 💧",
+    auctions: "المزادات 📣",
+    services: "الخدمات 🛠️"
+  };
+
   let activePage = "home";
   let activeChipByPage = {};
   let currentBuyingItem = null;
   let userOrders = [];
   let piAuthenticatedUser = null;
 
-  // تهيئة Pi SDK في وضع التست (Sandbox Testnet)
   (function initPiSDK() {
     if (window.Pi && typeof window.Pi.init === "function") {
       try {
@@ -1344,7 +1348,7 @@
         btnEl.textContent = "متصل";
         return;
       } catch (err) {
-        console.warn("Pi auth fallback to testnet demo:", err);
+        console.warn("Pi auth fallback:", err);
       }
     }
 
@@ -1373,7 +1377,7 @@
     const buyLabel = item.isAuction ? "زايد بـ Test π" : "شراء بـ Test π";
 
     return `
-      <div class="product-card" style="flex:unset;width:100%;">
+      <div class="product-card">
         <div class="product-img">${renderCardMedia(item)}</div>
         <div class="product-info">
           <div class="product-name">${item.name}</div>
@@ -1391,7 +1395,36 @@
     `;
   }
 
-  // البحث والتصفية على الصفحة الرئيسية
+  // فلترة الصفحة الرئيسية عند الضغط على أي فئة
+  function filterHomeByCategory(catKey) {
+    const selectEl = document.getElementById("filterCategory");
+    if (selectEl.value === catKey) {
+      selectEl.value = "all";
+    } else {
+      selectEl.value = catKey;
+    }
+    syncCategoryHighlight();
+    applyFilters();
+  }
+
+  function syncCategoryHighlight() {
+    const selectedCat = document.getElementById("filterCategory").value;
+    document.querySelectorAll(".category-item").forEach(el => el.classList.remove("selected"));
+    if (selectedCat !== "all") {
+      const activeEl = document.getElementById(`cat-btn-${selectedCat}`);
+      if (activeEl) activeEl.classList.add("selected");
+    }
+  }
+
+  function openSelectedSubpage() {
+    const selectedCat = document.getElementById("filterCategory").value;
+    if (selectedCat !== "all" && subpagesChips[selectedCat]) {
+      navigateTo(selectedCat);
+    } else {
+      navigateTo("plants");
+    }
+  }
+
   function toggleFilterPanel() {
     document.getElementById("filterPanel").classList.toggle("open");
   }
@@ -1401,44 +1434,58 @@
     document.getElementById("filterCategory").value = "all";
     document.getElementById("filterMaxPrice").value = "";
     document.getElementById("filterLocation").value = "";
+    syncCategoryHighlight();
     applyFilters();
   }
 
+  // عرض المنتجات في صفين على الصفحة الرئيسية مع البحث والتصفية
   function applyFilters() {
     const q = document.getElementById("searchInput").value.trim().toLowerCase();
     const cat = document.getElementById("filterCategory").value;
     const maxPriceVal = parseFloat(document.getElementById("filterMaxPrice").value);
     const loc = document.getElementById("filterLocation").value.trim().toLowerCase();
 
-    const isFiltering = Boolean(q || cat !== "all" || !isNaN(maxPriceVal) || loc);
-    const resultsSection = document.getElementById("searchResultsSection");
-    const resultsGrid = document.getElementById("searchResultsGrid");
+    const titleEl = document.getElementById("homeProductsTitle");
+    const linkEl = document.getElementById("homeSubpageLink");
 
-    if (!isFiltering) {
-      resultsSection.style.display = "none";
-      resultsGrid.innerHTML = "";
-      return;
+    if (cat !== "all") {
+      titleEl.textContent = `منتجات ${categoryNamesAr[cat] || ""}`;
+      linkEl.textContent = "فتح القسم الفرعي ←";
+    } else if (q || !isNaN(maxPriceVal) || loc) {
+      titleEl.textContent = "نتائج البحث والتصفية";
+      linkEl.textContent = "إعادة ضبط";
+      linkEl.onclick = resetFilters;
+    } else {
+      titleEl.textContent = "منتجات السوق";
+      linkEl.textContent = "الأقسام الفرعية";
+      linkEl.onclick = openSelectedSubpage;
     }
 
-    resultsSection.style.display = "block";
+    if (cat !== "all") {
+      linkEl.textContent = "فتح القسم الفرعي ←";
+      linkEl.onclick = openSelectedSubpage;
+    }
+
     const filtered = catalogItems.filter(item => {
       if (item.isCommunity) return false;
       const matchSearch = !q ||
         item.name.toLowerCase().includes(q) ||
         (item.desc && item.desc.toLowerCase().includes(q)) ||
-        (item.location && item.location.toLowerCase().includes(q));
+        (item.location && item.location.toLowerCase().includes(q)) ||
+        (item.chip && item.chip.toLowerCase().includes(q));
       const matchCat = cat === "all" || item.category === cat;
       const matchPrice = isNaN(maxPriceVal) || (typeof item.priceNum === "number" && item.priceNum <= maxPriceVal);
       const matchLoc = !loc || (item.location && item.location.toLowerCase().includes(loc));
       return matchSearch && matchCat && matchPrice && matchLoc;
     });
 
+    const grid = document.getElementById("homeProductsGrid");
     if (!filtered.length) {
-      resultsGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:16px;font-size:13px;color:var(--text-muted);">لا توجد منتجات مطابقة لمعايير البحث أو التصفية.</div>`;
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:20px;font-size:13px;color:var(--text-muted);">لا توجد منتجات مطابقة للتصفية الحالية.</div>`;
       return;
     }
 
-    resultsGrid.innerHTML = filtered.map(item => buildProductCardHTML(item)).join("");
+    grid.innerHTML = filtered.map(item => buildProductCardHTML(item)).join("");
   }
 
   // الصفحات الفرعية والشيبس
@@ -1571,13 +1618,15 @@
                 txHashOrId = txid || paymentId;
                 resolve();
               },
-              onCancel: () => reject(new Error("تم إلغاء عملية الدفع في محفظة Pi.")),
+              onCancel: () => reject(new Error("CANCELLED")),
               onError: (err) => reject(err)
             }
           );
         });
       } catch (err) {
-        alert(err?.message || "لم تكتمل عملية الدفع في Pi Testnet.");
+        if (err?.message !== "CANCELLED") {
+          alert(err?.message || "تعذر إتمام الدفع في Pi Testnet.");
+        }
         payBtn.disabled = false;
         payBtn.textContent = "π دفع بعملات التست (Pi Testnet)";
         return;
@@ -1599,7 +1648,7 @@
     payBtn.disabled = false;
     payBtn.textContent = "π دفع بعملات التست (Pi Testnet)";
     closeModalById("buyModal");
-    alert(`تم إتمام الدفع بعملات التست (${totalLabel}) وتسجيل الطلب بنجاح!`);
+    alert(`تم تسجيل الطلب (${totalLabel}) بنجاح في طلباتي!`);
   }
 
   function openOrdersModal() {
@@ -1805,11 +1854,10 @@
     document.getElementById("videoPreviewBox").style.display = "none";
 
     applyFilters();
-    alert("تم نشر المنتج بنجاح وسيظهر في صفحته الفرعية وفي البحث والتصفية!");
-    navigateTo(category);
+    alert("تم نشر المنتج بنجاح وسيظهر في الصفحة الرئيسية وفي صفحته الفرعية وفي البحث والتصفية!");
+    navigateTo("home");
   }
 
-  // التنقل بين الصفحات
   function navigateTo(pageKey) {
     activePage = pageKey;
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
@@ -1829,6 +1877,9 @@
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+
+  // التشغيل الأولي لعرض المنتجات في صفين على الصفحة الرئيسية
+  applyFilters();
 </script>
 </body>
 </html>
