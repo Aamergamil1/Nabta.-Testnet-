@@ -1901,3 +1901,108 @@
 </script>
 </body>
 </html>
+  async function confirmPurchaseWithPi(event) {
+    event.preventDefault();
+    if (!currentBuyingItem) return;
+
+    const qty = Math.max(1, parseInt(document.getElementById("buyQty").value || "1", 10));
+    const address = document.getElementById("buyAddress").value.trim();
+    const unitPrice = parseFloat(currentBuyingItem.priceNum || 0);
+    const totalNum = parseFloat((qty * unitPrice).toFixed(2));
+    const totalLabel = `${totalNum} Test π`;
+    const payBtn = document.getElementById("piPaySubmitBtn");
+
+    payBtn.disabled = true;
+    payBtn.textContent = "جاري التحقق من صلاحية الدفع...";
+
+    let txHashOrId = "TESTNET-" + String(Date.now()).slice(-7);
+
+    if (window.Pi && typeof window.Pi.createPayment === "function") {
+      try {
+        await ensurePiPaymentsAuth();
+        payBtn.textContent = "بانتظار تأكيد المحفظة...";
+
+        await new Promise((resolve, reject) => {
+          let settled = false;
+          const timeoutId = setTimeout(() => {
+            if (!settled) {
+              settled = true;
+              reject(new Error("انتهت مهلة انتظار تأكيد المحفظة من شبكة Pi Testnet."));
+            }
+          }, 25000);
+
+          try {
+            window.Pi.createPayment(
+              {
+                amount: totalNum,
+                memo: `Testnet order: ${currentBuyingItem.name} (x${qty})`,
+                metadata: {
+                  productId: currentBuyingItem.id,
+                  qty,
+                  address,
+                  network: "testnet"
+                }
+              },
+              {
+                onReadyForServerApproval: (paymentId) => {
+                  txHashOrId = paymentId;
+                },
+                onReadyForServerCompletion: (paymentId, txid) => {
+                  if (!settled) {
+                    settled = true;
+                    clearTimeout(timeoutId);
+                    txHashOrId = txid || paymentId;
+                    resolve();
+                  }
+                },
+                onCancel: () => {
+                  if (!settled) {
+                    settled = true;
+                    clearTimeout(timeoutId);
+                    reject(new Error("CANCELLED"));
+                  }
+                },
+                onError: (err) => {
+                  if (!settled) {
+                    settled = true;
+                    clearTimeout(timeoutId);
+                    reject(err || new Error("حدث خطأ أثناء إنشاء الدفع في Pi."));
+                  }
+                }
+              }
+            );
+          } catch (sdkErr) {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timeoutId);
+              reject(sdkErr);
+            }
+          }
+        });
+      } catch (err) {
+        if (err?.message !== "CANCELLED") {
+          alert(err?.message || "تعذر إتمام الدفع أو انتهت المهلة في Pi Testnet.");
+        }
+        payBtn.disabled = false;
+        payBtn.textContent = "π دفع بعملات التست (Pi Testnet)";
+        return;
+      }
+    }
+
+    userOrders.unshift({
+      id: "ORD-" + String(Date.now()).slice(-5),
+      txId: txHashOrId,
+      productName: currentBuyingItem.name,
+      qty,
+      address,
+      totalText: totalLabel,
+      time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+    });
+
+    document.getElementById("ordersCount").textContent = userOrders.length;
+    document.getElementById("buyForm").reset();
+    payBtn.disabled = false;
+    payBtn.textContent = "π دفع بعملات التست (Pi Testnet)";
+    closeModalById("buyModal");
+    alert(`تم تسجيل الطلب (${totalLabel}) بنجاح في طلباتي!`);
+  }
