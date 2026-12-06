@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nabta Afro - سوق زراعي متكامل (Testnet)</title>
+  <title>Nabta Afro - سوق زراعي متكامل (Testnet + Escrow)</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <!-- Pi Network SDK (Testnet Sandbox) -->
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
@@ -13,6 +13,7 @@
       --primary-dark: #6F3C9B;
       --secondary: #27ae60;
       --secondary-dark: #1e8449;
+      --warning: #e67e22;
       --bg-light: #F8F9FA;
       --card-bg: #FFFFFF;
       --text-main: #2C3E50;
@@ -566,27 +567,27 @@
     .merchant-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      gap: 8px;
       padding: 12px 16px 4px;
     }
 
     .stat-box {
       background: var(--card-bg);
       border-radius: 14px;
-      padding: 10px 8px;
+      padding: 10px 6px;
       text-align: center;
       border: 1px solid var(--border-color);
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
     }
 
     .stat-num {
-      font-size: 15px;
+      font-size: 13.5px;
       font-weight: 800;
       color: var(--primary);
     }
 
     .stat-label {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--text-muted);
       font-weight: 700;
       margin-top: 2px;
@@ -836,6 +837,18 @@
       cursor: pointer;
     }
 
+    .escrow-banner {
+      background: #f3eaf8;
+      border: 1px solid #dcc4ec;
+      color: var(--primary-dark);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
     .order-summary-box {
       background: #f8f9fa;
       border-radius: 12px;
@@ -845,12 +858,83 @@
     }
 
     .order-item-row {
-      background: #f8f9fa;
-      border-radius: 10px;
-      padding: 8px 10px;
-      margin-bottom: 8px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 9px;
       font-size: 12px;
-      border: 1px solid #ececec;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+
+    .escrow-status {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .escrow-held {
+      background: #fff4e5;
+      color: var(--warning);
+      border: 1px solid #f5cba7;
+    }
+
+    .escrow-released {
+      background: #eafaf1;
+      color: var(--secondary-dark);
+      border: 1px solid #a9dfbf;
+    }
+
+    .escrow-dispute {
+      background: #fdedec;
+      color: var(--danger);
+      border: 1px solid #f5b7b1;
+    }
+
+    .escrow-code-box {
+      background: #f8f9fa;
+      border: 1px dashed #b8b8b8;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .order-actions-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .btn-confirm-delivery {
+      flex: 1;
+      background: var(--secondary);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-dispute {
+      background: #fff;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     /* شريط التنقل السفلي الثابت */
@@ -896,7 +980,7 @@
   <header class="top-header">
     <button class="back-btn" id="backBtn" onclick="navigateTo('home')">← عودة</button>
     <div class="logo">Nabta Afro</div>
-    <button class="orders-badge" id="ordersBadgeBtn" onclick="openOrdersModal()">🧾 طلباتي (<span id="ordersCount">0</span>)</button>
+    <button class="orders-badge" id="ordersBadgeBtn" onclick="openOrdersModal()">🛡️ طلباتي (<span id="ordersCount">0</span>)</button>
   </header>
 
   <!-- شريط حالة محفظة Pi Testnet واختبار الدفع السريع -->
@@ -913,10 +997,10 @@
     <!-- صندوق سجل اختبار الدفع عبر /api/pi/approve و /api/pi/complete -->
     <div class="testnet-log-panel">
       <div class="testnet-log-header">
-        <span class="testnet-badge">● Backend Online - Testnet</span>
+        <span class="testnet-badge">● Backend Online - Testnet + Escrow</span>
         <span style="font-size:10.5px;color:#cbd5e1;cursor:pointer;" onclick="clearTestLog()">مسح السجل</span>
       </div>
-      <div id="logBox" class="log-box">Ready to test inside Pi Browser (/api/pi/approve &amp; /api/pi/complete)...</div>
+      <div id="logBox" class="log-box">Ready to test inside Pi Browser (/api/pi/approve &amp; /api/pi/complete + Escrow)...</div>
     </div>
 
     <!-- شريط البحث وزر الفلترة -->
@@ -1062,22 +1146,22 @@
     <div class="merchant-stats">
       <div class="stat-box">
         <div class="stat-num" id="merchantCount">0</div>
-        <div class="stat-label">منتجاتك المرفوعة</div>
+        <div class="stat-label">منتجات مرفوعة</div>
       </div>
       <div class="stat-box">
-        <div class="stat-num">10 صور</div>
-        <div class="stat-label">حد أقصى مضغوط</div>
+        <div class="stat-num" id="escrowHeldSummary">0 Test π</div>
+        <div class="stat-label">محجوز Escrow</div>
       </div>
       <div class="stat-box">
-        <div class="stat-num">30 ثانية</div>
-        <div class="stat-label">حد أقصى للفيديو</div>
+        <div class="stat-num" id="escrowReleasedSummary">0 Test π</div>
+        <div class="stat-label">محرّر للتاجر</div>
       </div>
     </div>
 
     <form class="form-card" id="productForm" onsubmit="handlePublish(event)">
       <div class="form-title">
         <span>نموذج رفع منتج جديد</span>
-        <span style="font-size: 11px; color: var(--primary);">Testnet Pi</span>
+        <span style="font-size: 11px; color: var(--primary);">Testnet + Escrow</span>
       </div>
 
       <div class="form-group">
@@ -1197,12 +1281,15 @@
   </div>
 </div>
 
-<!-- نافذة إتمام الشراء بمحفظة Pi Testnet -->
+<!-- نافذة إتمام الشراء بمحفظة Pi Testnet + Escrow -->
 <div class="modal-backdrop" id="buyModal" onclick="closeModalById('buyModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
-      <h3 style="font-size: 15.5px; font-weight: 800; color: var(--secondary);">🛒 الدفع بمحفظة Pi (Testnet)</h3>
+      <h3 style="font-size: 15.5px; font-weight: 800; color: var(--secondary);">🛡️ الدفع عبر Escrow (Pi Testnet)</h3>
       <button class="modal-close" onclick="closeModalById('buyModal')">✕</button>
+    </div>
+    <div class="escrow-banner">
+      يُحفظ المبلغ في ضمان Escrow بعد تأكيد الدفع، ولا يُحرَّر للتاجر إلا بعد تأكيد استلامك للطلب من «طلباتي».
     </div>
     <form id="buyForm" onsubmit="confirmPurchaseWithPi(event)">
       <div class="order-summary-box" id="buySummary"></div>
@@ -1219,17 +1306,17 @@
         <span style="color:var(--secondary);" id="buyTotalPrice">0 Test π</span>
       </div>
       <button type="submit" id="piPaySubmitBtn" class="btn-buy" style="width:100%;padding:10px;font-size:13px;">
-        π دفع بعملات التست (Pi Testnet)
+        🛡️ دفع وحجز في Escrow (Pi Testnet)
       </button>
     </form>
   </div>
 </div>
 
-<!-- نافذة سجل الطلبات -->
+<!-- نافذة سجل الطلبات وإدارة Escrow -->
 <div class="modal-backdrop" id="ordersModal" onclick="closeModalById('ordersModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
-      <h3 style="font-size: 16px; font-weight: 800; color: var(--primary);">🧾 سجل مشتريات Testnet</h3>
+      <h3 style="font-size: 16px; font-weight: 800; color: var(--primary);">🛡️ مشتريات Testnet ونظام Escrow</h3>
       <button class="modal-close" onclick="closeModalById('ordersModal')">✕</button>
     </div>
     <div id="ordersListBody" style="font-size: 12.5px; color: var(--text-main);"></div>
@@ -1413,8 +1500,44 @@
 
   function clearTestLog() {
     if (logBox) {
-      logBox.textContent = "Log cleared. Ready for Pi Testnet...";
+      logBox.textContent = "Log cleared. Ready for Pi Testnet + Escrow...";
     }
+  }
+
+  function updateEscrowSummaryStats() {
+    const heldSum = userOrders
+      .filter(o => o.escrowStatus === "HELD")
+      .reduce((acc, o) => acc + (o.totalNum || 0), 0);
+    const releasedSum = userOrders
+      .filter(o => o.escrowStatus === "RELEASED")
+      .reduce((acc, o) => acc + (o.totalNum || 0), 0);
+
+    document.getElementById("escrowHeldSummary").textContent = `${Number(heldSum.toFixed(2))} Test π`;
+    document.getElementById("escrowReleasedSummary").textContent = `${Number(releasedSum.toFixed(2))} Test π`;
+    document.getElementById("ordersCount").textContent = userOrders.length;
+  }
+
+  function recordEscrowOrder({ txId, productName, qty, address, totalNum, totalLabel }) {
+    const orderId = "ORD-" + String(Date.now()).slice(-5);
+    const deliveryCode = "RCV-" + Math.floor(100000 + Math.random() * 900000);
+
+    userOrders.unshift({
+      id: orderId,
+      txId,
+      deliveryCode,
+      productName,
+      qty,
+      address,
+      totalNum,
+      totalText: totalLabel,
+      escrowStatus: "HELD", // HELD | RELEASED | DISPUTED
+      time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }),
+      releasedAt: null
+    });
+
+    updateEscrowSummaryStats();
+    writeLog(`Escrow HELD for ${orderId} | code: ${deliveryCode} | amount: ${totalLabel}`);
+    return { orderId, deliveryCode };
   }
 
   (function initPiSDK() {
@@ -1544,20 +1667,18 @@
     try {
       const ref = await executePiPaymentFlow({
         amount: 0.01,
-        memo: "Nabta Testnet Payment Verification",
-        metadata: { source: "nabta-afro-quick-test" }
+        memo: "Nabta Testnet Escrow Verification",
+        metadata: { source: "nabta-afro-quick-test", escrow: true }
       });
 
-      userOrders.unshift({
-        id: "ORD-" + String(Date.now()).slice(-5),
+      recordEscrowOrder({
         txId: ref,
         productName: "اختبار دفع سريع (0.01 Pi)",
         qty: 1,
-        address: "Testnet Verification",
-        totalText: "0.01 Test π",
-        time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+        address: "Testnet Escrow Verification",
+        totalNum: 0.01,
+        totalLabel: "0.01 Test π"
       });
-      document.getElementById("ordersCount").textContent = userOrders.length;
     } catch (err) {
       if (err?.message !== "CANCELLED") {
         alert(err?.message || "فشل اختبار الدفع السريع.");
@@ -1584,7 +1705,7 @@
   function buildProductCardHTML(item) {
     const encoded = encodeURIComponent(JSON.stringify(item));
     const canBuy = !item.isCommunity;
-    const buyLabel = item.isAuction ? "زايد بـ Test π" : "شراء بـ Test π";
+    const buyLabel = item.isAuction ? "زايد بـ Escrow" : "شراء عبر Escrow";
 
     return `
       <div class="product-card">
@@ -1595,7 +1716,7 @@
           ${item.isAuction && item.timer ? `<span class="auction-timer">⏳ ${item.timer}</span>` : ''}
           <div class="${item.isCommunity ? 'community-meta' : 'product-price'}">${item.priceText}</div>
           <div class="card-actions">
-            ${canBuy ? `<button class="btn-buy" onclick="openBuyModal('${encoded}')">🛒 ${buyLabel}</button>` : ''}
+            ${canBuy ? `<button class="btn-buy" onclick="openBuyModal('${encoded}')">🛡️ ${buyLabel}</button>` : ''}
             <button class="btn-details" onclick="openProductModal('${encoded}')">
               ${item.isCommunity ? 'اقرأ الموضوع' : 'عرض التفاصيل'}
             </button>
@@ -1744,7 +1865,7 @@
       : "";
 
     const buyBtnHTML = !item.isCommunity
-      ? `<button class="btn-buy" style="width:100%;padding:10px;margin-top:12px;font-size:13px;" onclick="closeModalById('productModal'); openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛒 شراء بـ Test π (${item.priceText})</button>`
+      ? `<button class="btn-buy" style="width:100%;padding:10px;margin-top:12px;font-size:13px;" onclick="closeModalById('productModal'); openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛡️ شراء عبر Escrow (${item.priceText})</button>`
       : "";
 
     document.getElementById("modalBody").innerHTML = `
@@ -1767,7 +1888,7 @@
       <div><strong>المنتج:</strong> ${currentBuyingItem.name}</div>
       <div><strong>سعر الوحدة:</strong> ${currentBuyingItem.priceText}</div>
       <div><strong>الموقع:</strong> ${currentBuyingItem.location || "غير محدد"}</div>
-      <div style="font-size:11px;color:var(--primary);margin-top:3px;"><strong>الشبكة:</strong> Pi Testnet Sandbox (/api/pi)</div>
+      <div style="font-size:11px;color:var(--primary);margin-top:3px;"><strong>الشبكة والحماية:</strong> Pi Testnet + Escrow حتى تأكيد الاستلام</div>
     `;
     updateBuyTotal();
     document.getElementById("buyModal").classList.add("open");
@@ -1793,61 +1914,122 @@
     const payBtn = document.getElementById("piPaySubmitBtn");
 
     payBtn.disabled = true;
-    payBtn.textContent = "جاري التحقق من صلاحية الدفع...";
+    payBtn.textContent = "جاري التحقق وحجز Escrow...";
 
     try {
       const txHashOrId = await executePiPaymentFlow({
         amount: totalNum,
-        memo: `Nabta Testnet order: ${currentBuyingItem.name} (x${qty})`,
+        memo: `Nabta Escrow order: ${currentBuyingItem.name} (x${qty})`,
         metadata: {
           source: "nabta-afro-marketplace",
           productId: currentBuyingItem.id,
           qty,
           address,
-          network: "testnet"
+          network: "testnet",
+          escrow: true
         }
       });
 
-      userOrders.unshift({
-        id: "ORD-" + String(Date.now()).slice(-5),
+      const { orderId } = recordEscrowOrder({
         txId: txHashOrId,
         productName: currentBuyingItem.name,
         qty,
         address,
-        totalText: totalLabel,
-        time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+        totalNum,
+        totalLabel
       });
 
-      document.getElementById("ordersCount").textContent = userOrders.length;
       document.getElementById("buyForm").reset();
       closeModalById("buyModal");
-      alert(`تم تسجيل الطلب (${totalLabel}) بنجاح في طلباتي!`);
+      alert(`تم حجز (${totalLabel}) بنظام Escrow للطلب (${orderId})! يمكنك تأكيد الاستلام من «طلباتي».`);
     } catch (err) {
       if (err?.message !== "CANCELLED") {
         alert(err?.message || "تعذر إتمام الدفع أو تأكيد السيرفر في Pi Testnet.");
       }
     } finally {
       payBtn.disabled = false;
-      payBtn.textContent = "π دفع بعملات التست (Pi Testnet)";
+      payBtn.textContent = "🛡️ دفع وحجز في Escrow (Pi Testnet)";
     }
   }
 
-  function openOrdersModal() {
+  function confirmOrderDelivery(orderId) {
+    const order = userOrders.find(o => o.id === orderId);
+    if (!order || order.escrowStatus === "RELEASED") return;
+
+    order.escrowStatus = "RELEASED";
+    order.releasedAt = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+    updateEscrowSummaryStats();
+    renderOrdersModalContent();
+    writeLog(`Escrow RELEASED for ${order.id} | amount: ${order.totalText}`);
+    alert(`تم تأكيد استلام الطلب (${order.id}) وتحرير (${order.totalText}) من Escrow للتاجر.`);
+  }
+
+  function openOrderDispute(orderId) {
+    const order = userOrders.find(o => o.id === orderId);
+    if (!order || order.escrowStatus === "RELEASED") return;
+
+    const reason = prompt("اكتب سبب النزاع أو ملاحظة الاستلام (سيبقى المبلغ مجمّداً في Escrow):");
+    if (reason === null) return;
+
+    order.escrowStatus = "DISPUTED";
+    order.disputeReason = reason.trim() || "ملاحظة على التسليم";
+    updateEscrowSummaryStats();
+    renderOrdersModalContent();
+    writeLog(`Escrow DISPUTED for ${order.id}: ${order.disputeReason}`);
+  }
+
+  function renderOrdersModalContent() {
     const body = document.getElementById("ordersListBody");
     if (!userOrders.length) {
-      body.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-muted);">لا توجد طلبات شراء مسجلة بعد.</div>`;
-    } else {
-      body.innerHTML = userOrders.map(o => `
-        <div class="order-item-row">
-          <div style="display:flex;justify-content:space-between;font-weight:800;color:var(--primary);">
-            <span>${o.productName}</span>
-            <span>${o.totalText}</span>
-          </div>
-          <div style="color:var(--text-muted);margin-top:3px;">الكمية: ${o.qty} | العنوان: ${o.address}</div>
-          <div style="font-size:10.5px;color:var(--secondary);margin-top:2px;">رقم الطلب: ${o.id} | مرجع التست: ${o.txId} • ${o.time}</div>
-        </div>
-      `).join("");
+      body.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-muted);">لا توجد طلبات مسجلة في نظام Escrow بعد.</div>`;
+      return;
     }
+
+    body.innerHTML = userOrders.map(o => {
+      let badgeHTML = `<span class="escrow-status escrow-held">🔒 محجوز في Escrow</span>`;
+      if (o.escrowStatus === "RELEASED") {
+        badgeHTML = `<span class="escrow-status escrow-released">✅ تم الاستلام وتحرير المبلغ</span>`;
+      } else if (o.escrowStatus === "DISPUTED") {
+        badgeHTML = `<span class="escrow-status escrow-dispute">⚠️ قيد النزاع (مجمّد)</span>`;
+      }
+
+      const actionsHTML = o.escrowStatus !== "RELEASED"
+        ? `
+          <div class="order-actions-row">
+            <button type="button" class="btn-confirm-delivery" onclick="confirmOrderDelivery('${o.id}')">
+              ✅ تأكيد الاستلام وتحرير Escrow
+            </button>
+            <button type="button" class="btn-dispute" onclick="openOrderDispute('${o.id}')">
+              ⚠️ نزاع
+            </button>
+          </div>
+        `
+        : `<div style="font-size:10.5px;color:var(--secondary-dark);font-weight:700;margin-top:6px;">تم التحرير الساعة ${o.releasedAt || o.time}</div>`;
+
+      return `
+        <div class="order-item-row">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span style="font-weight:800;color:var(--primary);">${o.productName}</span>
+            <span style="font-weight:800;color:var(--secondary);">${o.totalText}</span>
+          </div>
+          <div style="margin-top:5px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+            ${badgeHTML}
+            <span style="font-size:10.5px;color:var(--text-muted);">${o.id} • ${o.time}</span>
+          </div>
+          <div style="color:var(--text-muted);margin-top:5px;">الكمية: ${o.qty} | العنوان: ${o.address}</div>
+          <div class="escrow-code-box">
+            <span>كود التسليم: <strong>${o.deliveryCode}</strong></span>
+            <span>مرجع: ${o.txId}</span>
+          </div>
+          ${o.disputeReason ? `<div style="font-size:11px;color:var(--danger);margin-top:5px;">سبب النزاع: ${o.disputeReason}</div>` : ""}
+          ${actionsHTML}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openOrdersModal() {
+    renderOrdersModalContent();
     document.getElementById("ordersModal").classList.add("open");
   }
 
@@ -2052,7 +2234,9 @@
 
     if (pageKey === "home") {
       applyFilters();
-    } else if (pageKey !== "merchant") {
+    } else if (pageKey === "merchant") {
+      updateEscrowSummaryStats();
+    } else {
       initSubpage(pageKey);
     }
 
@@ -2060,6 +2244,7 @@
   }
 
   applyFilters();
+  updateEscrowSummaryStats();
 </script>
 </body>
 </html>
