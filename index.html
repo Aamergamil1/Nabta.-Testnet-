@@ -15,6 +15,8 @@
       --text-main: #2C3E50;
       --text-muted: #7F8C8D;
       --chip-inactive: #E6E6FA;
+      --danger: #e74c3c;
+      --border-color: #e6e8ec;
     }
 
     * {
@@ -31,15 +33,14 @@
       min-height: 100vh;
     }
 
-    /* إطار التطبيق لمحاكاة شاشة الهاتف */
     .app-container {
       width: 100%;
       max-width: 440px;
       background-color: var(--bg-light);
       min-height: 100vh;
       position: relative;
-      padding-bottom: 80px;
-      box-shadow: 0 0 25px rgba(0,0,0,0.12);
+      padding-bottom: 84px;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.12);
       overflow-x: hidden;
     }
 
@@ -129,7 +130,69 @@
       transform: scale(0.92);
     }
 
-    /* 2. فئات التصفح الرئيسية (6 فئات - شريط دائري / شبكة متجاوبة) */
+    /* لوحة التصفية المتقدمة المنسدلة */
+    .filter-panel {
+      display: none;
+      background: #FFFFFF;
+      margin: 6px 16px 10px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid #e2d4ec;
+      box-shadow: 0 4px 14px rgba(142, 68, 173, 0.1);
+    }
+
+    .filter-panel.open {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .filter-panel-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .filter-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-apply-filter {
+      flex: 1;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-reset-filter {
+      background: #f1f3f5;
+      color: var(--text-main);
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 2. فئات التصفح الرئيسية (6 فئات دائرية أفقية) */
     .section-title {
       font-size: 16px;
       font-weight: 800;
@@ -142,9 +205,10 @@
 
     .categories-strip {
       display: flex;
-      gap: 14px;
+      gap: 12px;
       overflow-x: auto;
-      padding: 10px 16px 14px;
+      padding: 10px 20px 14px;
+      scroll-padding-inline: 20px;
       scrollbar-width: none;
     }
 
@@ -153,7 +217,7 @@
     }
 
     .category-item {
-      flex: 0 0 auto;
+      flex: 0 0 74px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -167,8 +231,8 @@
     }
 
     .category-circle {
-      width: 72px;
-      height: 72px;
+      width: 66px;
+      height: 66px;
       border-radius: 50%;
       background: linear-gradient(135deg, #8E44AD, #6F3C9B);
       color: #FFFFFF;
@@ -182,17 +246,17 @@
     }
 
     .category-icon {
-      font-size: 26px;
+      font-size: 24px;
       line-height: 1.1;
     }
 
     .category-label {
       margin-top: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--text-main);
       text-align: center;
-      max-width: 78px;
+      white-space: nowrap;
     }
 
     /* 3. المحتوى الديناميكي - قائمة أفقية للمنتجات المميزة */
@@ -209,7 +273,7 @@
     }
 
     .product-card {
-      flex: 0 0 175px;
+      flex: 0 0 180px;
       background: var(--card-bg);
       border-radius: 16px;
       overflow: hidden;
@@ -227,13 +291,20 @@
       align-items: center;
       justify-content: center;
       font-size: 46px;
+      overflow: hidden;
+    }
+
+    .product-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .product-info {
       padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       flex: 1;
     }
 
@@ -242,6 +313,12 @@
       font-weight: 700;
       color: var(--text-main);
       line-height: 1.3;
+    }
+
+    .product-meta-line {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
     }
 
     .product-price {
@@ -329,7 +406,6 @@
       box-shadow: 0 2px 8px rgba(142, 68, 173, 0.2);
     }
 
-    /* شبكة البطاقات في الصفحات الفرعية */
     .subpage-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -357,6 +433,280 @@
       color: var(--text-muted);
     }
 
+    /* لوحة التاجر */
+    .merchant-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 12px 16px 4px;
+    }
+
+    .stat-box {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .stat-num {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .form-card {
+      background: var(--card-bg);
+      margin: 12px 16px;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .form-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 5px;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-color);
+      font-size: 13px;
+      color: var(--text-main);
+      background-color: #fcfcfd;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      background-color: #fff;
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .upload-box {
+      border: 2px dashed #c8b2d6;
+      background-color: #faf7fc;
+      border-radius: 14px;
+      padding: 13px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .upload-box:hover {
+      border-color: var(--primary);
+      background-color: #f4ecf9;
+    }
+
+    .upload-box input[type="file"] {
+      display: none;
+    }
+
+    .upload-icon {
+      font-size: 24px;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .upload-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .upload-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .images-preview {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .img-thumb {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      height: 70px;
+      border: 1px solid var(--border-color);
+      background: #f1f3f5;
+    }
+
+    .img-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .img-remove {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(231, 76, 60, 0.9);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .img-badge {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      left: 0;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      font-size: 9px;
+      text-align: center;
+      padding: 1px 0;
+    }
+
+    .video-preview-box {
+      margin-top: 10px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      background: #000;
+      display: none;
+    }
+
+    .video-preview-box video {
+      width: 100%;
+      max-height: 200px;
+      display: block;
+    }
+
+    .video-meta {
+      background: #fff;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-top: 5px;
+      min-height: 15px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background-color: var(--secondary);
+      color: #fff;
+      border: none;
+      border-radius: 13px;
+      padding: 12px;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(39, 174, 96, 0.25);
+    }
+
+    /* نافذة تفاصيل المنتج */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 18px;
+      padding: 16px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .modal-close {
+      background: #f1f3f5;
+      border: none;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     /* شريط التنقل السفلي الثابت */
     .bottom-nav {
       position: fixed;
@@ -375,7 +725,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--text-muted);
       cursor: pointer;
@@ -388,7 +738,7 @@
     }
 
     .nav-item span:first-child {
-      font-size: 19px;
+      font-size: 18px;
       margin-bottom: 2px;
     }
   </style>
@@ -408,9 +758,9 @@
     <div class="search-wrapper">
       <div class="search-box">
         <span>🔍</span>
-        <input type="text" id="searchInput" placeholder="ابحث عن بذور، مواشي، أو أسمدة..." oninput="filterFeatured(this.value)">
+        <input type="text" id="searchInput" placeholder="ابحث عن بذور، مواشي، أسمدة، أو موقع..." oninput="applyFilters()">
       </div>
-      <button class="filter-btn" title="تصفية النتائج" onclick="alert('خيارات الفلترة المتقدمة قريباً!')">
+      <button class="filter-btn" title="تصفية النتائج" onclick="toggleFilterPanel()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line>
           <line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line>
@@ -421,6 +771,38 @@
       </button>
     </div>
 
+    <!-- نموذج التصفية المتقدمة -->
+    <div class="filter-panel" id="filterPanel">
+      <div class="filter-panel-title">
+        <span>تصفية المنتجات</span>
+        <span style="font-size: 11px; color: var(--text-muted); cursor: pointer;" onclick="toggleFilterPanel()">إغلاق ✕</span>
+      </div>
+      <div class="filter-grid">
+        <div>
+          <label class="form-label" for="filterCategory">الصنف</label>
+          <select id="filterCategory" class="form-control" onchange="applyFilters()">
+            <option value="all">كل الأصناف</option>
+            <option value="plants">🌱 النباتات</option>
+            <option value="animals">🐄 الحيوانات</option>
+            <option value="inputs">💧 المدخلات</option>
+            <option value="services">🛠️ الخدمات</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="filterMaxPrice">أقصى سعر (π)</label>
+          <input type="number" step="0.1" id="filterMaxPrice" class="form-control" placeholder="مثال: 100" oninput="applyFilters()">
+        </div>
+      </div>
+      <div>
+        <label class="form-label" for="filterLocation">الموقع الجغرافي</label>
+        <input type="text" id="filterLocation" class="form-control" placeholder="مثال: حدائق أكتوبر، الخرطوم..." oninput="applyFilters()">
+      </div>
+      <div class="filter-actions">
+        <button type="button" class="btn-apply-filter" onclick="toggleFilterPanel()">تطبيق</button>
+        <button type="button" class="btn-reset-filter" onclick="resetFilters()">إعادة ضبط</button>
+      </div>
+    </div>
+
     <!-- 2. فئات التصفح الرئيسية (6 فئات دائرية أفقية) -->
     <div class="section-title">
       <span>أقسام السوق</span>
@@ -429,345 +811,614 @@
 
     <div class="categories-strip">
       <div class="category-item" onclick="navigateTo('plants')">
-        <div class="category-circle">
-          <span class="category-icon">🌱</span>
-        </div>
+        <div class="category-circle"><span class="category-icon">🌱</span></div>
         <span class="category-label">النباتات</span>
       </div>
 
       <div class="category-item" onclick="navigateTo('animals')">
-        <div class="category-circle">
-          <span class="category-icon">🐄</span>
-        </div>
+        <div class="category-circle"><span class="category-icon">🐄</span></div>
         <span class="category-label">الحيوانات</span>
       </div>
 
       <div class="category-item" onclick="navigateTo('inputs')">
-        <div class="category-circle">
-          <span class="category-icon">💧</span>
-        </div>
+        <div class="category-circle"><span class="category-icon">💧</span></div>
         <span class="category-label">المدخلات</span>
       </div>
 
       <div class="category-item" onclick="navigateTo('auctions')">
-        <div class="category-circle">
-          <span class="category-icon">📣</span>
-        </div>
+        <div class="category-circle"><span class="category-icon">📣</span></div>
         <span class="category-label">المزادات</span>
       </div>
 
       <div class="category-item" onclick="navigateTo('services')">
-        <div class="category-circle">
-          <span class="category-icon">🛠️</span>
-        </div>
+        <div class="category-circle"><span class="category-icon">🛠️</span></div>
         <span class="category-label">الخدمات</span>
       </div>
 
       <div class="category-item" onclick="navigateTo('community')">
-        <div class="category-circle">
-          <span class="category-icon">🤝</span>
-        </div>
+        <div class="category-circle"><span class="category-icon">🤝</span></div>
         <span class="category-label">المجتمع</span>
       </div>
     </div>
 
     <!-- 3. المحتوى الديناميكي: منتجات مميزة لك -->
     <div class="section-title">
-      <span>منتجات مميزة لك</span>
-      <span style="font-size: 12px; color: var(--primary); cursor: pointer;" onclick="navigateTo('plants')">عرض الكل</span>
+      <span id="featuredSectionTitle">منتجات مميزة لك</span>
+      <span style="font-size: 12px; color: var(--primary); cursor: pointer;" onclick="navigateTo('featured-all')">عرض الكل</span>
     </div>
 
     <div class="horizontal-products" id="featuredList"></div>
   </main>
 
-  <!-- ==================== 1. صفحة المنتجات النباتية (/plants) ==================== -->
-  <section id="page-plants" class="page">
+  <!-- ==================== صفحة عرض كل المنتجات المميزة ==================== -->
+  <section id="page-featured-all" class="page">
     <div class="subpage-header">
-      <h2 class="subpage-title">المنتجات النباتية 🌱</h2>
+      <h2 class="subpage-title">كل المنتجات المميزة ⭐</h2>
     </div>
+    <div class="subpage-grid" id="grid-featured-all"></div>
+  </section>
+
+  <!-- ==================== الصفحات الفرعية ==================== -->
+  <section id="page-plants" class="page">
+    <div class="subpage-header"><h2 class="subpage-title">المنتجات النباتية 🌱</h2></div>
     <div class="chips-bar" id="chips-plants"></div>
     <div class="subpage-grid" id="grid-plants"></div>
   </section>
 
-  <!-- ==================== 2. صفحة الحيوانات (/animals) ==================== -->
   <section id="page-animals" class="page">
-    <div class="subpage-header">
-      <h2 class="subpage-title">الحيوانات 🐄</h2>
-    </div>
+    <div class="subpage-header"><h2 class="subpage-title">الحيوانات 🐄</h2></div>
     <div class="chips-bar" id="chips-animals"></div>
     <div class="subpage-grid" id="grid-animals"></div>
   </section>
 
-  <!-- ==================== 3. صفحة المدخلات (/inputs) ==================== -->
   <section id="page-inputs" class="page">
-    <div class="subpage-header">
-      <h2 class="subpage-title">المدخلات 💧</h2>
-    </div>
+    <div class="subpage-header"><h2 class="subpage-title">المدخلات 💧</h2></div>
     <div class="chips-bar" id="chips-inputs"></div>
     <div class="subpage-grid" id="grid-inputs"></div>
   </section>
 
-  <!-- ==================== 4. صفحة المزادات (/auctions) ==================== -->
   <section id="page-auctions" class="page">
-    <div class="subpage-header">
-      <h2 class="subpage-title">المزادات 📣</h2>
-    </div>
+    <div class="subpage-header"><h2 class="subpage-title">المزادات 📣</h2></div>
     <div class="chips-bar" id="chips-auctions"></div>
     <div class="subpage-grid" id="grid-auctions"></div>
   </section>
 
-  <!-- ==================== 5. صفحة الخدمات (/services) ==================== -->
   <section id="page-services" class="page">
-    <div class="subpage-header">
-      <h2 class="subpage-title">الخدمات الزراعية 🛠️</h2>
-    </div>
+    <div class="subpage-header"><h2 class="subpage-title">الخدمات الزراعية 🛠️</h2></div>
     <div class="chips-bar" id="chips-services"></div>
     <div class="subpage-grid" id="grid-services"></div>
   </section>
 
-  <!-- ==================== 6. صفحة المجتمع (/community) ==================== -->
   <section id="page-community" class="page">
-    <div class="subpage-header">
-      <h2 class="subpage-title">المجتمع الزراعي 🤝</h2>
-    </div>
+    <div class="subpage-header"><h2 class="subpage-title">المجتمع الزراعي 🤝</h2></div>
     <div class="chips-bar" id="chips-community"></div>
     <div class="subpage-grid" id="grid-community"></div>
+  </section>
+
+  <!-- ==================== لوحة التاجر ==================== -->
+  <section id="page-merchant" class="page">
+    <div class="subpage-header">
+      <h2 class="subpage-title">لوحة التاجر 🏪</h2>
+    </div>
+
+    <div class="merchant-stats">
+      <div class="stat-box">
+        <div class="stat-num" id="merchantCount">0</div>
+        <div class="stat-label">منتجاتك المرفوعة</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">10 صور</div>
+        <div class="stat-label">حد أقصى مضغوط</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">30 ثانية</div>
+        <div class="stat-label">حد أقصى للفيديو</div>
+      </div>
+    </div>
+
+    <form class="form-card" id="productForm" onsubmit="handlePublish(event)">
+      <div class="form-title">
+        <span>نموذج رفع منتج جديد</span>
+        <span style="font-size: 11px; color: var(--primary);">الدفع بـ Pi</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="prodName"><span>اسم المنتج *</span></label>
+        <input type="text" id="prodName" class="form-control" placeholder="مثال: فول سوداني نقاوة ممتازة" required>
+      </div>
+
+      <div class="form-group row-2">
+        <div>
+          <label class="form-label" for="prodCategory"><span>الصنف *</span></label>
+          <select id="prodCategory" class="form-control" onchange="updateSubchipOptions()" required>
+            <option value="">اختر الصنف</option>
+            <option value="plants">🌱 النباتات</option>
+            <option value="animals">🐄 الحيوانات</option>
+            <option value="inputs">💧 المدخلات</option>
+            <option value="services">🛠️ الخدمات</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="prodSubchip"><span>القسم الفرعي *</span></label>
+          <select id="prodSubchip" class="form-control" required>
+            <option value="">اختر القسم الفرعي</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group row-2">
+        <div>
+          <label class="form-label" for="prodQty"><span>الكمية *</span></label>
+          <input type="number" id="prodQty" class="form-control" min="1" placeholder="مثال: 50" required>
+        </div>
+        <div>
+          <label class="form-label" for="prodPrice"><span>السعر (بـ Pi) *</span></label>
+          <input type="number" step="0.01" min="0.01" id="prodPrice" class="form-control" placeholder="مثال: 12.5" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="prodLocation"><span>الموقع الجغرافي *</span></label>
+        <input type="text" id="prodLocation" class="form-control" placeholder="مثال: حدائق أكتوبر، الجيزة" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="prodDesc"><span>وصف المنتج *</span></label>
+        <textarea id="prodDesc" class="form-control" placeholder="اكتب تفاصيل الجودة، طريقة التعبئة، أو شروط التسليم..." required></textarea>
+      </div>
+
+      <!-- رفع حتى 10 صور مضغوطة -->
+      <div class="form-group">
+        <div class="form-label">
+          <span>صور المنتج (حتى 10 صور)</span>
+          <span class="hint" id="imgCounter">0 / 10</span>
+        </div>
+        <label class="upload-box" for="imagesInput">
+          <span class="upload-icon">🖼️</span>
+          <div class="upload-text">اضغط لاختيار الصور وضغطها تلقائياً</div>
+          <div class="upload-sub">يتم ضغط الصور لتقليل الحجم قبل الرفع</div>
+          <input type="file" id="imagesInput" accept="image/*" multiple onchange="handleImagesUpload(event)">
+        </label>
+        <div class="error-msg" id="imgError"></div>
+        <div class="images-preview" id="imagesPreview"></div>
+      </div>
+
+      <!-- رفع فيديو قصير بحد أقصى 30 ثانية -->
+      <div class="form-group">
+        <div class="form-label">
+          <span>فيديو قصير للمنتج</span>
+          <span class="hint">الحد الأقصى: 30 ثانية</span>
+        </div>
+        <label class="upload-box" for="videoInput">
+          <span class="upload-icon">🎬</span>
+          <div class="upload-text">اضغط لرفع فيديو قصير (≤ 30 ثانية)</div>
+          <div class="upload-sub">MP4, WebM, MOV</div>
+          <input type="file" id="videoInput" accept="video/*" onchange="handleVideoUpload(event)">
+        </label>
+        <div class="error-msg" id="videoError"></div>
+        <div class="video-preview-box" id="videoPreviewBox">
+          <video id="videoPlayer" controls playsinline></video>
+          <div class="video-meta">
+            <span id="videoDurationText">المدة: 0 ثانية</span>
+            <button type="button" onclick="clearVideo()" style="background:none;border:none;color:#e74c3c;font-weight:800;cursor:pointer;">حذف الفيديو</button>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit">نشر المنتج في السوق</button>
+    </form>
   </section>
 
   <!-- شريط التنقل السفلي الثابت -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="nav-home" onclick="navigateTo('home')">
-      <span>🏠</span>
-      <span>السوق</span>
+      <span>🏠</span><span>السوق</span>
     </button>
     <button class="nav-item" id="nav-auctions" onclick="navigateTo('auctions')">
-      <span>📣</span>
-      <span>المزادات</span>
+      <span>📣</span><span>المزادات</span>
     </button>
     <button class="nav-item" id="nav-services" onclick="navigateTo('services')">
-      <span>🛠️</span>
-      <span>الخدمات</span>
+      <span>🛠️</span><span>الخدمات</span>
+    </button>
+    <button class="nav-item" id="nav-merchant" onclick="navigateTo('merchant')">
+      <span>🏪</span><span>لوحة التاجر</span>
     </button>
     <button class="nav-item" id="nav-community" onclick="navigateTo('community')">
-      <span>🤝</span>
-      <span>المجتمع</span>
+      <span>🤝</span><span>المجتمع</span>
     </button>
   </nav>
 </div>
 
+<!-- نافذة عرض تفاصيل المنتج -->
+<div class="modal-backdrop" id="productModal" onclick="closeModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="modalTitle" style="font-size: 16px; font-weight: 800; color: var(--primary);"></h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalBody" style="font-size: 13px; color: var(--text-main); line-height: 1.6;"></div>
+  </div>
+</div>
+
 <script>
-  // بيانات المنتجات المميزة في الصفحة الرئيسية
-  const featuredProducts = [
-    { name: "فول سوداني نقاوة", price: "12.5 π", icon: "🥜", page: "plants" },
-    { name: "سماد عضوي مركز", price: "8.0 π", icon: "🧪", page: "inputs" },
-    { name: "عجل بلدي تسمين", price: "450 π", icon: "🐂", page: "animals" },
-    { name: "بذور طماطم هجين", price: "4.2 π", icon: "🍅", page: "plants" },
-    { name: "نظام ري بالتنقيط", price: "35.0 π", icon: "🚿", page: "inputs" }
+  // مصدر موحد لجميع منتجات السوق والخدمات والمزادات والمجتمع
+  let catalogItems = [
+    { id: 1, name: "فول سوداني نقاوة", priceNum: 12.5, priceText: "12.5 π", category: "plants", chip: "البذور والحبوب", qty: "100 كجم", location: "حدائق أكتوبر", desc: "فول سوداني نقاوة ممتازة مفروز بعناية وجاهز للشحن.", icon: "🥜", images: [], video: null, featured: true },
+    { id: 2, name: "سماد عضوي مركز", priceNum: 8.0, priceText: "8.0 π", category: "inputs", chip: "الأسمدة والمبيدات", qty: "40 شيكارة", location: "الجيزة", desc: "سماد عضوي معالج غني بالعناصر الغذائية لرفع خصوبة التربة.", icon: "🧪", images: [], video: null, featured: true },
+    { id: 3, name: "عجل بلدي تسمين", priceNum: 450, priceText: "450 π", category: "animals", chip: "الماشية (أبقار، أغنام)", qty: "3 رؤوس", location: "الفيوم", desc: "عجل بلدي صحة ممتازة وتغذية طبيعية كاملة.", icon: "🐂", images: [], video: null, featured: true },
+    { id: 4, name: "بذور طماطم هجين", priceNum: 4.2, priceText: "4.2 π", category: "plants", chip: "البذور والحبوب", qty: "25 عبوة", location: "النوبارية", desc: "بذور عالية الإنتاجية ومقاومة للأمراض الشائعة.", icon: "🍅", images: [], video: null, featured: true },
+    { id: 5, name: "نظام ري بالتنقيط", priceNum: 35.0, priceText: "35.0 π", category: "inputs", chip: "معدات الري", qty: "10 أطقم", location: "حدائق أكتوبر", desc: "شبكة ري موفرة للمياه مناسبة للمزارع الصغيرة والمتوسطة.", icon: "🚿", images: [], video: null, featured: true },
+    { id: 6, name: "شاحنة نقل مبردة للمحاصيل", priceNum: 40.0, priceText: "40.0 π / رحلة", category: "services", chip: "النقل والشحن الزراعي", qty: "متاح يومياً", location: "القاهرة والجيزة", desc: "نقل آمن ومبرد للحفاظ على طزاجة الخضروات والفاكهة.", icon: "🚚", images: [], video: null, featured: false },
+    { id: 7, name: "دفعة 5 طن فول سوداني", priceNum: 1250, priceText: "1,250 π", category: "auctions", chip: "المزادات الحية النشطة", timer: "متبقي: 02:15:40", location: "الخرطوم", desc: "مزاد مباشر على دفعة تصدير عالية الجودة.", icon: "🥜", isAuction: true },
+    { name: "أفضل موعد لزراعة القمح هذا الموسم؟", priceNum: 0, priceText: "34 مشاركة", category: "community", chip: "مناقشات المزارعين", location: "مجتمع Nabta Afro", desc: "شاركونا تجاربكم حول مواعيد الزراعة والري.", icon: "💬", isCommunity: true }
   ];
 
-  // قاعدة بيانات الصفحات الفرعية الستة مع الشيبس
-  const subpagesData = {
-    plants: {
-      chips: ["البذور والحبوب", "الفواكه والخضروات", "النباتات الطبية", "مشاتل وأشجار"],
-      items: {
-        "البذور والحبوب": [
-          { name: "فول سوداني نقاوة ممتازة", price: "12.5 π", icon: "🥜" },
-          { name: "بذور قمح عالية الإنتاج", price: "9.0 π", icon: "🌾" },
-          { name: "ذرة شامية صفراء", price: "7.5 π", icon: "🌽" }
-        ],
-        "الفواكه والخضروات": [
-          { name: "طماطم عضوية طازجة", price: "3.0 π", icon: "🍅" },
-          { name: "مانجو أفريقي فاخر", price: "6.5 π", icon: "🥭" }
-        ],
-        "النباتات الطبية": [
-          { name: "كركديه سوداني مجفف", price: "5.0 π", icon: "🌺" },
-          { name: "نعناع بري عطري", price: "2.5 π", icon: "🌿" }
-        ],
-        "مشاتل وأشجار": [
-          { name: "شتلة نخيل برحي", price: "25.0 π", icon: "🌴" },
-          { name: "شتلة ليمون مثمرة", price: "11.0 π", icon: "🍋" }
-        ]
-      }
-    },
-    animals: {
-      chips: ["الماشية (أبقار، أغنام)", "الدواجن", "المنتجات الحيوانية", "خدمات بيطرية"],
-      items: {
-        "الماشية (أبقار، أغنام)": [
-          { name: "خروف بلدي سمين", price: "140 π", icon: "🐏" },
-          { name: "بقرة حلوب هولشتاين", price: "620 π", icon: "🐄" }
-        ],
-        "الدواجن": [
-          { name: "دجاج بلدي بياض (10)", price: "22.0 π", icon: "🐓" },
-          { name: "كتاكيت تسمين عمر يوم", price: "15.0 π", icon: "🐤" }
-        ],
-        "المنتجات الحيوانية": [
-          { name: "عسل سدر طبيعي 1 كجم", price: "18.0 π", icon: "🍯" },
-          { name: "سمن بلدي بقري", price: "14.5 π", icon: "🧈" }
-        ],
-        "خدمات بيطرية": [
-          { name: "فحص وتحصين قطعان", price: "20.0 π", icon: "🩺" },
-          { name: "فيتامينات ومكملات أعلاف", price: "9.5 π", icon: "💊" }
-        ]
-      }
-    },
-    inputs: {
-      chips: ["الأسمدة والمبيدات", "معدات الري", "الأدوات الزراعية", "تقنيات الزراعة"],
-      items: {
-        "الأسمدة والمبيدات": [
-          { name: "سماد NPK متوازن", price: "16.0 π", icon: "🌱" },
-          { name: "مبيد حشري حيوي آمن", price: "11.5 π", icon: "🛡️" }
-        ],
-        "معدات الري": [
-          { name: "شبكة ري بالتنقيط 500م", price: "45.0 π", icon: "💧" },
-          { name: "مضخة مياه بالطاقة الشمسية", price: "210 π", icon: "☀️" }
-        ],
-        "الأدوات الزراعية": [
-          { name: "مقص تقليم فولاذي", price: "6.0 π", icon: "✂️" },
-          { name: "رشاشة مبيدات ظهرية", price: "19.0 π", icon: "🎒" }
-        ],
-        "تقنيات الزراعة": [
-          { name: "حساس قياس رطوبة التربة", price: "14.0 π", icon: "📡" },
-          { name: "صوبة زراعية مصغرة", price: "95.0 π", icon: "🏡" }
-        ]
-      }
-    },
-    auctions: {
-      chips: ["المزادات الحية النشطة", "المزادات القادمة", "المزادات المنتهية"],
-      items: {
-        "المزادات الحية النشطة": [
-          { name: "دفعة 5 طن فول سوداني", price: "1,250 π", timer: "متبقي: 02:15:40", icon: "🥜", isAuction: true },
-          { name: "قطيع 15 رأس ماعز", price: "980 π", timer: "متبقي: 00:48:12", icon: "🐐", isAuction: true }
-        ],
-        "المزادات القادمة": [
-          { name: "محصول تمور مجدول فاخر", price: "يبدأ من 400 π", timer: "يبدأ غداً 6:00 م", icon: "🌴", isAuction: true },
-          { name: "جرار زراعي مستعمل بحالة ممتازة", price: "يبدأ من 3,500 π", timer: "يبدأ بعد يومين", icon: "🚜", isAuction: true }
-        ],
-        "المزادات المنتهية": [
-          { name: "طن سمسم أبيض نقاوة", price: "أُغلق عند 820 π", timer: "منتهي", icon: "🌾", isAuction: true }
-        ]
-      }
-    },
-    services: {
-      chips: ["النقل والشحن الزراعي", "الاستشارات والمهندسين", "تأجير المعدات", "التخزين والتبريد"],
-      items: {
-        "النقل والشحن الزراعي": [
-          { name: "شاحنة نقل مبردة للمحاصيل", price: "40.0 π / رحلة", icon: "🚚" },
-          { name: "نقل مواشي بين المحافظات", price: "55.0 π / رحلة", icon: "🚛" }
-        ],
-        "الاستشارات والمهندسين": [
-          { name: "دراسة جدوى مزرعة نموذجية", price: "30.0 π", icon: "📋" },
-          { name: "استشارة مكافحة آفات", price: "8.0 π", icon: "👨‍🌾" }
-        ],
-        "تأجير المعدات": [
-          { name: "إيجار جرار حرث يومي", price: "35.0 π / يوم", icon: "🚜" },
-          { name: "حصادة قمح آلية", price: "70.0 π / يوم", icon: "⚙️" }
-        ],
-        "التخزين والتبريد": [
-          { name: "تخزين مبرد للفواكه (شهري)", price: "25.0 π / طن", icon: "❄️" }
-        ]
-      }
-    },
-    community: {
-      chips: ["مناقشات المزارعين", "تجارب وقصص نجاح", "أسعار السوق اليوم", "التعاونيات والمبادرات"],
-      items: {
-        "مناقشات المزارعين": [
-          { name: "أفضل موعد لزراعة القمح هذا الموسم؟", price: "34 مشاركة", icon: "💬", isCommunity: true },
-          { name: "تجربتي مع الري بالطاقة الشمسية", price: "19 مشاركة", icon: "☀️", isCommunity: true }
-        ],
-        "تجارب وقصص نجاح": [
-          { name: "كيف ضاعفت إنتاج الفول السوداني بـ Pi", price: "52 إعجاب", icon: "🏆", isCommunity: true }
-        ],
-        "أسعار السوق اليوم": [
-          { name: "تحديث أسعار الحبوب والماشية الأسبوعي", price: "مُحدّث اليوم", icon: "📊", isCommunity: true }
-        ],
-        "التعاونيات والمبادرات": [
-          { name: "تعاونية شراء الأسمدة بالجملة", price: "18 عضو", icon: "🤝", isCommunity: true }
-        ]
-      }
-    }
+  const subpagesChips = {
+    plants: ["البذور والحبوب", "الفواكه والخضروات", "النباتات الطبية", "مشاتل وأشجار"],
+    animals: ["الماشية (أبقار، أغنام)", "الدواجن", "المنتجات الحيوانية", "خدمات بيطرية"],
+    inputs: ["الأسمدة والمبيدات", "معدات الري", "الأدوات الزراعية", "تقنيات الزراعة"],
+    auctions: ["المزادات الحية النشطة", "المزادات القادمة", "المزادات المنتهية"],
+    services: ["النقل والشحن الزراعي", "الاستشارات والمهندسين", "تأجير المعدات", "التخزين والتبريد"],
+    community: ["مناقشات المزارعين", "تجارب وقصص نجاح", "أسعار السوق اليوم", "التعاونيات والمبادرات"]
   };
 
-  // عرض المنتجات المميزة في الصفحة الرئيسية
-  function renderFeatured(list) {
-    const container = document.getElementById("featuredList");
-    container.innerHTML = list.map(item => `
-      <div class="product-card">
-        <div class="product-img">${item.icon}</div>
+  let activePage = "home";
+  let activeChipByPage = {};
+
+  function getCategoryIcon(cat) {
+    return { plants: "🌱", animals: "🐄", inputs: "💧", services: "🛠️", auctions: "📣", community: "🤝" }[cat] || "🌱";
+  }
+
+  function renderCardMedia(item) {
+    if (item.images && item.images.length > 0) {
+      return `<img src="${item.images[0].dataUrl}" alt="${item.name}">`;
+    }
+    return `<span>${item.icon || getCategoryIcon(item.category)}</span>`;
+  }
+
+  function buildProductCardHTML(item, horizontal = false) {
+    return `
+      <div class="product-card" style="${horizontal ? '' : 'flex:unset;width:100%;'}">
+        <div class="product-img">${renderCardMedia(item)}</div>
         <div class="product-info">
           <div class="product-name">${item.name}</div>
-          <div class="product-price">${item.price}</div>
-          <button class="btn-details" onclick="navigateTo('${item.page}')">عرض التفاصيل</button>
+          ${item.location ? `<div class="product-meta-line">📍 ${item.location}${item.qty ? ` | ${item.qty}` : ''}</div>` : ''}
+          ${item.isAuction && item.timer ? `<span class="auction-timer">⏳ ${item.timer}</span>` : ''}
+          <div class="${item.isCommunity ? 'community-meta' : 'product-price'}">${item.priceText}</div>
+          <button class="btn-details" style="background-color: ${item.isAuction ? '#27ae60' : '#8E44AD'}" onclick="openProductModal(${item.id || 0}, '${encodeURIComponent(JSON.stringify(item))}')">
+            ${item.isAuction ? 'زايد الآن' : item.isCommunity ? 'اقرأ الموضوع' : 'عرض التفاصيل'}
+          </button>
         </div>
       </div>
-    `).join("");
+    `;
   }
 
-  function filterFeatured(query) {
-    const q = query.trim();
-    if (!q) return renderFeatured(featuredProducts);
-    const filtered = featuredProducts.filter(p => p.name.includes(q));
-    renderFeatured(filtered.length ? filtered : [{ name: "لا توجد نتائج مطابقة", price: "-", icon: "🔍", page: "home" }]);
+  // البحث والتصفية الموحدة على الصفحة الرئيسية
+  function toggleFilterPanel() {
+    document.getElementById("filterPanel").classList.toggle("open");
   }
 
-  // تهيئة الشيبس والمحتوى لكل صفحة فرعية
+  function resetFilters() {
+    document.getElementById("searchInput").value = "";
+    document.getElementById("filterCategory").value = "all";
+    document.getElementById("filterMaxPrice").value = "";
+    document.getElementById("filterLocation").value = "";
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const cat = document.getElementById("filterCategory").value;
+    const maxPriceVal = parseFloat(document.getElementById("filterMaxPrice").value);
+    const loc = document.getElementById("filterLocation").value.trim().toLowerCase();
+
+    const isFiltering = Boolean(q || cat !== "all" || !isNaN(maxPriceVal) || loc);
+    document.getElementById("featuredSectionTitle").textContent = isFiltering ? "نتائج البحث والتصفية" : "منتجات مميزة لك";
+
+    const baseList = isFiltering
+      ? catalogItems.filter(i => !i.isCommunity)
+      : catalogItems.filter(i => i.featured);
+
+    const filtered = baseList.filter(item => {
+      const matchSearch = !q ||
+        item.name.toLowerCase().includes(q) ||
+        (item.desc && item.desc.toLowerCase().includes(q)) ||
+        (item.location && item.location.toLowerCase().includes(q));
+      const matchCat = cat === "all" || item.category === cat;
+      const matchPrice = isNaN(maxPriceVal) || (typeof item.priceNum === "number" && item.priceNum <= maxPriceVal);
+      const matchLoc = !loc || (item.location && item.location.toLowerCase().includes(loc));
+      return matchSearch && matchCat && matchPrice && matchLoc;
+    });
+
+    const container = document.getElementById("featuredList");
+    if (!filtered.length) {
+      container.innerHTML = `<div style="padding:12px;font-size:13px;color:var(--text-muted);">لا توجد منتجات مطابقة لمعايير البحث أو التصفية.</div>`;
+      return;
+    }
+    container.innerHTML = filtered.map(item => buildProductCardHTML(item, true)).join("");
+  }
+
+  function renderAllFeatured() {
+    const grid = document.getElementById("grid-featured-all");
+    const list = catalogItems.filter(i => !i.isCommunity);
+    grid.innerHTML = list.map(item => buildProductCardHTML(item, false)).join("");
+  }
+
+  // الصفحات الفرعية والشيبس
   function initSubpage(pageKey) {
-    const data = subpagesData[pageKey];
+    const chips = subpagesChips[pageKey] || [];
+    const selectedChip = activeChipByPage[pageKey] || chips[0];
+    activeChipByPage[pageKey] = selectedChip;
+
     const chipsContainer = document.getElementById(`chips-${pageKey}`);
-    chipsContainer.innerHTML = data.chips.map((chip, idx) => `
-      <button class="chip ${idx === 0 ? 'active' : ''}" onclick="selectChip('${pageKey}', '${chip}', this)">
+    chipsContainer.innerHTML = chips.map(chip => `
+      <button class="chip ${chip === selectedChip ? 'active' : ''}" onclick="selectChip('${pageKey}', '${chip}', this)">
         ${chip}
       </button>
     `).join("");
 
-    renderSubpageItems(pageKey, data.chips[0]);
+    renderSubpageItems(pageKey, selectedChip);
   }
 
   function selectChip(pageKey, chipName, btnElement) {
-    const chips = document.querySelectorAll(`#chips-${pageKey} .chip`);
-    chips.forEach(c => c.classList.remove("active"));
+    activeChipByPage[pageKey] = chipName;
+    document.querySelectorAll(`#chips-${pageKey} .chip`).forEach(c => c.classList.remove("active"));
     btnElement.classList.add("active");
     renderSubpageItems(pageKey, chipName);
   }
 
   function renderSubpageItems(pageKey, chipName) {
     const grid = document.getElementById(`grid-${pageKey}`);
-    const items = subpagesData[pageKey].items[chipName] || [];
+    const items = catalogItems.filter(item => item.category === pageKey && item.chip === chipName);
 
-    grid.innerHTML = items.map(item => `
-      <div class="product-card">
-        <div class="product-img">${item.icon}</div>
-        <div class="product-info">
-          <div class="product-name">${item.name}</div>
-          ${item.isAuction ? `<span class="auction-timer">⏳ ${item.timer}</span>` : ''}
-          <div class="${item.isCommunity ? 'community-meta' : 'product-price'}">${item.price}</div>
-          <button class="btn-details" style="background-color: ${item.isAuction ? '#27ae60' : '#8E44AD'}">
-            ${item.isAuction ? 'زايد الآن' : item.isCommunity ? 'اقرأ الموضوع' : 'عرض التفاصيل'}
-          </button>
-        </div>
+    if (!items.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">لا توجد عناصر في هذا القسم حالياً. يمكنك إضافة منتج من لوحة التاجر.</div>`;
+      return;
+    }
+
+    grid.innerHTML = items.map(item => buildProductCardHTML(item, false)).join("");
+  }
+
+  // نافذة تفاصيل المنتج
+  function openProductModal(_, encodedItem) {
+    const item = JSON.parse(decodeURIComponent(encodedItem));
+    document.getElementById("modalTitle").textContent = item.name;
+
+    const galleryHTML = item.images && item.images.length
+      ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">${item.images.map(im => `<img src="${im.dataUrl}" style="width:100%;height:75px;object-fit:cover;border-radius:8px;">`).join("")}</div>`
+      : `<div style="font-size:48px;text-align:center;padding:10px;background:#f8f9fa;border-radius:12px;margin-bottom:10px;">${item.icon || getCategoryIcon(item.category)}</div>`;
+
+    const videoHTML = item.video
+      ? `<div style="margin-top:10px;"><div style="font-weight:700;margin-bottom:4px;">🎬 فيديو المنتج (${item.video.duration} ثانية):</div><video src="${item.video.url}" controls playsinline style="width:100%;border-radius:10px;max-height:200px;background:#000;"></video></div>`
+      : "";
+
+    document.getElementById("modalBody").innerHTML = `
+      ${galleryHTML}
+      <p style="margin-bottom:6px;"><strong>السعر:</strong> <span style="color:var(--secondary);font-weight:800;">${item.priceText}</span></p>
+      ${item.qty ? `<p style="margin-bottom:6px;"><strong>الكمية:</strong> ${item.qty}</p>` : ""}
+      ${item.location ? `<p style="margin-bottom:6px;"><strong>الموقع الجغرافي:</strong> ${item.location}</p>` : ""}
+      ${item.chip ? `<p style="margin-bottom:6px;"><strong>القسم الفرعي:</strong> ${item.chip}</p>` : ""}
+      <p style="margin-top:8px;padding:10px;background:#f8f9fa;border-radius:10px;">${item.desc || "تفاصيل متوفرة لدى البائع."}</p>
+      ${videoHTML}
+    `;
+    document.getElementById("productModal").classList.add("open");
+  }
+
+  function closeModal(event) {
+    if (!event || event.target.id === "productModal") {
+      document.getElementById("productModal").classList.remove("open");
+    }
+  }
+
+  // لوحة التاجر: تحديث القوائم الفرعية وضغط الصور وفحص الفيديو
+  const MAX_IMAGES = 10;
+  const MAX_VIDEO_SECONDS = 30;
+  let compressedImages = [];
+  let selectedVideo = null;
+  let merchantUploadedCount = 0;
+
+  function updateSubchipOptions() {
+    const cat = document.getElementById("prodCategory").value;
+    const subSelect = document.getElementById("prodSubchip");
+    const chips = subpagesChips[cat] || [];
+    subSelect.innerHTML = `<option value="">اختر القسم الفرعي</option>` +
+      chips.map(c => `<option value="${c}">${c}</option>`).join("");
+  }
+
+  function compressImageFile(file, maxWidth = 1000, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          let width = img.width;
+          let height = img.height;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          const kbSize = Math.max(1, Math.round(((dataUrl.length * 3) / 4) / 1024));
+          resolve({ dataUrl, kbSize });
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleImagesUpload(event) {
+    const files = Array.from(event.target.files || []);
+    const errorEl = document.getElementById("imgError");
+    errorEl.textContent = "";
+    if (!files.length) return;
+
+    const availableSlots = MAX_IMAGES - compressedImages.length;
+    if (availableSlots <= 0) {
+      errorEl.textContent = `تم الوصول للحد الأقصى (${MAX_IMAGES} صور).`;
+      event.target.value = "";
+      return;
+    }
+
+    const toProcess = files.slice(0, availableSlots);
+    if (files.length > availableSlots) {
+      errorEl.textContent = `تمت إضافة ${availableSlots} صور فقط (الحد الأقصى 10 صور).`;
+    }
+
+    for (const file of toProcess) {
+      try {
+        compressedImages.push(await compressImageFile(file));
+      } catch (_) {
+        errorEl.textContent = "تعذر ضغط إحدى الصور.";
+      }
+    }
+    renderImagesPreview();
+    event.target.value = "";
+  }
+
+  function removeImage(idx) {
+    compressedImages.splice(idx, 1);
+    document.getElementById("imgError").textContent = "";
+    renderImagesPreview();
+  }
+
+  function renderImagesPreview() {
+    document.getElementById("imgCounter").textContent = `${compressedImages.length} / ${MAX_IMAGES}`;
+    document.getElementById("imagesPreview").innerHTML = compressedImages.map((img, idx) => `
+      <div class="img-thumb">
+        <img src="${img.dataUrl}" alt="صورة ${idx + 1}">
+        <button type="button" class="img-remove" onclick="removeImage(${idx})">×</button>
+        <div class="img-badge">${img.kbSize} KB</div>
       </div>
     `).join("");
   }
 
-  // التنقل بين الصفحة الرئيسية والصفحات الفرعية الستة
+  function handleVideoUpload(event) {
+    const file = event.target.files && event.target.files[0];
+    const errorEl = document.getElementById("videoError");
+    errorEl.textContent = "";
+    if (!file) return;
+
+    const tempUrl = URL.createObjectURL(file);
+    const tempVideo = document.createElement("video");
+    tempVideo.preload = "metadata";
+    tempVideo.src = tempUrl;
+
+    tempVideo.onloadedmetadata = () => {
+      const duration = Math.round(tempVideo.duration);
+      if (duration > MAX_VIDEO_SECONDS) {
+        URL.revokeObjectURL(tempUrl);
+        selectedVideo = null;
+        document.getElementById("videoPreviewBox").style.display = "none";
+        errorEl.textContent = `مدة الفيديو (${duration} ثانية) تتجاوز الحد المسموح (30 ثانية).`;
+        event.target.value = "";
+        return;
+      }
+
+      selectedVideo = { file, url: tempUrl, duration };
+      document.getElementById("videoPlayer").src = tempUrl;
+      document.getElementById("videoDurationText").textContent = `المدة: ${duration} ثانية (مقبول)`;
+      document.getElementById("videoPreviewBox").style.display = "block";
+    };
+
+    tempVideo.onerror = () => {
+      URL.revokeObjectURL(tempUrl);
+      errorEl.textContent = "تعذر قراءة ملف الفيديو.";
+      event.target.value = "";
+    };
+  }
+
+  function clearVideo() {
+    if (selectedVideo && selectedVideo.url) URL.revokeObjectURL(selectedVideo.url);
+    selectedVideo = null;
+    document.getElementById("videoInput").value = "";
+    document.getElementById("videoError").textContent = "";
+    document.getElementById("videoPlayer").removeAttribute("src");
+    document.getElementById("videoPreviewBox").style.display = "none";
+  }
+
+  function handlePublish(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("prodName").value.trim();
+    const category = document.getElementById("prodCategory").value;
+    const chip = document.getElementById("prodSubchip").value;
+    const qty = document.getElementById("prodQty").value;
+    const priceNum = parseFloat(document.getElementById("prodPrice").value);
+    const location = document.getElementById("prodLocation").value.trim();
+    const desc = document.getElementById("prodDesc").value.trim();
+
+    if (!name || !category || !chip || !qty || isNaN(priceNum) || !location || !desc) return;
+
+    const newItem = {
+      id: Date.now(),
+      name,
+      category,
+      chip,
+      qty: `${qty} وحدة`,
+      priceNum,
+      priceText: `${priceNum} π`,
+      location,
+      desc,
+      icon: getCategoryIcon(category),
+      images: [...compressedImages],
+      video: selectedVideo ? { ...selectedVideo } : null,
+      featured: true
+    };
+
+    catalogItems.unshift(newItem);
+    merchantUploadedCount += 1;
+    document.getElementById("merchantCount").textContent = merchantUploadedCount;
+
+    // مزامنة الشيبس النشط في الصفحة الفرعية ليظهر المنتج مباشرة عند فتحها
+    activeChipByPage[category] = chip;
+
+    event.target.reset();
+    document.getElementById("prodSubchip").innerHTML = `<option value="">اختر القسم الفرعي</option>`;
+    compressedImages = [];
+    renderImagesPreview();
+    selectedVideo = null;
+    document.getElementById("videoInput").value = "";
+    document.getElementById("videoPlayer").removeAttribute("src");
+    document.getElementById("videoPreviewBox").style.display = "none";
+
+    applyFilters();
+    alert("تم نشر المنتج بنجاح وسيظهر في الرئيسية، الصفحة الفرعية، والبحث والتصفية!");
+    navigateTo("home");
+  }
+
+  // التنقل بين الصفحات
   function navigateTo(pageKey) {
+    activePage = pageKey;
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
     document.getElementById(`page-${pageKey}`).classList.add("active");
 
-    const backBtn = document.getElementById("backBtn");
-    backBtn.style.display = pageKey === "home" ? "none" : "block";
+    document.getElementById("backBtn").style.display = pageKey === "home" ? "none" : "block";
 
     document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
     const activeNav = document.getElementById(`nav-${pageKey}`);
     if (activeNav) activeNav.classList.add("active");
 
-    if (pageKey !== "home") {
+    if (pageKey === "home") {
+      applyFilters();
+    } else if (pageKey === "featured-all") {
+      renderAllFeatured();
+    } else if (pageKey !== "merchant") {
       initSubpage(pageKey);
     }
+
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   // التشغيل الأولي
-  renderFeatured(featuredProducts);
+  applyFilters();
 </script>
 </body>
 </html>
