@@ -10,6 +10,7 @@
       --primary: #8E44AD;
       --primary-dark: #6F3C9B;
       --secondary: #27ae60;
+      --secondary-dark: #1e8449;
       --bg-light: #F8F9FA;
       --card-bg: #FFFFFF;
       --text-main: #2C3E50;
@@ -76,6 +77,19 @@
       font-weight: 700;
       cursor: pointer;
       display: none;
+    }
+
+    .orders-badge {
+      position: absolute;
+      left: 14px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 16px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     /* شريط البحث والفلترة */
@@ -273,7 +287,7 @@
     }
 
     .product-card {
-      flex: 0 0 180px;
+      flex: 0 0 182px;
       background: var(--card-bg);
       border-radius: 16px;
       overflow: hidden;
@@ -285,7 +299,7 @@
 
     .product-img {
       width: 100%;
-      height: 115px;
+      height: 112px;
       background: linear-gradient(135deg, #eafaf1, #f5eef8);
       display: flex;
       align-items: center;
@@ -301,7 +315,7 @@
     }
 
     .product-info {
-      padding: 10px 12px;
+      padding: 10px 11px;
       display: flex;
       flex-direction: column;
       gap: 5px;
@@ -327,14 +341,42 @@
       color: var(--secondary);
     }
 
-    .btn-details {
+    .card-actions {
       margin-top: auto;
-      background-color: var(--primary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 4px;
+    }
+
+    .btn-buy {
+      background-color: var(--secondary);
       color: #FFFFFF;
       border: none;
       border-radius: 10px;
       padding: 7px 10px;
       font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .btn-buy:hover {
+      background-color: var(--secondary-dark);
+    }
+
+    .btn-buy:active {
+      transform: scale(0.97);
+    }
+
+    .btn-details {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -664,7 +706,7 @@
       box-shadow: 0 4px 12px rgba(39, 174, 96, 0.25);
     }
 
-    /* نافذة تفاصيل المنتج */
+    /* النوافذ المنبثقة */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -705,6 +747,23 @@
       height: 30px;
       font-weight: 800;
       cursor: pointer;
+    }
+
+    .order-summary-box {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 12.5px;
+    }
+
+    .order-item-row {
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      border: 1px solid #ececec;
     }
 
     /* شريط التنقل السفلي الثابت */
@@ -750,6 +809,7 @@
   <header class="top-header">
     <button class="back-btn" id="backBtn" onclick="navigateTo('home')">← عودة</button>
     <div class="logo">Nabta Afro</div>
+    <button class="orders-badge" id="ordersBadgeBtn" onclick="openOrdersModal()">🧾 طلباتي (<span id="ordersCount">0</span>)</button>
   </header>
 
   <!-- ==================== الصفحة الرئيسية ==================== -->
@@ -1030,18 +1090,54 @@
 </div>
 
 <!-- نافذة عرض تفاصيل المنتج -->
-<div class="modal-backdrop" id="productModal" onclick="closeModal(event)">
+<div class="modal-backdrop" id="productModal" onclick="closeModalById('productModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
       <h3 id="modalTitle" style="font-size: 16px; font-weight: 800; color: var(--primary);"></h3>
-      <button class="modal-close" onclick="closeModal()">✕</button>
+      <button class="modal-close" onclick="closeModalById('productModal')">✕</button>
     </div>
     <div id="modalBody" style="font-size: 13px; color: var(--text-main); line-height: 1.6;"></div>
   </div>
 </div>
 
+<!-- نافذة إتمام الشراء بـ Pi -->
+<div class="modal-backdrop" id="buyModal" onclick="closeModalById('buyModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 style="font-size: 16px; font-weight: 800; color: var(--secondary);">🛒 تأكيد شراء المنتج</h3>
+      <button class="modal-close" onclick="closeModalById('buyModal')">✕</button>
+    </div>
+    <form id="buyForm" onsubmit="confirmPurchase(event)">
+      <div class="order-summary-box" id="buySummary"></div>
+      <div class="form-group">
+        <label class="form-label" for="buyQty"><span>الكمية المطلوبة *</span></label>
+        <input type="number" id="buyQty" class="form-control" min="1" value="1" oninput="updateBuyTotal()" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="buyAddress"><span>عنوان التسليم *</span></label>
+        <input type="text" id="buyAddress" class="form-control" placeholder="مثال: مساكن دهشور، حدائق أكتوبر" required>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;margin-bottom:12px;">
+        <span>الإجمالي المستحق:</span>
+        <span style="color:var(--secondary);" id="buyTotalPrice">0 π</span>
+      </div>
+      <button type="submit" class="btn-buy" style="width:100%;padding:10px;font-size:13.5px;">إتمام الشراء الآن بـ Pi</button>
+    </form>
+  </div>
+</div>
+
+<!-- نافذة سجل الطلبات -->
+<div class="modal-backdrop" id="ordersModal" onclick="closeModalById('ordersModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 style="font-size: 16px; font-weight: 800; color: var(--primary);">🧾 سجل مشترياتك</h3>
+      <button class="modal-close" onclick="closeModalById('ordersModal')">✕</button>
+    </div>
+    <div id="ordersListBody" style="font-size: 12.5px; color: var(--text-main);"></div>
+  </div>
+</div>
+
 <script>
-  // مصدر موحد لجميع منتجات السوق والخدمات والمزادات والمجتمع
   let catalogItems = [
     { id: 1, name: "فول سوداني نقاوة", priceNum: 12.5, priceText: "12.5 π", category: "plants", chip: "البذور والحبوب", qty: "100 كجم", location: "حدائق أكتوبر", desc: "فول سوداني نقاوة ممتازة مفروز بعناية وجاهز للشحن.", icon: "🥜", images: [], video: null, featured: true },
     { id: 2, name: "سماد عضوي مركز", priceNum: 8.0, priceText: "8.0 π", category: "inputs", chip: "الأسمدة والمبيدات", qty: "40 شيكارة", location: "الجيزة", desc: "سماد عضوي معالج غني بالعناصر الغذائية لرفع خصوبة التربة.", icon: "🧪", images: [], video: null, featured: true },
@@ -1050,7 +1146,7 @@
     { id: 5, name: "نظام ري بالتنقيط", priceNum: 35.0, priceText: "35.0 π", category: "inputs", chip: "معدات الري", qty: "10 أطقم", location: "حدائق أكتوبر", desc: "شبكة ري موفرة للمياه مناسبة للمزارع الصغيرة والمتوسطة.", icon: "🚿", images: [], video: null, featured: true },
     { id: 6, name: "شاحنة نقل مبردة للمحاصيل", priceNum: 40.0, priceText: "40.0 π / رحلة", category: "services", chip: "النقل والشحن الزراعي", qty: "متاح يومياً", location: "القاهرة والجيزة", desc: "نقل آمن ومبرد للحفاظ على طزاجة الخضروات والفاكهة.", icon: "🚚", images: [], video: null, featured: false },
     { id: 7, name: "دفعة 5 طن فول سوداني", priceNum: 1250, priceText: "1,250 π", category: "auctions", chip: "المزادات الحية النشطة", timer: "متبقي: 02:15:40", location: "الخرطوم", desc: "مزاد مباشر على دفعة تصدير عالية الجودة.", icon: "🥜", isAuction: true },
-    { name: "أفضل موعد لزراعة القمح هذا الموسم؟", priceNum: 0, priceText: "34 مشاركة", category: "community", chip: "مناقشات المزارعين", location: "مجتمع Nabta Afro", desc: "شاركونا تجاربكم حول مواعيد الزراعة والري.", icon: "💬", isCommunity: true }
+    { id: 8, name: "أفضل موعد لزراعة القمح هذا الموسم؟", priceNum: 0, priceText: "34 مشاركة", category: "community", chip: "مناقشات المزارعين", location: "مجتمع Nabta Afro", desc: "شاركونا تجاربكم حول مواعيد الزراعة والري.", icon: "💬", isCommunity: true }
   ];
 
   const subpagesChips = {
@@ -1064,6 +1160,8 @@
 
   let activePage = "home";
   let activeChipByPage = {};
+  let currentBuyingItem = null;
+  let userOrders = [];
 
   function getCategoryIcon(cat) {
     return { plants: "🌱", animals: "🐄", inputs: "💧", services: "🛠️", auctions: "📣", community: "🤝" }[cat] || "🌱";
@@ -1077,6 +1175,10 @@
   }
 
   function buildProductCardHTML(item, horizontal = false) {
+    const encoded = encodeURIComponent(JSON.stringify(item));
+    const canBuy = !item.isCommunity;
+    const buyLabel = item.isAuction ? "زايد الآن بـ Pi" : "شراء الآن";
+
     return `
       <div class="product-card" style="${horizontal ? '' : 'flex:unset;width:100%;'}">
         <div class="product-img">${renderCardMedia(item)}</div>
@@ -1085,15 +1187,18 @@
           ${item.location ? `<div class="product-meta-line">📍 ${item.location}${item.qty ? ` | ${item.qty}` : ''}</div>` : ''}
           ${item.isAuction && item.timer ? `<span class="auction-timer">⏳ ${item.timer}</span>` : ''}
           <div class="${item.isCommunity ? 'community-meta' : 'product-price'}">${item.priceText}</div>
-          <button class="btn-details" style="background-color: ${item.isAuction ? '#27ae60' : '#8E44AD'}" onclick="openProductModal(${item.id || 0}, '${encodeURIComponent(JSON.stringify(item))}')">
-            ${item.isAuction ? 'زايد الآن' : item.isCommunity ? 'اقرأ الموضوع' : 'عرض التفاصيل'}
-          </button>
+          <div class="card-actions">
+            ${canBuy ? `<button class="btn-buy" onclick="openBuyModal('${encoded}')">🛒 ${buyLabel}</button>` : ''}
+            <button class="btn-details" onclick="openProductModal('${encoded}')">
+              ${item.isCommunity ? 'اقرأ الموضوع' : 'عرض التفاصيل'}
+            </button>
+          </div>
         </div>
       </div>
     `;
   }
 
-  // البحث والتصفية الموحدة على الصفحة الرئيسية
+  // البحث والتصفية الموحدة
   function toggleFilterPanel() {
     document.getElementById("filterPanel").classList.toggle("open");
   }
@@ -1180,7 +1285,7 @@
   }
 
   // نافذة تفاصيل المنتج
-  function openProductModal(_, encodedItem) {
+  function openProductModal(encodedItem) {
     const item = JSON.parse(decodeURIComponent(encodedItem));
     document.getElementById("modalTitle").textContent = item.name;
 
@@ -1192,25 +1297,94 @@
       ? `<div style="margin-top:10px;"><div style="font-weight:700;margin-bottom:4px;">🎬 فيديو المنتج (${item.video.duration} ثانية):</div><video src="${item.video.url}" controls playsinline style="width:100%;border-radius:10px;max-height:200px;background:#000;"></video></div>`
       : "";
 
+    const buyBtnHTML = !item.isCommunity
+      ? `<button class="btn-buy" style="width:100%;padding:10px;margin-top:12px;font-size:13.5px;" onclick="closeModalById('productModal'); openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛒 شراء الآن (${item.priceText})</button>`
+      : "";
+
     document.getElementById("modalBody").innerHTML = `
       ${galleryHTML}
       <p style="margin-bottom:6px;"><strong>السعر:</strong> <span style="color:var(--secondary);font-weight:800;">${item.priceText}</span></p>
-      ${item.qty ? `<p style="margin-bottom:6px;"><strong>الكمية:</strong> ${item.qty}</p>` : ""}
+      ${item.qty ? `<p style="margin-bottom:6px;"><strong>المتوفر:</strong> ${item.qty}</p>` : ""}
       ${item.location ? `<p style="margin-bottom:6px;"><strong>الموقع الجغرافي:</strong> ${item.location}</p>` : ""}
       ${item.chip ? `<p style="margin-bottom:6px;"><strong>القسم الفرعي:</strong> ${item.chip}</p>` : ""}
       <p style="margin-top:8px;padding:10px;background:#f8f9fa;border-radius:10px;">${item.desc || "تفاصيل متوفرة لدى البائع."}</p>
       ${videoHTML}
+      ${buyBtnHTML}
     `;
     document.getElementById("productModal").classList.add("open");
   }
 
-  function closeModal(event) {
-    if (!event || event.target.id === "productModal") {
-      document.getElementById("productModal").classList.remove("open");
+  // نافذة الشراء والطلبات
+  function openBuyModal(encodedItem) {
+    currentBuyingItem = JSON.parse(decodeURIComponent(encodedItem));
+    document.getElementById("buyQty").value = 1;
+    document.getElementById("buySummary").innerHTML = `
+      <div><strong>المنتج:</strong> ${currentBuyingItem.name}</div>
+      <div><strong>سعر الوحدة:</strong> ${currentBuyingItem.priceText}</div>
+      <div><strong>الموقع:</strong> ${currentBuyingItem.location || "غير محدد"}</div>
+    `;
+    updateBuyTotal();
+    document.getElementById("buyModal").classList.add("open");
+  }
+
+  function updateBuyTotal() {
+    if (!currentBuyingItem) return;
+    const qty = Math.max(1, parseInt(document.getElementById("buyQty").value || "1", 10));
+    const unitPrice = parseFloat(currentBuyingItem.priceNum || 0);
+    const total = (qty * unitPrice).toFixed(2).replace(/\.00$/, "");
+    document.getElementById("buyTotalPrice").textContent = `${total} π`;
+  }
+
+  function confirmPurchase(event) {
+    event.preventDefault();
+    if (!currentBuyingItem) return;
+
+    const qty = Math.max(1, parseInt(document.getElementById("buyQty").value || "1", 10));
+    const address = document.getElementById("buyAddress").value.trim();
+    const unitPrice = parseFloat(currentBuyingItem.priceNum || 0);
+    const total = (qty * unitPrice).toFixed(2).replace(/\.00$/, "");
+
+    userOrders.unshift({
+      id: "ORD-" + String(Date.now()).slice(-5),
+      productName: currentBuyingItem.name,
+      qty,
+      address,
+      totalText: `${total} π`,
+      time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+    });
+
+    document.getElementById("ordersCount").textContent = userOrders.length;
+    document.getElementById("buyForm").reset();
+    closeModalById("buyModal");
+    alert(`تم تسجيل طلب شراء "${currentBuyingItem.name}" (${qty} × ${total} π) بنجاح!`);
+  }
+
+  function openOrdersModal() {
+    const body = document.getElementById("ordersListBody");
+    if (!userOrders.length) {
+      body.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-muted);">لا توجد طلبات شراء مسجلة بعد.</div>`;
+    } else {
+      body.innerHTML = userOrders.map(o => `
+        <div class="order-item-row">
+          <div style="display:flex;justify-content:space-between;font-weight:800;color:var(--primary);">
+            <span>${o.productName}</span>
+            <span>${o.totalText}</span>
+          </div>
+          <div style="color:var(--text-muted);margin-top:3px;">الكمية: ${o.qty} | العنوان: ${o.address}</div>
+          <div style="font-size:10.5px;color:var(--secondary);margin-top:2px;">رقم الطلب: ${o.id} • ${o.time}</div>
+        </div>
+      `).join("");
+    }
+    document.getElementById("ordersModal").classList.add("open");
+  }
+
+  function closeModalById(modalId, event) {
+    if (!event || event.target.id === modalId) {
+      document.getElementById(modalId).classList.remove("open");
     }
   }
 
-  // لوحة التاجر: تحديث القوائم الفرعية وضغط الصور وفحص الفيديو
+  // لوحة التاجر
   const MAX_IMAGES = 10;
   const MAX_VIDEO_SECONDS = 30;
   let compressedImages = [];
@@ -1376,8 +1550,6 @@
     catalogItems.unshift(newItem);
     merchantUploadedCount += 1;
     document.getElementById("merchantCount").textContent = merchantUploadedCount;
-
-    // مزامنة الشيبس النشط في الصفحة الفرعية ليظهر المنتج مباشرة عند فتحها
     activeChipByPage[category] = chip;
 
     event.target.reset();
@@ -1390,7 +1562,7 @@
     document.getElementById("videoPreviewBox").style.display = "none";
 
     applyFilters();
-    alert("تم نشر المنتج بنجاح وسيظهر في الرئيسية، الصفحة الفرعية، والبحث والتصفية!");
+    alert("تم نشر المنتج بنجاح مع زر الشراء وسيظهر في جميع الأقسام!");
     navigateTo("home");
   }
 
