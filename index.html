@@ -160,3 +160,344 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nabta - المنتجات والخدمات</title>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7f2;
+      --card: #ffffff;
+      --text: #1b2a1e;
+      --muted: #5c6e5e;
+      --primary: #2e6f40;
+      --primary-dark: #1f4d2b;
+      --accent: #8b5e3c;
+      --border: #dce5d8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 36px;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 18px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 20px;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .product-img {
+      width: 100%;
+      height: 155px;
+      object-fit: cover;
+      background: #e6ede2;
+    }
+
+    .product-body {
+      padding: 14px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #f6efe9;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .product-title {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+
+    .product-desc {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .product-footer {
+      padding: 0 14px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .price {
+      font-weight: 800;
+      color: var(--primary-dark);
+      font-size: 15px;
+    }
+
+    .buy-btn {
+      border: 0;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .buy-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-box {
+      margin-top: 20px;
+      background: #132016;
+      color: #cfe9d5;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 12px;
+      direction: ltr;
+      text-align: left;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Nabta — المنتجات والخدمات</h1>
+    <p>منصة زراعية وتجارية على شبكة Pi Mainnet</p>
+  </header>
+
+  <main class="container">
+    <div class="filters" id="filters">
+      <button class="filter-btn active" onclick="filterItems('all', this)">الكل</button>
+      <button class="filter-btn" onclick="filterItems('plants', this)">النباتات</button>
+      <button class="filter-btn" onclick="filterItems('animals', this)">الحيوانات</button>
+      <button class="filter-btn" onclick="filterItems('inputs', this)">المدخلات</button>
+      <button class="filter-btn" onclick="filterItems('services', this)">الخدمات</button>
+    </div>
+
+    <div class="grid" id="itemsGrid"></div>
+
+    <div class="status-box" id="statusBox">Ready on Mainnet...</div>
+  </main>
+
+  <script>
+    const items = [
+      {
+        id: "prod-1",
+        category: "inputs",
+        categoryLabel: "المدخلات",
+        title: "فول سوداني نقاوة",
+        desc: "محصول مختار بعناية ومفرز بجودة عالية للتوريد والتجارة.",
+        price: 0.01,
+        img: "https://images.unsplash.com/photo-1589927986089-35812388d1f4?auto=format&fit=crop&w=800&q=70"
+      },
+      {
+        id: "prod-2",
+        category: "plants",
+        categoryLabel: "النباتات",
+        title: "شتلات مثمرة مختارة",
+        desc: "شتلات قوية مناسبة للزراعة وتجهيز الأراضي والمزارع الصغيرة.",
+        price: 0.01,
+        img: "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=800&q=70"
+      },
+      {
+        id: "prod-3",
+        category: "animals",
+        categoryLabel: "الحيوانات",
+        title: "عروض الثروة الحيوانية",
+        desc: "إعلانات وعروض مباشرة للتربية والتسمين مع توضيح التفاصيل.",
+        price: 0.01,
+        img: "https://images.unsplash.com/photo-1500595046743-ddf26d3d7379?auto=format&fit=crop&w=800&q=70"
+      },
+      {
+        id: "prod-4",
+        category: "services",
+        categoryLabel: "الخدمات",
+        title: "استشارة وتجهيز محصول",
+        desc: "خدمة متابعة وتنظيم توريد أو فحص جودة قبل إتمام الاتفاق.",
+        price: 0.01,
+        img: "https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?auto=format&fit=crop&w=800&q=70"
+      }
+    ];
+
+    const grid = document.getElementById("itemsGrid");
+    const statusBox = document.getElementById("statusBox");
+
+    function logMsg(msg) {
+      statusBox.textContent += "\n" + msg;
+    }
+
+    if (window.Pi) {
+      window.Pi.init({ version: "2.0", sandbox: false });
+    } else {
+      logMsg("Pi SDK not found. Open inside Pi Browser for payments.");
+    }
+
+    function renderItems(list) {
+      grid.innerHTML = list.map(item => `
+        <article class="product-card">
+          <div>
+            <img class="product-img" src="${item.img}" alt="${item.title}" loading="lazy" />
+            <div class="product-body">
+              <span class="tag">${item.categoryLabel}</span>
+              <h2 class="product-title">${item.title}</h2>
+              <p class="product-desc">${item.desc}</p>
+            </div>
+          </div>
+          <div class="product-footer">
+            <span class="price">${item.price} Pi</span>
+            <button class="buy-btn" onclick="buyItem('${item.id}', '${item.title}', ${item.price}, this)">
+              شراء بـ Pi
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function filterItems(cat, btn) {
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (cat === "all") {
+        renderItems(items);
+      } else {
+        renderItems(items.filter(i => i.category === cat));
+      }
+    }
+
+    async function buyItem(id, title, price, btn) {
+      if (!window.Pi) {
+        logMsg("Error: Open inside Pi Browser to pay.");
+        return;
+      }
+
+      btn.disabled = true;
+      statusBox.textContent = `Starting payment for: ${title} (${price} Pi)...`;
+
+      try {
+        await window.Pi.authenticate(["username", "payments"], function (incomplete) {
+          logMsg("Incomplete payment: " + incomplete.identifier);
+        });
+
+        await window.Pi.createPayment(
+          {
+            amount: price,
+            memo: `Nabta Order: ${title}`,
+            metadata: { itemId: id, title: title }
+          },
+          {
+            onReadyForServerApproval: async function (paymentId) {
+              logMsg("Approving: " + paymentId);
+              const res = await fetch("/api/pi/approve", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ paymentId })
+              });
+              const data = await res.json().catch(() => ({}));
+              logMsg("Approve response: " + res.status + " | " + JSON.stringify(data));
+              if (!res.ok) throw new Error("Approve failed");
+            },
+            onReadyForServerCompletion: async function (paymentId, txid) {
+              logMsg("Completing: " + paymentId + " | txid: " + txid);
+              const res = await fetch("/api/pi/complete", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ paymentId, txid })
+              });
+              const data = await res.json().catch(() => ({}));
+              logMsg("Complete response: " + res.status + " | " + JSON.stringify(data));
+            },
+            onCancel: function (paymentId) {
+              logMsg("Cancelled: " + paymentId);
+            },
+            onError: function (err) {
+              logMsg("Error: " + (err && err.message ? err.message : JSON.stringify(err)));
+            }
+          }
+        );
+      } catch (e) {
+        logMsg("Error: " + (e && e.message ? e.message : String(e)));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    renderItems(items);
+  </script>
+</body>
+</html>
+
