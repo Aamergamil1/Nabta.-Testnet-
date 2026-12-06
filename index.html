@@ -101,6 +101,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       font-size: 11.5px;
       font-weight: 700;
       color: var(--primary-dark);
@@ -115,6 +116,7 @@
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     /* شريط البحث والفلترة */
@@ -395,12 +397,17 @@
       transition: background-color 0.2s, transform 0.1s;
     }
 
-    .btn-buy:hover {
+    .btn-buy:hover:not(:disabled) {
       background-color: var(--secondary-dark);
     }
 
-    .btn-buy:active {
+    .btn-buy:active:not(:disabled) {
       transform: scale(0.97);
+    }
+
+    .btn-buy:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
     .btn-details {
@@ -891,7 +898,7 @@
       </div>
     </div>
 
-    <!-- 2. فئات التصفح الرئيسية (الضغط يفلتر في الصفحة الرئيسية، والضغط المزدوج أو زر الصفحة الفرعية يفتح القسم الفرعي) -->
+    <!-- 2. فئات التصفح الرئيسية -->
     <div class="section-title">
       <span>أقسام السوق</span>
       <span style="font-size: 11.5px; color: var(--secondary); cursor: pointer;" onclick="resetFilters()">الكل</span>
@@ -931,8 +938,8 @@
 
     <!-- عنوان قائمة المنتجات في الصفحة الرئيسية + رابط الصفحة الفرعية عند الفلترة -->
     <div class="section-title">
-      <span id="homeProductsTitle">منتجات السوق (في صفين)</span>
-      <span id="homeSubpageLink" style="font-size: 11.5px; color: var(--primary); cursor: pointer;" onclick="openSelectedSubpage()">عرض الكل</span>
+      <span id="homeProductsTitle">منتجات السوق</span>
+      <span id="homeSubpageLink" style="font-size: 11.5px; color: var(--primary); cursor: pointer;" onclick="openSelectedSubpage()">الأقسام الفرعية</span>
     </div>
 
     <!-- عرض المنتجات في صفين دائماً على الصفحة الرئيسية -->
@@ -1324,6 +1331,7 @@
   let currentBuyingItem = null;
   let userOrders = [];
   let piAuthenticatedUser = null;
+  let piHasPaymentsScope = false;
 
   (function initPiSDK() {
     if (window.Pi && typeof window.Pi.init === "function") {
@@ -1335,26 +1343,43 @@
     }
   })();
 
+  function handleIncompletePayment(payment) {
+    console.warn("Incomplete Pi payment found:", payment);
+  }
+
+  async function ensurePiPaymentsAuth() {
+    if (!window.Pi || typeof window.Pi.authenticate !== "function") {
+      piAuthenticatedUser = piAuthenticatedUser || "Testnet_Demo_Wallet";
+      piHasPaymentsScope = true;
+      return true;
+    }
+
+    if (piAuthenticatedUser && piHasPaymentsScope) {
+      return true;
+    }
+
+    const scopes = ["username", "payments"];
+    const auth = await window.Pi.authenticate(scopes, handleIncompletePayment);
+    piAuthenticatedUser = auth?.user?.username || "PiTestUser";
+    piHasPaymentsScope = Array.isArray(auth?.user?.scopes)
+      ? auth.user.scopes.includes("payments")
+      : true;
+    return piHasPaymentsScope;
+  }
+
   async function connectPiTestnet() {
     const statusEl = document.getElementById("piWalletStatus");
     const btnEl = document.getElementById("piConnectBtn");
 
-    if (window.Pi && typeof window.Pi.authenticate === "function") {
-      try {
-        const scopes = ["username", "payments"];
-        const auth = await window.Pi.authenticate(scopes, () => {});
-        piAuthenticatedUser = auth.user?.username || "PiTestUser";
-        statusEl.textContent = `🧪 Testnet متصل: @${piAuthenticatedUser}`;
-        btnEl.textContent = "متصل";
-        return;
-      } catch (err) {
-        console.warn("Pi auth fallback:", err);
-      }
+    try {
+      await ensurePiPaymentsAuth();
+      statusEl.textContent = `🧪 Testnet متصل: @${piAuthenticatedUser} (payments)`;
+      btnEl.textContent = "متصل";
+    } catch (err) {
+      console.warn("Pi auth error:", err);
+      statusEl.textContent = "🧪 Testnet: تعذر تأكيد الصلاحية، أعد المحاولة";
+      btnEl.textContent = "إعادة الربط";
     }
-
-    piAuthenticatedUser = "Testnet_Demo_Wallet";
-    statusEl.textContent = `🧪 Testnet جاهز (@${piAuthenticatedUser})`;
-    btnEl.textContent = "جاهز";
   }
 
   function getCategoryIcon(cat) {
@@ -1395,7 +1420,6 @@
     `;
   }
 
-  // فلترة الصفحة الرئيسية عند الضغط على أي فئة
   function filterHomeByCategory(catKey) {
     const selectEl = document.getElementById("filterCategory");
     if (selectEl.value === catKey) {
@@ -1438,7 +1462,6 @@
     applyFilters();
   }
 
-  // عرض المنتجات في صفين على الصفحة الرئيسية مع البحث والتصفية
   function applyFilters() {
     const q = document.getElementById("searchInput").value.trim().toLowerCase();
     const cat = document.getElementById("filterCategory").value;
@@ -1451,6 +1474,7 @@
     if (cat !== "all") {
       titleEl.textContent = `منتجات ${categoryNamesAr[cat] || ""}`;
       linkEl.textContent = "فتح القسم الفرعي ←";
+      linkEl.onclick = openSelectedSubpage;
     } else if (q || !isNaN(maxPriceVal) || loc) {
       titleEl.textContent = "نتائج البحث والتصفية";
       linkEl.textContent = "إعادة ضبط";
@@ -1458,11 +1482,6 @@
     } else {
       titleEl.textContent = "منتجات السوق";
       linkEl.textContent = "الأقسام الفرعية";
-      linkEl.onclick = openSelectedSubpage;
-    }
-
-    if (cat !== "all") {
-      linkEl.textContent = "فتح القسم الفرعي ←";
       linkEl.onclick = openSelectedSubpage;
     }
 
@@ -1488,7 +1507,6 @@
     grid.innerHTML = filtered.map(item => buildProductCardHTML(item)).join("");
   }
 
-  // الصفحات الفرعية والشيبس
   function initSubpage(pageKey) {
     const chips = subpagesChips[pageKey] || [];
     const selectedChip = activeChipByPage[pageKey] || chips[0];
@@ -1523,7 +1541,6 @@
     grid.innerHTML = items.map(item => buildProductCardHTML(item)).join("");
   }
 
-  // نافذة تفاصيل المنتج
   function openProductModal(encodedItem) {
     const item = JSON.parse(decodeURIComponent(encodedItem));
     document.getElementById("modalTitle").textContent = item.name;
@@ -1558,7 +1575,6 @@
     document.getElementById("productModal").classList.add("open");
   }
 
-  // نافذة الشراء والدفع بمحفظة Pi Testnet
   function openBuyModal(encodedItem) {
     currentBuyingItem = JSON.parse(decodeURIComponent(encodedItem));
     document.getElementById("buyQty").value = 1;
@@ -1592,12 +1608,15 @@
     const payBtn = document.getElementById("piPaySubmitBtn");
 
     payBtn.disabled = true;
-    payBtn.textContent = "جاري المعالجة عبر Pi Testnet...";
+    payBtn.textContent = "جاري التحقق من صلاحية الدفع...";
 
     let txHashOrId = "TESTNET-" + String(Date.now()).slice(-7);
 
     if (window.Pi && typeof window.Pi.createPayment === "function") {
       try {
+        await ensurePiPaymentsAuth();
+        payBtn.textContent = "بانتظار تأكيد المحفظة...";
+
         await new Promise((resolve, reject) => {
           window.Pi.createPayment(
             {
@@ -1625,7 +1644,7 @@
         });
       } catch (err) {
         if (err?.message !== "CANCELLED") {
-          alert(err?.message || "تعذر إتمام الدفع في Pi Testnet.");
+          alert(err?.message || "تعذر إتمام الدفع أو انتهت المهلة في Pi Testnet.");
         }
         payBtn.disabled = false;
         payBtn.textContent = "π دفع بعملات التست (Pi Testnet)";
@@ -1878,7 +1897,6 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // التشغيل الأولي لعرض المنتجات في صفين على الصفحة الرئيسية
   applyFilters();
 </script>
 </body>
