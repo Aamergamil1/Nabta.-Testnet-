@@ -1618,29 +1618,61 @@
         payBtn.textContent = "بانتظار تأكيد المحفظة...";
 
         await new Promise((resolve, reject) => {
-          window.Pi.createPayment(
-            {
-              amount: totalNum,
-              memo: `Testnet order: ${currentBuyingItem.name} (x${qty})`,
-              metadata: {
-                productId: currentBuyingItem.id,
-                qty,
-                address,
-                network: "testnet"
-              }
-            },
-            {
-              onReadyForServerApproval: (paymentId) => {
-                txHashOrId = paymentId;
-              },
-              onReadyForServerCompletion: (paymentId, txid) => {
-                txHashOrId = txid || paymentId;
-                resolve();
-              },
-              onCancel: () => reject(new Error("CANCELLED")),
-              onError: (err) => reject(err)
+          let settled = false;
+          const timeoutId = setTimeout(() => {
+            if (!settled) {
+              settled = true;
+              reject(new Error("انتهت مهلة انتظار تأكيد المحفظة من شبكة Pi Testnet."));
             }
-          );
+          }, 25000);
+
+          try {
+            window.Pi.createPayment(
+              {
+                amount: totalNum,
+                memo: `Testnet order: ${currentBuyingItem.name} (x${qty})`,
+                metadata: {
+                  productId: currentBuyingItem.id,
+                  qty,
+                  address,
+                  network: "testnet"
+                }
+              },
+              {
+                onReadyForServerApproval: (paymentId) => {
+                  txHashOrId = paymentId;
+                },
+                onReadyForServerCompletion: (paymentId, txid) => {
+                  if (!settled) {
+                    settled = true;
+                    clearTimeout(timeoutId);
+                    txHashOrId = txid || paymentId;
+                    resolve();
+                  }
+                },
+                onCancel: () => {
+                  if (!settled) {
+                    settled = true;
+                    clearTimeout(timeoutId);
+                    reject(new Error("CANCELLED"));
+                  }
+                },
+                onError: (err) => {
+                  if (!settled) {
+                    settled = true;
+                    clearTimeout(timeoutId);
+                    reject(err || new Error("حدث خطأ أثناء إنشاء الدفع في Pi."));
+                  }
+                }
+              }
+            );
+          } catch (sdkErr) {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timeoutId);
+              reject(sdkErr);
+            }
+          }
         });
       } catch (err) {
         if (err?.message !== "CANCELLED") {
@@ -1900,3 +1932,4 @@
   applyFilters();
 </script>
 </body>
+</html>
