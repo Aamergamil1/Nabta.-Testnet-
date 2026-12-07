@@ -1,0 +1,157 @@
+<div id="nabta-merchant-ui" dir="rtl" style="padding:14px; font-family:sans-serif; max-width:520px; margin:auto;">
+  <!-- بطاقة الدخول والأرصدة -->
+  <div style="border:1px solid #d1d5db; border-radius:12px; padding:12px; margin-bottom:14px;">
+    <button id="btn-pi-login" type="button" style="width:100%; padding:10px; border-radius:8px; background:#27ae60; color:#fff; border:none; font-weight:bold;">
+      تسجيل الدخول عبر Pi (Testnet)
+    </button>
+    <div id="merchant-status" style="margin-top:10px; font-size:14px; color:#1f2937;">
+      لم يتم تسجيل الدخول بعد.
+    </div>
+    <div style="display:flex; gap:10px; margin-top:10px; font-size:13px;">
+      <div style="flex:1; background:#f3f4f6; padding:8px; border-radius:8px;">
+        رصيد الضمان: <strong id="bal-escrow">0</strong> Pi
+      </div>
+      <div style="flex:1; background:#f3f4f6; padding:8px; border-radius:8px;">
+        الرصيد المتاح: <strong id="bal-available">0</strong> Pi
+      </div>
+    </div>
+  </div>
+
+  <!-- إضافة عرض جديد -->
+  <form id="listing-form" style="border:1px solid #d1d5db; border-radius:12px; padding:12px; margin-bottom:14px;">
+    <h3 style="margin:0 0 10px;">إضافة عرض جديد</h3>
+    <select id="listing-category" style="width:100%; padding:8px; margin-bottom:8px; border-radius:8px;">
+      <option value="plants">نباتات (Plants)</option>
+      <option value="animals">حيوانات (Animals)</option>
+      <option value="inputs">مدخلات زراعية (Inputs)</option>
+      <option value="services">خدمات (Services)</option>
+      <option value="auctions">مزادات مباشرة (Auctions)</option>
+    </select>
+    <input id="listing-title" type="text" placeholder="عنوان العرض" required style="width:100%; padding:8px; margin-bottom:8px; border-radius:8px; box-sizing:border-box;" />
+    <input id="listing-price" type="number" step="0.0000001" min="0.0000001" placeholder="السعر بـ Pi" required style="width:100%; padding:8px; margin-bottom:8px; border-radius:8px; box-sizing:border-box;" />
+    <input id="listing-meta" type="text" placeholder="تفاصيل إضافية (اختياري)" style="width:100%; padding:8px; margin-bottom:8px; border-radius:8px; box-sizing:border-box;" />
+    <button type="submit" style="width:100%; padding:10px; border-radius:8px; background:#1f2937; color:#fff; border:none;">
+      حفظ العرض
+    </button>
+  </form>
+
+  <!-- تصفية وعرض العروض -->
+  <div style="border:1px solid #d1d5db; border-radius:12px; padding:12px; margin-bottom:14px;">
+    <h3 style="margin:0 0 8px;">العروض</h3>
+    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+      <button type="button" class="filter-btn" data-cat="all">الكل</button>
+      <button type="button" class="filter-btn" data-cat="plants">نباتات</button>
+      <button type="button" class="filter-btn" data-cat="animals">حيوانات</button>
+      <button type="button" class="filter-btn" data-cat="inputs">مدخلات</button>
+      <button type="button" class="filter-btn" data-cat="services">خدمات</button>
+      <button type="button" class="filter-btn" data-cat="auctions">مزادات</button>
+      <button type="button" id="btn-my-listings">عروضي فقط</button>
+    </div>
+    <div id="listings-container">جاري التحميل...</div>
+  </div>
+
+  <!-- تأكيد رمز QR وتحرير الضمان -->
+  <div style="border:1px solid #d1d5db; border-radius:12px; padding:12px;">
+    <h3 style="margin:0 0 8px;">تأكيد التسليم عبر رمز QR</h3>
+    <input id="qr-input" type="text" placeholder="أدخل رمز QR مثل NABTA-QR-XXXX" style="width:100%; padding:8px; margin-bottom:8px; border-radius:8px; box-sizing:border-box;" />
+    <button id="btn-confirm-qr" type="button" style="width:100%; padding:10px; border-radius:8px; background:#059669; color:#fff; border:none; font-weight:bold;">
+      تأكيد الرمز وتحرير الضمان
+    </button>
+    <div id="qr-result" style="margin-top:8px; font-size:13px;"></div>
+  </div>
+</div>
+
+<script>
+  function renderMerchantBalances() {
+    const m = NabtaState.merchant;
+    document.getElementById("bal-escrow").textContent = m ? (m.escrow_balance ?? 0) : 0;
+    document.getElementById("bal-available").textContent = m ? (m.available_balance ?? 0) : 0;
+    document.getElementById("merchant-status").textContent = m
+      ? `مرحباً بالتاجر: @${m.pi_username}`
+      : "لم يتم تسجيل الدخول بعد.";
+  }
+
+  function renderListingsList(items) {
+    const box = document.getElementById("listings-container");
+    if (!items || !items.length) {
+      box.innerHTML = "<p>لا توجد عروض مطابقة حالياً.</p>";
+      return;
+    }
+    box.innerHTML = items.map(item => `
+      <div style="border:1px solid #e5e7eb; border-radius:8px; padding:8px; margin-bottom:8px;">
+        <strong>${item.title}</strong> — <span>${item.price_pi} Pi</span>
+        <div style="font-size:12px; color:#4b5563;">القسم: ${item.category} | التاجر: @${item.merchant_username}</div>
+        ${item.meta_text ? `<div style="font-size:12px; color:#6b7280;">${item.meta_text}</div>` : ""}
+      </div>
+    `).join("");
+  }
+
+  async function refreshListingsView(onlyMy = false) {
+    const items = await fetchListings({
+      category: NabtaState.selectedCategory,
+      onlyMyListings: onlyMy
+    });
+    renderListingsList(items);
+  }
+
+  document.getElementById("btn-pi-login").addEventListener("click", async () => {
+    try {
+      await connectPiMerchant();
+      renderMerchantBalances();
+      await refreshListingsView(false);
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+
+  document.getElementById("listing-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await saveNewListing({
+        category: document.getElementById("listing-category").value,
+        title: document.getElementById("listing-title").value,
+        pricePi: document.getElementById("listing-price").value,
+        metaText: document.getElementById("listing-meta").value
+      });
+      e.target.reset();
+      await refreshListingsView(false);
+      alert("تم حفظ العرض بنجاح.");
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+
+  document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      NabtaState.selectedCategory = btn.dataset.cat;
+      await refreshListingsView(false);
+    });
+  });
+
+  document.getElementById("btn-my-listings").addEventListener("click", async () => {
+    try {
+      await refreshListingsView(true);
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+
+  document.getElementById("btn-confirm-qr").addEventListener("click", async () => {
+    const resBox = document.getElementById("qr-result");
+    try {
+      const code = document.getElementById("qr-input").value;
+      const out = await confirmQrAndReleaseEscrow(code);
+      renderMerchantBalances();
+      resBox.style.color = "#065f46";
+      resBox.textContent = out.already_released
+        ? "هذا الرمز تم تحريره مسبقاً."
+        : `تم التحرير بنجاح! المبلغ المحرر: ${out.released_amount_pi} Pi`;
+    } catch (err) {
+      resBox.style.color = "#b91c1c";
+      resBox.textContent = err.message;
+    }
+  });
+
+  // تحميل العروض عند فتح الصفحة
+  refreshListingsView(false).catch(() => {});
+</script>
