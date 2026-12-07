@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nabta Afro - سوق زراعي متكامل (Testnet)</title>
+  <title>Nabta Afro - سوق زراعي متكامل ولوحة التاجر (Testnet)</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <!-- Pi Network SDK -->
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
@@ -11,14 +11,18 @@
     :root {
       --primary: #8E44AD;
       --primary-dark: #6F3C9B;
+      --purple-light: #f3e8fa;
       --secondary: #27ae60;
       --secondary-dark: #1e8449;
+      --green-light: #e8f8ef;
       --bg-light: #F8F9FA;
       --card-bg: #FFFFFF;
       --text-main: #2C3E50;
       --text-muted: #7F8C8D;
       --chip-inactive: #E6E6FA;
       --danger: #e74c3c;
+      --warning-bg: #fff8e6;
+      --warning-text: #b45309;
       --border-color: #e6e8ec;
     }
 
@@ -27,6 +31,7 @@
       margin: 0;
       padding: 0;
       font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
@@ -42,7 +47,7 @@
       background-color: var(--bg-light);
       min-height: 100vh;
       position: relative;
-      padding-bottom: 84px;
+      padding-bottom: 88px;
       box-shadow: 0 0 25px rgba(0, 0, 0, 0.12);
       overflow-x: hidden;
     }
@@ -52,7 +57,7 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      background-color: var(--primary);
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       color: #FFFFFF;
       padding: 14px 16px;
       display: flex;
@@ -62,7 +67,7 @@
     }
 
     .top-header .logo {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
       letter-spacing: 0.4px;
       display: inline-flex;
@@ -126,6 +131,10 @@
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    .pi-connect-btn.connected {
+      background: var(--secondary-dark);
     }
 
     .alerts-history-btn {
@@ -339,9 +348,9 @@
       cursor: pointer;
     }
 
-    /* 2. فئات التصفح الرئيسية */
+    /* فئات التصفح الرئيسية */
     .section-title {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 800;
       color: var(--text-main);
       padding: 10px 16px 8px;
@@ -379,8 +388,8 @@
     }
 
     .category-circle {
-      width: 64px;
-      height: 64px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
       background: linear-gradient(135deg, #8E44AD, #6F3C9B);
       color: #FFFFFF;
@@ -394,13 +403,15 @@
       border: 2.5px solid transparent;
     }
 
-    .category-item.selected .category-circle {
+    .category-item.selected .category-circle,
+    .category-item.active .category-circle {
+      background: linear-gradient(135deg, #27ae60, #1e8449);
       border-color: var(--secondary);
       box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.25);
     }
 
     .category-icon {
-      font-size: 23px;
+      font-size: 22px;
       line-height: 1.1;
     }
 
@@ -413,7 +424,8 @@
       white-space: nowrap;
     }
 
-    .category-item.selected .category-label {
+    .category-item.selected .category-label,
+    .category-item.active .category-label {
       color: var(--primary);
       font-weight: 800;
     }
@@ -439,13 +451,14 @@
 
     .product-img {
       width: 100%;
-      height: 122px;
+      height: 120px;
       background: linear-gradient(135deg, #eafaf1, #f5eef8);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 46px;
+      font-size: 44px;
       overflow: hidden;
+      position: relative;
     }
 
     .product-img img {
@@ -533,6 +546,19 @@
       opacity: 0.9;
     }
 
+    .btn-outline-purple {
+      background-color: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      width: 100%;
+    }
+
     /* الصفحات الفرعية وصفحة تفاصيل المنتج */
     .page {
       display: none;
@@ -549,19 +575,31 @@
     }
 
     .subpage-header {
-      padding: 16px 16px 8px;
+      padding: 14px 16px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
     .subpage-title {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       color: var(--primary);
       display: inline-flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .btn-quick-add {
+      background-color: var(--secondary);
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .details-card {
@@ -793,12 +831,172 @@
       color: var(--text-muted);
     }
 
+    /* بطاقة الضمان والمحفظة والمهام النشطة في لوحة التاجر */
+    .escrow-card {
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 14px;
+      margin: 10px 16px 12px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .escrow-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .escrow-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .commission-pill {
+      font-size: 11px;
+      background: var(--purple-light);
+      color: var(--primary-dark);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .balances-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .balance-box {
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .balance-box.available {
+      background: var(--green-light);
+      border: 1px solid #b7ebc8;
+    }
+
+    .balance-box.escrow {
+      background: var(--purple-light);
+      border: 1px solid #dec6ee;
+    }
+
+    .balance-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .balance-amount {
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .balance-box.available .balance-amount {
+      color: var(--secondary-dark);
+    }
+
+    .balance-box.escrow .balance-amount {
+      color: var(--primary-dark);
+    }
+
+    .balance-note {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .escrow-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .task-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin: 0 16px 10px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .task-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .tag-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .tag-escrow {
+      background: var(--purple-light);
+      color: var(--primary-dark);
+    }
+
+    .tag-auction {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+
+    .merchant-listings-wrap {
+      padding: 0 16px 16px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .merchant-item-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .merchant-item-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .merchant-item-meta {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .merchant-item-price {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--secondary-dark);
+    }
+
     /* لوحة التاجر */
     .merchant-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      padding: 12px 16px 4px;
+      padding: 6px 16px 4px;
     }
 
     .stat-box {
@@ -811,13 +1009,13 @@
     }
 
     .stat-num {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       color: var(--primary);
     }
 
     .stat-label {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--text-muted);
       font-weight: 700;
       margin-top: 2px;
@@ -833,7 +1031,7 @@
     }
 
     .form-title {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 800;
       color: var(--text-main);
       margin-bottom: 14px;
@@ -1173,6 +1371,7 @@
       justify-content: space-around;
       padding: 8px 0;
       z-index: 100;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
     }
 
     .nav-item {
@@ -1185,6 +1384,8 @@
       cursor: pointer;
       background: none;
       border: none;
+      padding: 2px 6px;
+      border-radius: 8px;
     }
 
     .nav-item.active {
@@ -1199,7 +1400,7 @@
 </head>
 <body>
 <div class="app-container">
-  <!-- بانر التنبيه الفوري عند تغيير حالة الشحن أو وصول رسالة جديدة -->
+  <!-- بانر التنبيه الفوري -->
   <div id="liveAlertToast" class="live-alert-toast" role="status" aria-live="polite">
     <div id="liveAlertText" class="live-alert-text"></div>
     <div class="live-alert-actions">
@@ -1208,7 +1409,7 @@
     </div>
   </div>
 
-  <!-- 1. الهيكل العلوي الثابت -->
+  <!-- الهيكل العلوي الثابت -->
   <header class="top-header">
     <button class="back-btn" id="backBtn" onclick="goBackFromPage()">← عودة</button>
     <div class="logo">
@@ -1220,7 +1421,7 @@
 
   <!-- شريط حالة محفظة Pi Testnet وزر سجل التنبيهات -->
   <div class="pi-wallet-bar">
-    <span id="piWalletStatus">🟡 شبكة Testnet: غير متصل</span>
+    <span id="piWalletStatus">⚠️ شبكة التست (Testnet): غير متصل</span>
     <div class="pi-wallet-actions">
       <button type="button" class="alerts-history-btn" id="alertsHistoryBtn" onclick="openAlertsHistoryModal()">
         🔔 التنبيهات<span id="barAlertsBadge" class="alert-pill-badge" style="display:none;">0</span>
@@ -1281,7 +1482,7 @@
       </div>
     </div>
 
-    <!-- 2. فئات التصفح الرئيسية -->
+    <!-- فئات التصفح الرئيسية -->
     <div class="section-title">
       <span>أقسام السوق</span>
       <span style="font-size: 11.5px; color: var(--secondary); cursor: pointer;" onclick="resetFilters()">الكل</span>
@@ -1369,14 +1570,41 @@
     <div class="subpage-grid" id="grid-community"></div>
   </section>
 
-  <!-- ==================== لوحة التاجر ==================== -->
+  <!-- ==================== لوحة التاجر المدمجة ==================== -->
   <section id="page-merchant" class="page">
     <div class="subpage-header">
       <h2 class="subpage-title">
         <span>لوحة التاجر 🏪</span>
         <span id="merchantAlertsBadge" class="alert-pill-badge" style="display:none;">0</span>
       </h2>
+      <button type="button" class="btn-quick-add" onclick="openQuickAddModal()">+ عرض سريع</button>
     </div>
+
+    <!-- بطاقة الضمان والمحفظة والعمولات -->
+    <section class="escrow-card">
+      <div class="escrow-top">
+        <span class="escrow-title">محفظة التاجر والضمان (Escrow)</span>
+        <span class="commission-pill">عمولة المنصة: 5%</span>
+      </div>
+      <div class="balances-grid">
+        <div class="balance-box available">
+          <div class="balance-label">الرصيد المتاح</div>
+          <div class="balance-amount" id="availableBalance">Test π 12.50</div>
+          <div class="balance-note">جاهز للتسوية</div>
+        </div>
+        <div class="balance-box escrow">
+          <div class="balance-label">محجوز (Escrow)</div>
+          <div class="balance-amount" id="escrowBalance">Test π 4.25</div>
+          <div class="balance-note">يُحرّر بتأكيد التسليم</div>
+        </div>
+      </div>
+      <div class="escrow-actions">
+        <button type="button" class="btn-buy" onclick="openQrModal()">تأكيد تسليم (QR)</button>
+        <button type="button" class="btn-outline-purple" onclick="alert('سجل التسويات والعمولات جاهز للربط مع قاعدة البيانات.')">سجل المستحقات</button>
+      </div>
+    </section>
+
+    <!-- إحصائيات لوحة التاجر -->
     <div class="merchant-stats">
       <div class="stat-box">
         <div class="stat-num" id="merchantCount">0</div>
@@ -1392,6 +1620,65 @@
       </div>
     </div>
 
+    <!-- طلبات ومهام نشطة -->
+    <div class="section-title">
+      <span>طلبات ومهام نشطة</span>
+      <span style="font-size: 11px; color: var(--primary);">2 مهام</span>
+    </div>
+
+    <div class="task-card">
+      <div class="task-top">
+        <strong>طلب #1042 — شتلات مانجو</strong>
+        <span class="tag-pill tag-escrow">بانتظار تأكيد QR</span>
+      </div>
+      <div class="product-meta-line">قيمة الطلب: <strong>Test π 4.25</strong> (محجوزة في الضمان حتى مسح رمز الاستلام).</div>
+      <button type="button" class="btn-buy" onclick="openQrModal()">إدخال / مسح رمز QR لتحرير الدفعة</button>
+    </div>
+
+    <div class="task-card">
+      <div class="task-top">
+        <strong>مزاد نشط — عجول تسمين</strong>
+        <span class="tag-pill tag-auction">ينتهي خلال 3 ساعات</span>
+      </div>
+      <div class="product-meta-line">أعلى مزايدة حالية: <strong>Test π 18.00</strong> من 6 مزايدات.</div>
+      <button type="button" class="btn-details" onclick="navigateTo('auctions')">متابعة المزاد</button>
+    </div>
+
+    <!-- عروض التاجر السريعة -->
+    <div class="section-title">
+      <span>عروض التاجر السريعة</span>
+      <span style="font-size: 11px; color: var(--secondary); cursor: pointer;" onclick="openQuickAddModal()">+ إضافة</span>
+    </div>
+
+    <div class="merchant-listings-wrap" id="merchantQuickListings">
+      <article class="merchant-item-card">
+        <div>
+          <span class="tag-pill tag-escrow">نباتات</span>
+          <div class="merchant-item-title" style="margin-top:4px;">🍋 شتلات ليمون بلدي</div>
+          <div class="merchant-item-meta">8 أشهر • متاح: 40</div>
+          <div class="merchant-item-price">Test π 1.50</div>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="btn-buy" onclick="alert('تم تحديث بيانات العرض.')">تعديل</button>
+          <button type="button" class="btn-details" onclick="toggleMerchantCardStatus(this)">إيقاف مؤقت</button>
+        </div>
+      </article>
+
+      <article class="merchant-item-card">
+        <div>
+          <span class="tag-pill tag-escrow">مدخلات</span>
+          <div class="merchant-item-title" style="margin-top:4px;">🌾 سماد عضوي معالج</div>
+          <div class="merchant-item-meta">25 كجم • متاح: 18</div>
+          <div class="merchant-item-price">Test π 2.75</div>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="btn-buy" onclick="alert('تم تحديث بيانات العرض.')">تعديل</button>
+          <button type="button" class="btn-details" onclick="toggleMerchantCardStatus(this)">إيقاف مؤقت</button>
+        </div>
+      </article>
+    </div>
+
+    <!-- نموذج رفع منتج جديد مع ضغط الصور والفيديو -->
     <form class="form-card" id="productForm" onsubmit="handlePublish(event)">
       <div class="form-title">
         <span>نموذج رفع منتج جديد</span>
@@ -1494,6 +1781,58 @@
       <span>🤝</span><span>المجتمع</span>
     </button>
   </nav>
+</div>
+
+<!-- نافذة إضافة عرض سريع للتاجر -->
+<div class="modal-backdrop" id="quickAddModal" onclick="closeModalById('quickAddModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 style="font-size: 15.5px; font-weight: 800; color: var(--primary);">إضافة عرض سريع للتاجر</h3>
+      <button class="modal-close" onclick="closeModalById('quickAddModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="quickType">نوع العرض</label>
+      <select class="form-control" id="quickType" onchange="updateQuickHint()">
+        <option value="plants">نباتات</option>
+        <option value="animals">حيوانات</option>
+        <option value="inputs">مدخلات</option>
+        <option value="services">خدمات</option>
+        <option value="auctions">مزادات</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="quickTitle">عنوان العرض</label>
+      <input type="text" class="form-control" id="quickTitle" placeholder="مثال: شتلات زيتون أو علف جاهز">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="quickPrice">السعر (Pi)</label>
+      <input type="text" class="form-control" id="quickPrice" placeholder="مثال: Test π 3.00">
+    </div>
+    <p class="balance-note" id="quickTypeHint" style="margin-bottom:10px;">حقول النباتات: الصنف، العمر/الحجم، والكمية المتاحة.</p>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn-buy" style="flex:1;padding:9px;" onclick="addQuickMerchantListing()">نشر العرض</button>
+      <button type="button" class="btn-reset-filter" onclick="closeModalById('quickAddModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة تأكيد التسليم عبر رمز QR وتحرير الضمان -->
+<div class="modal-backdrop" id="qrModal" onclick="closeModalById('qrModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 style="font-size: 15.5px; font-weight: 800; color: var(--primary);">تأكيد التسليم وتحرير الضمان (QR)</h3>
+      <button class="modal-close" onclick="closeModalById('qrModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="qrCodeInput">رمز التحقق / QR للطلب #1042</label>
+      <input type="text" class="form-control" id="qrCodeInput" placeholder="أدخل رمز التسليم أو نتيجة مسح QR">
+    </div>
+    <p class="balance-note" style="margin-bottom:12px;">بتأكيد التسليم يتم نقل مبلغ <strong>Test π 4.25</strong> من الضمان إلى الرصيد المتاح بعد خصم العمولة (5%).</p>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn-buy" style="flex:1;padding:9px;" onclick="confirmEscrowQrDelivery()">تأكيد التسليم</button>
+      <button type="button" class="btn-reset-filter" onclick="closeModalById('qrModal')">إغلاق</button>
+    </div>
+  </div>
 </div>
 
 <!-- نافذة سجل التنبيهات السابقة -->
@@ -2017,8 +2356,9 @@
     const btnEl = document.getElementById("piConnectBtn");
     try {
       await ensurePiPaymentsAuth();
-      statusEl.textContent = `🟡 Testnet متصل: @${piAuthenticatedUser}`;
+      statusEl.textContent = `✅ Testnet متصل: @${piAuthenticatedUser}`;
       btnEl.textContent = "متصل";
+      btnEl.classList.add("connected");
       pushAlert({
         title: "تم ربط محفظة Pi Testnet",
         body: `الحساب النشط: @${piAuthenticatedUser}`,
@@ -2027,8 +2367,9 @@
       });
     } catch (err) {
       console.warn("Pi auth error:", err);
-      statusEl.textContent = "🟡 Testnet: افتح داخل Pi Browser للربط";
+      statusEl.textContent = "⚠️ شبكة التست (Testnet): افتح داخل Pi Browser";
       btnEl.textContent = "إعادة الربط";
+      btnEl.classList.remove("connected");
       if (err?.message) alert(err.message);
     }
   }
@@ -2406,7 +2747,126 @@
     }
   }
 
-  // لوحة التاجر
+  // ==================== الضمان (Escrow) وQR والعرض السريع للتاجر ====================
+  let escrowReleased = false;
+
+  function openQuickAddModal() {
+    document.getElementById("quickAddModal").classList.add("open");
+  }
+
+  function openQrModal() {
+    document.getElementById("qrModal").classList.add("open");
+  }
+
+  function updateQuickHint() {
+    const val = document.getElementById("quickType").value;
+    const hints = {
+      plants: "حقول النباتات: الصنف، العمر/الحجم، والكمية المتاحة.",
+      animals: "حقول الحيوانات: النوع والسلالة، العمر، الوزن/العدد، والحالة الصحية.",
+      inputs: "حقول المدخلات: وحدة القياس والعبوة، الكمية، وتاريخ الصلاحية إن وجد.",
+      services: "حقول الخدمات: نوع التسعير، نطاق التغطية، والمواعيد المتاحة.",
+      auctions: "حقول المزادات: السعر الابتدائي، الحد الأدنى للزيادة، ومدة المزاد."
+    };
+    document.getElementById("quickTypeHint").textContent = hints[val];
+  }
+
+  function addQuickMerchantListing() {
+    const type = document.getElementById("quickType").value;
+    const title = document.getElementById("quickTitle").value.trim();
+    const price = document.getElementById("quickPrice").value.trim() || "Test π 1.00";
+    if (!title) {
+      alert("يرجى إدخال عنوان العرض أولًا.");
+      return;
+    }
+
+    const labels = {
+      plants: ["نباتات", "🌱"],
+      animals: ["حيوانات", "🐄"],
+      inputs: ["مدخلات", "💧"],
+      services: ["خدمات", "🛠️"],
+      auctions: ["مزادات", "📢"]
+    };
+
+    const wrap = document.getElementById("merchantQuickListings");
+    const card = document.createElement("article");
+    card.className = "merchant-item-card";
+    card.innerHTML = `
+      <div>
+        <span class="tag-pill tag-escrow">${labels[type][0]}</span>
+        <div class="merchant-item-title" style="margin-top:4px;">${labels[type][1]} ${title}</div>
+        <div class="merchant-item-meta">عرض سريع • متاح</div>
+        <div class="merchant-item-price">${price}</div>
+      </div>
+      <div class="card-actions">
+        <button type="button" class="btn-buy" onclick="alert('تم تحديث بيانات العرض.')">تعديل</button>
+        <button type="button" class="btn-details" onclick="toggleMerchantCardStatus(this)">إيقاف مؤقت</button>
+      </div>
+    `;
+    wrap.prepend(card);
+
+    const parsedNum = parseFloat(price.replace(/[^\d.]/g, "")) || 1;
+    const defaultChip = (subpagesChips[type] && subpagesChips[type][0]) || "عام";
+    catalogItems.unshift({
+      id: Date.now(),
+      name: title,
+      category: type,
+      chip: defaultChip,
+      qty: "متاح",
+      priceNum: parsedNum,
+      priceText: price,
+      location: "حدائق أكتوبر",
+      desc: "عرض سريع مضاف من لوحة التاجر.",
+      icon: labels[type][1],
+      images: [],
+      video: null,
+      isAuction: type === "auctions"
+    });
+    applyFilters();
+
+    document.getElementById("quickTitle").value = "";
+    document.getElementById("quickPrice").value = "";
+    closeModalById("quickAddModal");
+    pushAlert({
+      title: "تمت إضافة عرض سريع",
+      body: `أضفت "${title}" (${price}) إلى عروض التاجر والسوق.`,
+      target: "merchant",
+      forMerchant: true
+    });
+  }
+
+  function toggleMerchantCardStatus(btn) {
+    if (btn.textContent === "إيقاف مؤقت") {
+      btn.textContent = "إعادة تفعيل";
+      btn.style.backgroundColor = "#7F8C8D";
+    } else {
+      btn.textContent = "إيقاف مؤقت";
+      btn.style.backgroundColor = "";
+    }
+  }
+
+  function confirmEscrowQrDelivery() {
+    const code = document.getElementById("qrCodeInput").value.trim();
+    if (!code) {
+      alert("يرجى إدخال رمز QR أو رمز التأكيد.");
+      return;
+    }
+    if (!escrowReleased) {
+      document.getElementById("availableBalance").textContent = "Test π 16.54";
+      document.getElementById("escrowBalance").textContent = "Test π 0.00";
+      escrowReleased = true;
+    }
+    document.getElementById("qrCodeInput").value = "";
+    closeModalById("qrModal");
+    pushAlert({
+      title: "تم تحرير دفعة الضمان (QR)",
+      body: `تم التحقق من الرمز (${code}) ونقل المستحقات بعد خصم العمولة (5%).`,
+      target: "merchant",
+      forMerchant: true
+    });
+    alert("تم تأكيد التسليم وتحديث الرصيد المتاح بعد خصم العمولة.");
+  }
+
+  // ==================== رفع وضغط الصور والفيديو في لوحة التاجر ====================
   const MAX_IMAGES = 10;
   const MAX_VIDEO_SECONDS = 30;
   let compressedImages = [];
@@ -2624,4 +3084,4 @@
   applyFilters();
 </script>
 </body>
-  </html>
+</html>
