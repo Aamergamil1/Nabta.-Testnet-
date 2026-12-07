@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nabta Afro - سوق زراعي متكامل (Testnet + Escrow + Clear Read Alerts)</title>
+  <title>Nabta Afro - سوق زراعي متكامل (localStorage + Cart + Testnet + Escrow)</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <!-- Pi Network SDK (Testnet Sandbox) -->
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
@@ -136,36 +136,43 @@
     }
 
     .top-header .logo {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
     }
 
     .back-btn {
       position: absolute;
-      right: 14px;
+      right: 12px;
       background: rgba(255, 255, 255, 0.2);
       border: none;
       color: #FFFFFF;
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 20px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       display: none;
     }
 
-    .orders-badge {
+    .header-left-actions {
       position: absolute;
-      left: 14px;
+      left: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-pill-btn {
       background: rgba(255, 255, 255, 0.2);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.35);
       border-radius: 16px;
-      padding: 4px 10px;
-      font-size: 11px;
+      padding: 4px 9px;
+      font-size: 10.5px;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .pi-wallet-bar {
@@ -315,6 +322,91 @@
       padding: 1px 6px;
       font-size: 9.5px;
       font-weight: 800;
+    }
+
+    /* عناصر سلة المشتريات */
+    .cart-item-row {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cart-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .cart-qty-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8f9fa;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 2px 6px;
+    }
+
+    .qty-step-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .qty-value-label {
+      font-size: 12px;
+      font-weight: 800;
+      min-width: 22px;
+      text-align: center;
+    }
+
+    .btn-remove-cart-item {
+      background: #fff;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .cart-footer-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-clear-cart {
+      background: #f1f3f5;
+      color: var(--text-main);
+      border: none;
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     /* صندوق اللوج المباشر للاختبار */
@@ -620,8 +712,25 @@
       margin-top: auto;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       padding-top: 4px;
+    }
+
+    .btn-cart-add {
+      background-color: #f3eaf8;
+      color: var(--primary-dark);
+      border: 1px solid #cfaee6;
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.2s;
+    }
+
+    .btn-cart-add:hover {
+      background-color: #e8d8f4;
     }
 
     .btn-buy {
@@ -1371,9 +1480,14 @@
   <header class="top-header">
     <button class="back-btn" id="backBtn" onclick="navigateTo('home')">← عودة</button>
     <div class="logo">Nabta Afro</div>
-    <button class="orders-badge" id="ordersBadgeBtn" onclick="openOrdersModal()">
-      🛡️ طلباتي (<span id="ordersCount">0</span>)<span id="headerAlertsBadge" class="alert-pill-badge" style="display:none;">0</span>
-    </button>
+    <div class="header-left-actions">
+      <button class="header-pill-btn" id="cartBadgeBtn" onclick="openCartModal()">
+        🛒 (<span id="cartCount">0</span>)
+      </button>
+      <button class="header-pill-btn" id="ordersBadgeBtn" onclick="openOrdersModal()">
+        🛡️ (<span id="ordersCount">0</span>)<span id="headerAlertsBadge" class="alert-pill-badge" style="display:none;">0</span>
+      </button>
+    </div>
   </header>
 
   <!-- شريط حالة محفظة Pi Testnet واختبار الدفع السريع -->
@@ -1691,6 +1805,36 @@
   </nav>
 </div>
 
+<!-- نافذة سلة المشتريات -->
+<div class="modal-backdrop" id="cartModal" onclick="closeModalById('cartModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 style="font-size: 16px; font-weight: 800; color: var(--primary);">🛒 سلة المشتريات</h3>
+      <button class="modal-close" onclick="closeModalById('cartModal')">✕</button>
+    </div>
+    <div class="escrow-banner">
+      عند إتمام شراء السلة يُحجز مبلغ كل منتج في Escrow مع توليد كود تسليم خاص بكل طلب.
+    </div>
+    <div id="cartItemsList"></div>
+    <form id="cartCheckoutForm" onsubmit="checkoutCartWithPi(event)" style="display:none;">
+      <div class="form-group" style="margin-top:8px;">
+        <label class="form-label" for="cartAddress"><span>عنوان التسليم للطلبات *</span></label>
+        <input type="text" id="cartAddress" class="form-control" placeholder="مثال: مساكن دهشور، حدائق أكتوبر" required>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;margin-bottom:8px;">
+        <span>إجمالي السلة (Testnet):</span>
+        <span style="color:var(--secondary);" id="cartTotalPrice">0 Test π</span>
+      </div>
+      <button type="submit" id="cartCheckoutBtn" class="btn-buy" style="width:100%;padding:10px;font-size:13px;">
+        🛡️ إتمام شراء السلة عبر Escrow
+      </button>
+      <div class="cart-footer-actions">
+        <button type="button" class="btn-clear-cart" style="flex:1;" onclick="clearCart()">🗑️ تفريغ السلة</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- نافذة سجل التنبيهات السابقة -->
 <div class="modal-backdrop" id="alertsHistoryModal" onclick="closeModalById('alertsHistoryModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
@@ -1817,6 +1961,33 @@
 </div>
 
 <script>
+  const STORAGE_KEYS = {
+    cart: "nabta_afro_cart_v1",
+    orders: "nabta_afro_orders_v1",
+    alerts: "nabta_afro_alerts_v1"
+  };
+
+  function safeReadStorage(key, fallbackValue) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return fallbackValue;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(fallbackValue)
+        ? (Array.isArray(parsed) ? parsed : fallbackValue)
+        : (parsed ?? fallbackValue);
+    } catch (_) {
+      return fallbackValue;
+    }
+  }
+
+  function safeWriteStorage(key, value) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(value));
+    } catch (_) {
+      // تجاهل أخطاء امتلاء التخزين أو القيود
+    }
+  }
+
   let catalogItems = [
     {
       id: 101,
@@ -2002,8 +2173,9 @@
   let pendingDeliveryOrderId = null;
   let activeChatOrderId = null;
   let alertHideTimer = null;
-  let userOrders = [];
-  let alertsHistory = [];
+  let cartItems = safeReadStorage(STORAGE_KEYS.cart, []);
+  let userOrders = safeReadStorage(STORAGE_KEYS.orders, []);
+  let alertsHistory = safeReadStorage(STORAGE_KEYS.alerts, []);
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
 
@@ -2021,12 +2193,188 @@
     }
   }
 
+  function persistAppState() {
+    safeWriteStorage(STORAGE_KEYS.cart, cartItems);
+    safeWriteStorage(STORAGE_KEYS.orders, userOrders);
+    safeWriteStorage(STORAGE_KEYS.alerts, alertsHistory);
+  }
+
   function getNowTimeAr() {
     return new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
   }
 
+  function updateCartBadge() {
+    const totalUnits = cartItems.reduce((acc, c) => acc + (c.qty || 1), 0);
+    document.getElementById("cartCount").textContent = totalUnits;
+  }
+
+  function addToCartById(itemId) {
+    const item = catalogItems.find(x => x.id === itemId);
+    if (!item || item.isCommunity) return;
+
+    const existing = cartItems.find(c => c.id === item.id);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cartItems.push({
+        id: item.id,
+        name: item.name,
+        priceNum: parseFloat(item.priceNum || 0),
+        location: item.location || "غير محدد",
+        qty: 1
+      });
+    }
+
+    persistAppState();
+    updateCartBadge();
+    if (document.getElementById("cartModal").classList.contains("open")) {
+      renderCartModalContent();
+    }
+    writeLog(`Added to cart: ${item.name} (x${existing ? existing.qty : 1})`);
+    triggerOrderAlert({
+      orderId: "CART",
+      text: `🛒 تمت إضافة "${item.name}" إلى سلة المشتريات`,
+      actionType: "cart"
+    });
+  }
+
+  function changeCartItemQty(itemId, delta) {
+    const idx = cartItems.findIndex(c => c.id === itemId);
+    if (idx === -1) return;
+    const nextQty = (cartItems[idx].qty || 1) + delta;
+    if (nextQty <= 0) {
+      cartItems.splice(idx, 1);
+    } else {
+      cartItems[idx].qty = nextQty;
+    }
+    persistAppState();
+    updateCartBadge();
+    renderCartModalContent();
+  }
+
+  function removeCartItem(itemId) {
+    cartItems = cartItems.filter(c => c.id !== itemId);
+    persistAppState();
+    updateCartBadge();
+    renderCartModalContent();
+  }
+
+  function clearCart() {
+    cartItems = [];
+    persistAppState();
+    updateCartBadge();
+    renderCartModalContent();
+  }
+
+  function openCartModal() {
+    renderCartModalContent();
+    document.getElementById("cartModal").classList.add("open");
+  }
+
+  function renderCartModalContent() {
+    const listEl = document.getElementById("cartItemsList");
+    const formEl = document.getElementById("cartCheckoutForm");
+    const totalEl = document.getElementById("cartTotalPrice");
+
+    if (!cartItems.length) {
+      listEl.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:12.5px;">سلة المشتريات فارغة حالياً. أضف منتجات من السوق للبدء.</div>`;
+      formEl.style.display = "none";
+      return;
+    }
+
+    const totalNum = parseFloat(
+      cartItems.reduce((sum, c) => sum + ((c.qty || 1) * (c.priceNum || 0)), 0).toFixed(2)
+    );
+    totalEl.textContent = `${totalNum} Test π`;
+    formEl.style.display = "block";
+
+    listEl.innerHTML = cartItems.map(c => {
+      const lineTotal = parseFloat(((c.qty || 1) * (c.priceNum || 0)).toFixed(2));
+      return `
+        <div class="cart-item-row">
+          <div class="cart-item-top">
+            <div>
+              <div style="font-size:13px;font-weight:800;color:var(--primary);">${c.name}</div>
+              <div style="font-size:11px;color:var(--text-muted);">📍 ${c.location} • سعر الوحدة: ${c.priceNum} Test π</div>
+            </div>
+            <div style="font-size:12.5px;font-weight:800;color:var(--secondary);">${lineTotal} Test π</div>
+          </div>
+          <div class="cart-qty-controls">
+            <div class="qty-stepper">
+              <button type="button" class="qty-step-btn" onclick="changeCartItemQty(${c.id}, 1)">+</button>
+              <span class="qty-value-label">${c.qty}</span>
+              <button type="button" class="qty-step-btn" onclick="changeCartItemQty(${c.id}, -1)">−</button>
+            </div>
+            <button type="button" class="btn-remove-cart-item" onclick="removeCartItem(${c.id})">حذف</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function checkoutCartWithPi(event) {
+    event.preventDefault();
+    if (!cartItems.length) return;
+
+    const address = document.getElementById("cartAddress").value.trim();
+    if (!address) return;
+
+    const snapshot = cartItems.map(c => ({ ...c }));
+    const totalNum = parseFloat(
+      snapshot.reduce((sum, c) => sum + ((c.qty || 1) * (c.priceNum || 0)), 0).toFixed(2)
+    );
+    const totalCount = snapshot.reduce((sum, c) => sum + (c.qty || 1), 0);
+    const checkoutBtn = document.getElementById("cartCheckoutBtn");
+
+    checkoutBtn.disabled = true;
+    checkoutBtn.textContent = "جاري الدفع وحجز Escrow للسلة...";
+
+    try {
+      const txHashOrId = await executePiPaymentFlow({
+        amount: totalNum,
+        memo: `Nabta Cart Escrow (${totalCount} items)`,
+        metadata: {
+          source: "nabta-afro-cart-checkout",
+          itemsCount: snapshot.length,
+          totalUnits: totalCount,
+          address,
+          network: "testnet",
+          escrow: true
+        }
+      });
+
+      const createdOrders = [];
+      snapshot.forEach((item, idx) => {
+        const lineNum = parseFloat(((item.qty || 1) * (item.priceNum || 0)).toFixed(2));
+        const rec = recordEscrowOrder({
+          txId: `${txHashOrId}-${idx + 1}`,
+          productName: item.name,
+          qty: item.qty,
+          address,
+          totalNum: lineNum,
+          totalLabel: `${lineNum} Test π`
+        });
+        createdOrders.push(`${rec.orderId} (${rec.deliveryCode})`);
+      });
+
+      cartItems = [];
+      persistAppState();
+      updateCartBadge();
+      document.getElementById("cartCheckoutForm").reset();
+      closeModalById("cartModal");
+      alert(`تم إتمام شراء السلة (${totalNum} Test π) وحجزها في Escrow:\n${createdOrders.join("\n")}`);
+    } catch (err) {
+      if (err?.message !== "CANCELLED") {
+        alert(err?.message || "تعذر إتمام شراء السلة في Pi Testnet.");
+      }
+    } finally {
+      checkoutBtn.disabled = false;
+      checkoutBtn.textContent = "🛡️ إتمام شراء السلة عبر Escrow";
+    }
+  }
+
   function triggerOrderAlert({ orderId, text, actionType = "chat", role = "buyer" }) {
-    const order = userOrders.find(o => o.id === orderId);
+    const order = orderId && orderId !== "CART" ? userOrders.find(o => o.id === orderId) : null;
     if (order) {
       order.unreadAlerts = (order.unreadAlerts || 0) + 1;
       order.lastAlertText = text;
@@ -2034,7 +2382,7 @@
 
     const alertEntry = {
       id: "ALR-" + String(Date.now()) + "-" + Math.floor(Math.random() * 100),
-      orderId,
+      orderId: orderId || "GENERAL",
       text,
       time: getNowTimeAr(),
       read: false,
@@ -2043,6 +2391,7 @@
     };
     alertsHistory.unshift(alertEntry);
 
+    persistAppState();
     updateAlertBadges();
     if (document.getElementById("alertsHistoryModal").classList.contains("open")) {
       renderAlertsHistoryModal();
@@ -2059,8 +2408,11 @@
       if (order) {
         order.unreadAlerts = 0;
       }
+      persistAppState();
       updateAlertBadges();
-      if (actionType === "chat") {
+      if (actionType === "cart") {
+        openCartModal();
+      } else if (actionType === "chat") {
         openOrderChat(orderId, role);
       } else if (actionType === "merchant") {
         navigateTo("merchant");
@@ -2090,12 +2442,14 @@
     alertsHistory.forEach(a => {
       if (a.orderId === orderId) a.read = true;
     });
+    persistAppState();
     updateAlertBadges();
   }
 
   function markAllAlertsAsRead() {
     alertsHistory.forEach(a => { a.read = true; });
     userOrders.forEach(o => { o.unreadAlerts = 0; });
+    persistAppState();
     updateAlertBadges();
     renderAlertsHistoryModal();
     if (document.getElementById("ordersModal").classList.contains("open")) {
@@ -2112,6 +2466,7 @@
     const removedCount = beforeLen - alertsHistory.length;
     if (removedCount <= 0) return;
 
+    persistAppState();
     updateAlertBadges();
     renderAlertsHistoryModal();
     writeLog(`Cleared ${removedCount} read alert(s) from history.`);
@@ -2150,10 +2505,13 @@
     if (order) {
       order.unreadAlerts = Math.max(0, (order.unreadAlerts || 0) - 1);
     }
+    persistAppState();
     updateAlertBadges();
     closeModalById("alertsHistoryModal");
 
-    if (entry.actionType === "chat") {
+    if (entry.actionType === "cart") {
+      openCartModal();
+    } else if (entry.actionType === "chat") {
       openOrderChat(entry.orderId, entry.role || "buyer");
     } else if (entry.actionType === "merchant") {
       navigateTo("merchant");
@@ -2277,6 +2635,7 @@
       time: nowTime
     });
 
+    persistAppState();
     renderChatMessages(order);
     renderOrdersModalContent();
     if (activeMerchantTab === "incoming") {
@@ -2331,6 +2690,7 @@
       time: nowTime
     });
 
+    persistAppState();
     renderIncomingMerchantOrders();
     renderOrdersModalContent();
     triggerOrderAlert({
@@ -2422,7 +2782,7 @@
   }
 
   function recordEscrowOrder({ txId, productName, qty, address, totalNum, totalLabel }) {
-    const orderId = "ORD-" + String(Date.now()).slice(-5);
+    const orderId = "ORD-" + String(Date.now()).slice(-5) + "-" + Math.floor(10 + Math.random() * 89);
     const deliveryCode = "RCV-" + Math.floor(100000 + Math.random() * 900000);
     const createdAt = getNowTimeAr();
 
@@ -2436,8 +2796,8 @@
       buyerUsername: piAuthenticatedUser || "TestnetBuyer",
       totalNum,
       totalText: totalLabel,
-      shippingStatus: "PREPARING", // PREPARING | SHIPPING | DELIVERED
-      escrowStatus: "HELD", // HELD | RELEASED | DISPUTED
+      shippingStatus: "PREPARING",
+      escrowStatus: "HELD",
       unreadAlerts: 0,
       time: createdAt,
       releasedAt: null,
@@ -2451,6 +2811,7 @@
       ]
     });
 
+    persistAppState();
     updateEscrowSummaryStats();
     if (activeMerchantTab === "incoming") {
       renderIncomingMerchantOrders();
@@ -2624,7 +2985,7 @@
   function buildProductCardHTML(item) {
     const encoded = encodeURIComponent(JSON.stringify(item));
     const canBuy = !item.isCommunity;
-    const buyLabel = item.isAuction ? "زايد بـ Escrow" : "شراء عبر Escrow";
+    const buyLabel = item.isAuction ? "زايد بـ Escrow" : "شراء فوري Escrow";
 
     return `
       <div class="product-card">
@@ -2635,6 +2996,7 @@
           ${item.isAuction && item.timer ? `<span class="auction-timer">⏳ ${item.timer}</span>` : ''}
           <div class="${item.isCommunity ? 'community-meta' : 'product-price'}">${item.priceText}</div>
           <div class="card-actions">
+            ${canBuy ? `<button class="btn-cart-add" onclick="addToCartById(${item.id})">🛒 أضف للسلة</button>` : ''}
             ${canBuy ? `<button class="btn-buy" onclick="openBuyModal('${encoded}')">🛡️ ${buyLabel}</button>` : ''}
             <button class="btn-details" onclick="openProductModal('${encoded}')">
               ${item.isCommunity ? 'اقرأ الموضوع' : 'عرض التفاصيل'}
@@ -2783,8 +3145,11 @@
       ? `<div style="margin-top:10px;"><div style="font-weight:700;margin-bottom:4px;">🎬 فيديو المنتج (${item.video.duration} ثانية):</div><video src="${item.video.url}" controls playsinline style="width:100%;border-radius:10px;max-height:200px;background:#000;"></video></div>`
       : "";
 
-    const buyBtnHTML = !item.isCommunity
-      ? `<button class="btn-buy" style="width:100%;padding:10px;margin-top:12px;font-size:13px;" onclick="closeModalById('productModal'); openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛡️ شراء عبر Escrow (${item.priceText})</button>`
+    const actionBtnsHTML = !item.isCommunity
+      ? `
+        <button class="btn-cart-add" style="width:100%;padding:9px;margin-top:10px;font-size:12.5px;" onclick="addToCartById(${item.id}); closeModalById('productModal');">🛒 أضف إلى سلة المشتريات</button>
+        <button class="btn-buy" style="width:100%;padding:10px;margin-top:6px;font-size:13px;" onclick="closeModalById('productModal'); openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛡️ شراء فوري عبر Escrow (${item.priceText})</button>
+      `
       : "";
 
     document.getElementById("modalBody").innerHTML = `
@@ -2795,7 +3160,7 @@
       ${item.chip ? `<p style="margin-bottom:6px;"><strong>القسم الفرعي:</strong> ${item.chip}</p>` : ""}
       <p style="margin-top:8px;padding:10px;background:#f8f9fa;border-radius:10px;">${item.desc || "تفاصيل متوفرة لدى البائع."}</p>
       ${videoHTML}
-      ${buyBtnHTML}
+      ${actionBtnsHTML}
     `;
     document.getElementById("productModal").classList.add("open");
   }
@@ -2909,6 +3274,7 @@
     order.verifiedCode = enteredCode;
     pendingDeliveryOrderId = null;
 
+    persistAppState();
     updateEscrowSummaryStats();
     renderOrdersModalContent();
     if (activeMerchantTab === "incoming") {
@@ -2928,6 +3294,7 @@
 
     order.escrowStatus = "DISPUTED";
     order.disputeReason = reason.trim() || "ملاحظة على التسليم";
+    persistAppState();
     updateEscrowSummaryStats();
     renderOrdersModalContent();
     if (activeMerchantTab === "incoming") {
@@ -3222,7 +3589,9 @@
   }
 
   applyFilters();
+  updateCartBadge();
   updateEscrowSummaryStats();
+  writeLog(`Loaded from localStorage: cart=${cartItems.length}, orders=${userOrders.length}, alerts=${alertsHistory.length}`);
 </script>
 </body>
 </html>
