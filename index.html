@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nabta Afro - سوق زراعي متكامل (Verified Delivery Reviews + Sorting + Product Details + localStorage + Cart + Testnet + Escrow)</title>
+  <title>Nabta Afro - سوق زراعي متكامل ولوحة تحكم التاجر المحدثة (Testnet + Escrow)</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <!-- Pi Network SDK (Testnet Sandbox) -->
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
@@ -14,6 +14,7 @@
       --secondary: #27ae60;
       --secondary-dark: #1e8449;
       --warning: #e67e22;
+      --info: #2980b9;
       --bg-light: #F8F9FA;
       --card-bg: #FFFFFF;
       --text-main: #2C3E50;
@@ -46,6 +47,51 @@
       padding-bottom: 84px;
       box-shadow: 0 0 25px rgba(0, 0, 0, 0.12);
       overflow-x: hidden;
+      transition: max-width 0.25s ease, padding-right 0.25s ease;
+    }
+
+    @media (min-width: 900px) {
+      body {
+        display: block;
+      }
+      .app-container.desktop-wide {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding-right: 220px;
+        padding-bottom: 32px;
+      }
+      .app-container.desktop-wide .top-header,
+      .app-container.desktop-wide .pi-wallet-bar,
+      .app-container.desktop-wide .live-alert-toast {
+        max-width: 860px;
+        margin-right: 220px;
+      }
+      .app-container.desktop-wide .bottom-nav {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 220px;
+        max-width: 220px;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 6px;
+        padding: 18px 10px;
+        border-top: none;
+        border-left: 1px solid #e2e5ea;
+        box-shadow: 2px 0 12px rgba(0, 0, 0, 0.04);
+      }
+      .app-container.desktop-wide .nav-item {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        font-size: 13px;
+      }
+      .app-container.desktop-wide .nav-item.active {
+        background: #f3eaf8;
+      }
     }
 
     /* بانر التنبيه الفوري للشحن والرسائل */
@@ -53,7 +99,7 @@
       position: fixed;
       top: 12px;
       left: 50%;
-      transform: translateX(-50%) translateY(-140%);
+      transform: translateX(-50%) translateY(-160%);
       width: calc(100% - 24px);
       max-width: 416px;
       background: #1e1028;
@@ -128,22 +174,41 @@
       z-index: 100;
       background-color: var(--primary);
       color: #FFFFFF;
-      padding: 14px 16px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      gap: 8px;
       box-shadow: 0 2px 10px rgba(142, 68, 173, 0.25);
     }
 
+    .header-right-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
     .top-header .logo {
-      font-size: 19px;
+      font-size: 17px;
       font-weight: 800;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+
+    .header-route-badge {
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 150px;
     }
 
     .back-btn {
-      position: absolute;
-      right: 12px;
       background: rgba(255, 255, 255, 0.2);
       border: none;
       color: #FFFFFF;
@@ -153,14 +218,14 @@
       font-weight: 700;
       cursor: pointer;
       display: none;
+      white-space: nowrap;
     }
 
     .header-left-actions {
-      position: absolute;
-      left: 12px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      position: relative;
     }
 
     .header-pill-btn {
@@ -168,11 +233,60 @@
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.35);
       border-radius: 16px;
-      padding: 4px 9px;
+      padding: 4px 8px;
       font-size: 10.5px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    .more-menu-wrap {
+      position: relative;
+    }
+
+    .more-menu-dropdown {
+      display: none;
+      position: absolute;
+      left: 0;
+      top: 34px;
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
+      min-width: 170px;
+      z-index: 260;
+      overflow: hidden;
+    }
+
+    .more-menu-dropdown.open {
+      display: block;
+      animation: fadeIn 0.15s ease;
+    }
+
+    .more-menu-item {
+      width: 100%;
+      background: none;
+      border: none;
+      border-bottom: 1px solid #f1f3f5;
+      padding: 9px 12px;
+      text-align: right;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .more-menu-item:last-child {
+      border-bottom: none;
+      color: var(--danger);
+    }
+
+    .more-menu-item:hover {
+      background: #f8f9fa;
     }
 
     .pi-wallet-bar {
@@ -193,6 +307,7 @@
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     .alerts-history-btn {
@@ -970,6 +1085,13 @@
       padding: 0 16px 20px;
     }
 
+    @media (min-width: 900px) {
+      .app-container.desktop-wide .products-two-col-grid,
+      .app-container.desktop-wide .subpage-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
     .product-card {
       background: var(--card-bg);
       border-radius: 16px;
@@ -1108,14 +1230,16 @@
     }
 
     .subpage-header {
-      padding: 16px 16px 8px;
+      padding: 14px 16px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .subpage-title {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       color: var(--primary);
     }
@@ -1167,34 +1291,433 @@
       color: var(--text-muted);
     }
 
-    /* لوحة التاجر */
-    .merchant-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      padding: 12px 16px 4px;
+    /* ==================== لوحة تحكم التاجر المحدثة ==================== */
+    .merchant-profile-strip {
+      margin: 10px 16px 0;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
 
-    .stat-box {
+    .merchant-avatar-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: none;
+      text-align: right;
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .merchant-avatar-img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary);
+      background: #f3eaf8;
+      flex-shrink: 0;
+    }
+
+    .merchant-store-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .merchant-store-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .btn-quick-add-prod {
+      background: var(--secondary);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 7px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .merchant-subnav-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 16px 4px;
+      scrollbar-width: none;
+    }
+
+    .merchant-subnav-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .merchant-subnav-btn {
+      flex: 0 0 auto;
+      background: var(--chip-inactive);
+      color: var(--text-main);
+      border: 1.5px solid transparent;
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .merchant-subnav-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(142, 68, 173, 0.14);
+    }
+
+    .merchant-subnav-count {
+      background: var(--primary);
+      color: #fff;
+      border-radius: 999px;
+      padding: 0 6px;
+      font-size: 10px;
+    }
+
+    .merchant-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      padding: 12px 16px 6px;
+    }
+
+    @media (min-width: 640px) {
+      .merchant-stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .kpi-card {
       background: var(--card-bg);
       border-radius: 14px;
-      padding: 10px 6px;
-      text-align: center;
+      padding: 11px 12px;
       border: 1px solid var(--border-color);
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
-    .stat-num {
-      font-size: 13.5px;
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .kpi-val {
+      font-size: 14px;
       font-weight: 800;
       color: var(--primary);
     }
 
-    .stat-label {
+    .kpi-delta {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--secondary-dark);
+    }
+
+    .kpi-warn {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--warning);
+    }
+
+    .btn-withdraw-mini {
+      margin-top: 3px;
+      background: var(--secondary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 8px;
       font-size: 10.5px;
-      color: var(--text-muted);
+      font-weight: 800;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .dashboard-section-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      margin: 10px 16px;
+      padding: 13px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .dashboard-section-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .top-products-row {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .top-products-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .top-prod-mini-card {
+      flex: 0 0 155px;
+      background: #fcfcfd;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .top-prod-thumb {
+      width: 100%;
+      height: 70px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #f3eaf8;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status-pending {
+      background: #fff4e5;
+      color: #d35400;
+      border: 1px solid #f5cba7;
+    }
+
+    .status-shipped {
+      background: #ebf5fb;
+      color: #1f618d;
+      border: 1px solid #aed6f1;
+    }
+
+    .status-completed {
+      background: #eafaf1;
+      color: #1e8449;
+      border: 1px solid #a9dfbf;
+    }
+
+    .status-rejected {
+      background: #fdedec;
+      color: #c0392b;
+      border: 1px solid #f5b7b1;
+    }
+
+    /* نموذج إضافة منتج + الأوزان والوحدات */
+    .subchip-multi-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-color);
+      background: #fcfcfd;
+      min-height: 42px;
+    }
+
+    .subchip-check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #f1f3f5;
+      font-size: 11px;
       font-weight: 700;
-      margin-top: 2px;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .subchip-check-pill.checked {
+      background: #f3eaf8;
+      color: var(--primary-dark);
+      border: 1px solid var(--primary);
+    }
+
+    .subchip-check-pill input {
+      accent-color: var(--primary);
+    }
+
+    .quick-weight-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .quick-wt-btn {
+      background: #f3eaf8;
+      color: var(--primary-dark);
+      border: 1px solid #cfaee6;
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .rte-toolbar {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .rte-btn {
+      background: #f1f3f5;
+      border: 1px solid #d5dbe0;
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .collapsible-panel {
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px;
+      background: #fcfcfd;
+      margin-bottom: 13px;
+    }
+
+    .collapsible-toggle {
+      width: 100%;
+      background: none;
+      border: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .collapsible-body {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .collapsible-body.open {
+      display: block;
+    }
+
+    .draft-status-bar {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--secondary-dark);
+      background: #eafaf1;
+      border: 1px solid #a9dfbf;
+      border-radius: 9px;
+      padding: 5px 9px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toast-banner {
+      display: none;
+      background: #1e8449;
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .toast-banner.show {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .word-cloud-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      padding: 8px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    .word-tag {
+      background: #ffffff;
+      border: 1px solid #cfaee6;
+      color: var(--primary-dark);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-weight: 800;
+    }
+
+    .star-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .star-bar-track {
+      flex: 1;
+      height: 8px;
+      background: #eceff4;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .star-bar-fill {
+      height: 100%;
+      background: #f1c40f;
+      border-radius: 999px;
     }
 
     .merchant-tabs {
@@ -1792,11 +2315,14 @@
   </div>
 </div>
 
-<div class="app-container">
+<div class="app-container" id="appContainer">
   <!-- 1. الهيكل العلوي الثابت -->
   <header class="top-header">
-    <button class="back-btn" id="backBtn" onclick="navigateTo('home')">← عودة</button>
-    <div class="logo">Nabta Afro</div>
+    <div class="header-right-group">
+      <button class="back-btn" id="backBtn" onclick="navigateTo('home')">← عودة</button>
+      <div class="logo" id="headerTitleText">Nabta Afro</div>
+      <span class="header-route-badge" id="headerRouteBadge">/home</span>
+    </div>
     <div class="header-left-actions">
       <button class="header-pill-btn" id="cartBadgeBtn" onclick="openCartModal()">
         🛒 (<span id="cartCount">0</span>)
@@ -1804,6 +2330,15 @@
       <button class="header-pill-btn" id="ordersBadgeBtn" onclick="openOrdersModal()">
         🛡️ (<span id="ordersCount">0</span>)<span id="headerAlertsBadge" class="alert-pill-badge" style="display:none;">0</span>
       </button>
+      <div class="more-menu-wrap">
+        <button type="button" class="header-pill-btn" id="moreMenuBtn" onclick="toggleMoreMenu(event)" aria-label="خيارات إضافية">⋮</button>
+        <div class="more-menu-dropdown" id="moreMenuDropdown" onclick="event.stopPropagation()">
+          <button type="button" class="more-menu-item" onclick="openProfileModal(); closeMoreMenu();">👤 تعديل الملف الشخصي</button>
+          <button type="button" class="more-menu-item" onclick="openQuickSettingsModal(); closeMoreMenu();">⚙️ إعدادات سريعة</button>
+          <button type="button" class="more-menu-item" onclick="openAlertsHistoryModal(); closeMoreMenu();">📜 سجل الأنشطة والتنبيهات</button>
+          <button type="button" class="more-menu-item" onclick="handleLogoutAction(); closeMoreMenu();">🚪 الخروج</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -1964,102 +2499,153 @@
     <div class="subpage-grid" id="grid-community"></div>
   </section>
 
-  <!-- ==================== لوحة التاجر ==================== -->
+  <!-- ==================== لوحة تحكم التاجر المحدثة ==================== -->
   <section id="page-merchant" class="page">
     <div class="subpage-header">
-      <h2 class="subpage-title">لوحة التاجر 🏪</h2>
+      <h2 class="subpage-title" id="merchantSectionHeading">لوحة تحكم التاجر 🏪</h2>
+      <span class="header-route-badge" id="merchantRouteLabel" style="background:#f3eaf8;color:var(--primary-dark);">/merchant-dashboard</span>
     </div>
 
-    <div class="merchant-stats">
-      <div class="stat-box">
-        <div class="stat-num" id="merchantCount">0</div>
-        <div class="stat-label">منتجات مرفوعة</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-num" id="escrowHeldSummary">0 Test π</div>
-        <div class="stat-label">محجوز Escrow</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-num" id="escrowReleasedSummary">0 Test π</div>
-        <div class="stat-label">محرّر للتاجر</div>
-      </div>
-    </div>
-
-    <!-- تبويبات لوحة التاجر: رفع منتج / الطلبات الواردة -->
-    <div class="merchant-tabs">
-      <button type="button" class="merchant-tab-btn active" id="tabBtnPublish" onclick="switchMerchantTab('publish')">
-        <span>➕ رفع منتج</span>
+    <!-- بطاقة التاجر / المتجر + زر إضافة سريع -->
+    <div class="merchant-profile-strip">
+      <button type="button" class="merchant-avatar-btn" onclick="openProfileModal()">
+        <img id="merchantAvatarImg" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=75" alt="صورة التاجر" class="merchant-avatar-img">
+        <div style="min-width:0;">
+          <div class="merchant-store-title" id="merchantStoreDisplay">مزرعة نبتة أفرو • عامر</div>
+          <div class="merchant-store-sub" id="merchantLocationDisplay">حدائق أكتوبر • انقر لتعديل الملف الشخصي</div>
+        </div>
       </button>
-      <button type="button" class="merchant-tab-btn" id="tabBtnIncoming" onclick="switchMerchantTab('incoming')">
-        <span>📦 الطلبات الواردة</span>
-        <span class="merchant-tab-count" id="incomingOrdersCount">0</span>
+      <button type="button" class="btn-quick-add-prod" onclick="switchMerchantSubroute('add-product')">+ منتج</button>
+    </div>
+
+    <!-- شريط مسارات وأقسام لوحة التاجر الفرعية -->
+    <div class="merchant-subnav-scroll" id="merchantSubnav">
+      <button type="button" class="merchant-subnav-btn active" data-subroute="overview" onclick="switchMerchantSubroute('overview')">
+        📊 الرئيسية
+      </button>
+      <button type="button" class="merchant-subnav-btn" data-subroute="add-product" onclick="switchMerchantSubroute('add-product')">
+        ➕ إضافة منتج
+      </button>
+      <button type="button" class="merchant-subnav-btn" data-subroute="products" onclick="switchMerchantSubroute('products')">
+        📦 منتجاتي <span class="merchant-subnav-count" id="subnavProductsCount">0</span>
+      </button>
+      <button type="button" class="merchant-subnav-btn" data-subroute="orders" onclick="switchMerchantSubroute('orders')">
+        🛒 الطلبات <span class="merchant-subnav-count" id="incomingOrdersCount">0</span>
         <span id="merchantAlertsBadge" class="alert-pill-badge" style="display:none;">0</span>
       </button>
+      <button type="button" class="merchant-subnav-btn" data-subroute="revenues" onclick="switchMerchantSubroute('revenues')">
+        💰 الإيرادات &amp; Pi
+      </button>
+      <button type="button" class="merchant-subnav-btn" data-subroute="reviews" onclick="switchMerchantSubroute('reviews')">
+        ⭐ التقييمات
+      </button>
+      <button type="button" class="merchant-subnav-btn" data-subroute="settings" onclick="switchMerchantSubroute('settings')">
+        ⚙️ الإعدادات
+      </button>
     </div>
 
-    <!-- تبويب 1: نموذج رفع منتج جديد -->
-    <div id="merchantTabPublish" class="merchant-panel active">
-      <form class="form-card" id="productForm" onsubmit="handlePublish(event)">
+    <!-- 1. الرئيسية (/merchant-dashboard) -->
+    <div id="merchantSub-overview" class="merchant-panel active">
+      <div class="merchant-stats-grid">
+        <div class="kpi-card">
+          <div class="kpi-top"><span>إجمالي المبيعات</span><span>π</span></div>
+          <div class="kpi-val" id="kpiTotalSales">0 Test π</div>
+          <div class="kpi-delta" id="kpiSalesChange">+14.5% هذا الشهر</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top"><span>طلبات الأسبوع</span><span>📦</span></div>
+          <div class="kpi-val" id="kpiWeeklyOrders">0 طلب</div>
+          <div class="kpi-delta" id="kpiWeeklyStatus">قيد الانتظار / شحن</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top"><span>المنتجات النشطة</span><span>🌱</span></div>
+          <div class="kpi-val" id="kpiActiveProducts">0 / 0</div>
+          <div class="kpi-warn" id="kpiLowStockAlert">نفاد منخفض (&lt;5): 0</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top"><span>متوسط التقييم</span><span>⭐</span></div>
+          <div class="kpi-val" id="kpiAvgRating">0.0 ★</div>
+          <div class="kpi-delta" id="kpiNewReviewsCount">تقييمات جديدة: 0</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top"><span>المشاهدات والدول</span><span>🌍</span></div>
+          <div class="kpi-val" id="kpiTotalViews">1,420 مشاهدة</div>
+          <div class="kpi-delta" id="kpiTopCountries">مصر • السودان • السعودية</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top"><span>رصيد Pi المتاح</span><span>💎</span></div>
+          <div class="kpi-val" id="kpiAvailableBalance">0 Test π</div>
+          <button type="button" class="btn-withdraw-mini" onclick="requestMerchantWithdrawal()">💸 سحب الأرباح</button>
+        </div>
+      </div>
+
+      <!-- رسم بياني خطي بسيط للمبيعات آخر 30 يوم -->
+      <div class="dashboard-section-card">
+        <div class="dashboard-section-title">
+          <span>📈 المبيعات خلال آخر 30 يوم</span>
+          <span style="font-size:10.5px;color:var(--primary);font-weight:700;">#8E44AD / #27ae60</span>
+        </div>
+        <svg id="sales30Chart" viewBox="0 0 360 120" width="100%" height="120" style="display:block;background:#fcfcfd;border-radius:10px;border:1px solid #eef0f3;">
+          <defs>
+            <linearGradient id="salesAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#27ae60" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#27ae60" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          <polygon id="salesAreaPoly" fill="url(#salesAreaGrad)" points="10,105 350,105" />
+          <polyline id="salesLinePoly" fill="none" stroke="#8E44AD" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="10,90 95,70 180,80 265,45 350,30" />
+        </svg>
+      </div>
+
+      <!-- أفضل المنتجات مبيعاً -->
+      <div class="dashboard-section-card">
+        <div class="dashboard-section-title">
+          <span>🏆 أفضل المنتجات مبيعاً</span>
+          <span style="font-size:10.5px;color:var(--text-muted);">نسبة من الإجمالي</span>
+        </div>
+        <div class="top-products-row" id="topSellingProductsRow"></div>
+      </div>
+
+      <!-- الطلبات الأخيرة -->
+      <div class="dashboard-section-card">
+        <div class="dashboard-section-title">
+          <span>🕒 الطلبات الأخيرة</span>
+          <span style="font-size:11px;color:var(--primary);cursor:pointer;" onclick="switchMerchantSubroute('orders')">إدارة الكل ←</span>
+        </div>
+        <div id="recentOrdersPreviewList"></div>
+      </div>
+    </div>
+
+    <!-- 2. نموذج إضافة منتج جديد (/merchant-dashboard/add-product) + الأوزان والوحدات -->
+    <div id="merchantSub-add-product" class="merchant-panel">
+      <form class="form-card" id="productForm" onsubmit="handlePublish(event)" oninput="scheduleAutoDraftSave()">
         <div class="form-title">
-          <span>نموذج رفع منتج جديد</span>
-          <span style="font-size: 11px; color: var(--primary);">Testnet + Escrow</span>
+          <span>إضافة منتج جديد (/add-product)</span>
+          <span style="font-size: 11px; color: var(--primary);">أوزان ووحدات + Escrow</span>
         </div>
 
-        <div class="form-group">
-          <label class="form-label" for="prodName"><span>اسم المنتج *</span></label>
-          <input type="text" id="prodName" class="form-control" placeholder="مثال: فول سوداني نقاوة ممتازة" required>
+        <div id="publishSuccessToast" class="toast-banner">✅ تم نشر المنتج بنجاح!</div>
+
+        <div class="draft-status-bar">
+          <span id="draftStatusText">💾 الحفظ التلقائي للمسودة مفعّل (كل 30 ثانية)</span>
+          <button type="button" onclick="clearSavedDraft()" style="background:none;border:none;color:var(--danger);font-size:10.5px;font-weight:800;cursor:pointer;">حذف المسودة</button>
         </div>
 
-        <div class="form-group row-2">
-          <div>
-            <label class="form-label" for="prodCategory"><span>الصنف *</span></label>
-            <select id="prodCategory" class="form-control" onchange="updateSubchipOptions()" required>
-              <option value="">اختر الصنف</option>
-              <option value="plants">🌱 النباتات</option>
-              <option value="animals">🐄 الحيوانات</option>
-              <option value="inputs">💧 المدخلات</option>
-              <option value="auctions">📣 المزادات</option>
-              <option value="services">🛠️ الخدمات</option>
-            </select>
-          </div>
-          <div>
-            <label class="form-label" for="prodSubchip"><span>القسم الفرعي *</span></label>
-            <select id="prodSubchip" class="form-control" required>
-              <option value="">اختر القسم الفرعي</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-group row-2">
-          <div>
-            <label class="form-label" for="prodQty"><span>الكمية *</span></label>
-            <input type="number" id="prodQty" class="form-control" min="1" placeholder="مثال: 50" required>
-          </div>
-          <div>
-            <label class="form-label" for="prodPrice"><span>السعر (Test π) *</span></label>
-            <input type="number" step="0.01" min="0.01" id="prodPrice" class="form-control" placeholder="مثال: 12.5" required>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="prodLocation"><span>الموقع الجغرافي *</span></label>
-          <input type="text" id="prodLocation" class="form-control" placeholder="مثال: حدائق أكتوبر، الجيزة" required>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="prodDesc"><span>وصف المنتج *</span></label>
-          <textarea id="prodDesc" class="form-control" placeholder="اكتب تفاصيل الجودة، طريقة التعبئة، أو شروط التسليم..." required></textarea>
-        </div>
-
+        <!-- صور + فيديو قصير (60 ثانية أو أقل) -->
         <div class="form-group">
           <div class="form-label">
-            <span>صور المنتج (حتى 10 صور)</span>
-            <span class="hint" id="imgCounter">0 / 10</span>
+            <span>صور المنتج (حتى 5 صور - معاينة وترتيب)</span>
+            <span class="hint" id="imgCounter">0 / 5</span>
           </div>
           <label class="upload-box" for="imagesInput">
             <span class="upload-icon">🖼️</span>
-            <div class="upload-text">اضغط لاختيار الصور وضغطها تلقائياً</div>
-            <div class="upload-sub">يتم ضغط الصور لتقليل الحجم قبل الرفع</div>
+            <div class="upload-text">اضغط أو اسحب لاختيار حتى 5 صور (ضغط تلقائي)</div>
+            <div class="upload-sub">الصورة الأولى هي الرئيسية — يمكن إعادة ترتيب الصور</div>
             <input type="file" id="imagesInput" accept="image/*" multiple onchange="handleImagesUpload(event)">
           </label>
           <div class="error-msg" id="imgError"></div>
@@ -2069,11 +2655,11 @@
         <div class="form-group">
           <div class="form-label">
             <span>فيديو قصير للمنتج</span>
-            <span class="hint">الحد الأقصى: 30 ثانية</span>
+            <span class="hint">الحد الأقصى: 60 ثانية</span>
           </div>
           <label class="upload-box" for="videoInput">
             <span class="upload-icon">🎬</span>
-            <div class="upload-text">اضغط لرفع فيديو قصير (≤ 30 ثانية)</div>
+            <div class="upload-text">اضغط لرفع فيديو قصير (60 ثانية أو أقل)</div>
             <div class="upload-sub">MP4, WebM, MOV</div>
             <input type="file" id="videoInput" accept="video/*" onchange="handleVideoUpload(event)">
           </label>
@@ -2087,22 +2673,359 @@
           </div>
         </div>
 
+        <!-- اسم المنتج (حد أقصى 120 حرفاً) -->
+        <div class="form-group">
+          <label class="form-label" for="prodName">
+            <span>اسم المنتج *</span>
+            <span class="hint" id="prodNameCount">0 / 120</span>
+          </label>
+          <input type="text" id="prodName" class="form-control" maxlength="120" placeholder="مثال: فول سوداني نقاوة ممتازة" oninput="updateNameCounter(); validateFormRealtime();" required>
+          <div class="error-msg" id="errProdName"></div>
+        </div>
+
+        <!-- الفئة الرئيسية + الفئات الفرعية (multi-select) -->
+        <div class="form-group">
+          <label class="form-label" for="prodCategory"><span>الفئة الرئيسية (اختيار واحد) *</span></label>
+          <select id="prodCategory" class="form-control" onchange="onMainCategoryChange()" required>
+            <option value="">اختر الفئة الرئيسية</option>
+            <option value="plants">🌱 نباتات</option>
+            <option value="animals">🐄 حيوانات</option>
+            <option value="inputs">💧 مدخلات</option>
+            <option value="auctions">📣 مزادات</option>
+            <option value="services">🛠️ خدمات</option>
+          </select>
+          <div class="error-msg" id="errProdCategory"></div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label">
+            <span>الفئات الفرعية (اختيار متعدد حسب الفئة) *</span>
+            <span class="hint" id="selectedSubchipsHint">0 محدد</span>
+          </div>
+          <div class="subchip-multi-box" id="subchipMultiBox">
+            <span style="font-size:11.5px;color:var(--text-muted);">اختر الفئة الرئيسية أولاً لعرض الفئات الفرعية</span>
+          </div>
+          <div class="error-msg" id="errProdSubchips"></div>
+        </div>
+
+        <!-- حقول إضافية عند اختيار مزادات -->
+        <div id="auctionExtraFields" style="display:none;background:#fdf8ff;border:1px solid #dcc4ec;border-radius:12px;padding:10px;margin-bottom:13px;">
+          <div style="font-size:12px;font-weight:800;color:var(--primary);margin-bottom:8px;">📣 إعدادات المزاد</div>
+          <div class="row-2">
+            <div class="form-group" style="margin-bottom:8px;">
+              <label class="form-label" for="auctionStartPrice"><span>سعر البدء (π) *</span></label>
+              <input type="number" step="0.01" min="0.01" id="auctionStartPrice" class="form-control" placeholder="مثال: 50">
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label class="form-label" for="auctionMinIncrement"><span>الحد الأدنى للزيادة *</span></label>
+              <input type="number" step="0.01" min="0.01" id="auctionMinIncrement" class="form-control" placeholder="مثال: 5">
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="form-group" style="margin-bottom:4px;">
+              <label class="form-label" for="auctionDurationHours"><span>مدة المزاد (ساعة) *</span></label>
+              <input type="number" min="1" id="auctionDurationHours" class="form-control" placeholder="مثال: 24">
+            </div>
+            <div class="form-group" style="margin-bottom:4px;">
+              <label class="form-label" for="auctionEndDate"><span>تاريخ الانتهاء *</span></label>
+              <input type="datetime-local" id="auctionEndDate" class="form-control">
+            </div>
+          </div>
+          <div class="error-msg" id="errAuctionFields"></div>
+        </div>
+
+        <!-- وحدة القياس والوزن / العبوة (ديناميكي حسب الفئة) -->
+        <div class="dashboard-section-card" style="margin:0 0 13px;padding:11px;background:#f9fbf9;">
+          <div class="dashboard-section-title" style="margin-bottom:8px;">
+            <span>⚖️ وحدة القياس والوزن / العبوة *</span>
+            <span style="font-size:10.5px;color:var(--secondary-dark);" id="unitModeBadge">حسب الفئة</span>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group" style="margin-bottom:8px;">
+              <label class="form-label" for="prodMeasureType"><span>نوع القياس / الطرح *</span></label>
+              <select id="prodMeasureType" class="form-control" onchange="onMeasureTypeChange()">
+                <option value="">اختر الفئة أولاً</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label class="form-label" for="prodUnitCode"><span>وحدة القياس *</span></label>
+              <select id="prodUnitCode" class="form-control" onchange="syncUnitDetails()">
+                <option value="">اختر الوحدة</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:6px;">
+            <label class="form-label" for="prodWeightValue">
+              <span id="weightValueLabel">قيمة الوزن / الكمية لكل وحدة *</span>
+              <span class="hint" id="weightUnitSuffix"></span>
+            </label>
+            <input type="number" step="0.01" min="0.01" id="prodWeightValue" class="form-control" placeholder="مثال: 1 أو 25 أو 250" oninput="syncUnitDetails(); validateFormRealtime();">
+            <div class="quick-weight-btns" id="quickWeightPresets"></div>
+          </div>
+
+          <div class="form-group" id="extraWeightGroup" style="display:none;margin-bottom:4px;">
+            <label class="form-label" for="prodSecondaryWeight">
+              <span id="secondaryWeightLabel">الوزن / السعة الإضافية *</span>
+            </label>
+            <input type="number" step="0.01" min="0.01" id="prodSecondaryWeight" class="form-control" placeholder="أدخل الوزن أو عدد الوحدات" oninput="syncUnitDetails(); validateFormRealtime();">
+          </div>
+
+          <div id="unitSummaryBanner" style="font-size:11px;font-weight:800;color:var(--primary-dark);margin-top:4px;">
+            الوحدة المختارة ستظهر هنا لتوضيح السعر والمخزون.
+          </div>
+          <div class="error-msg" id="errUnitWeight"></div>
+        </div>
+
+        <!-- السعر + خصم % تلقائي -->
+        <div class="row-2">
+          <div class="form-group">
+            <label class="form-label" for="prodPrice"><span>السعر الحالي (π) *</span></label>
+            <input type="number" step="0.01" min="0.01" id="prodPrice" class="form-control" placeholder="مثال: 12.5" oninput="calcDiscountPercent(); validateFormRealtime();" required>
+            <div class="error-msg" id="errProdPrice"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="prodComparePrice">
+              <span>سعر قبل الخصم (π)</span>
+              <span class="hint" id="discountBadgeText">خصم 0%</span>
+            </label>
+            <input type="number" step="0.01" min="0" id="prodComparePrice" class="form-control" placeholder="اختياري" oninput="calcDiscountPercent()">
+          </div>
+        </div>
+
+        <!-- المخزون والتوفر -->
+        <div class="form-group">
+          <div class="form-label">
+            <span>المخزون والتوفر *</span>
+            <label style="font-size:11px;font-weight:700;cursor:pointer;">
+              <input type="checkbox" id="prodUnlimitedStock" onchange="toggleUnlimitedStock()"> غير محدود
+            </label>
+          </div>
+          <input type="number" id="prodQty" class="form-control" min="0" placeholder="مثال: 50" oninput="checkLowStockHint(); validateFormRealtime();" required>
+          <div class="error-msg" id="errProdQty"></div>
+          <div id="lowStockHint" style="font-size:11px;font-weight:700;color:var(--warning);margin-top:4px;"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="prodLocation"><span>الموقع الجغرافي *</span></label>
+          <input type="text" id="prodLocation" class="form-control" placeholder="مثال: حدائق أكتوبر، الجيزة" oninput="validateFormRealtime()" required>
+          <div class="error-msg" id="errProdLocation"></div>
+        </div>
+
+        <!-- الوصف التفصيلي مع أزرار تنسيق -->
+        <div class="form-group">
+          <label class="form-label" for="prodDesc"><span>الوصف التفصيلي *</span></label>
+          <div class="rte-toolbar">
+            <button type="button" class="rte-btn" onclick="applyRichFormat('bold')"><b>B</b></button>
+            <button type="button" class="rte-btn" onclick="applyRichFormat('italic')"><i>I</i></button>
+            <button type="button" class="rte-btn" onclick="applyRichFormat('bullet')">• نقطة</button>
+            <button type="button" class="rte-btn" onclick="applyRichFormat('number')">1. ترقيم</button>
+          </div>
+          <textarea id="prodDesc" class="form-control" placeholder="اكتب تفاصيل الجودة، طريقة التعبئة، أو شروط التسليم..." oninput="validateFormRealtime()" required></textarea>
+          <div class="error-msg" id="errProdDesc"></div>
+        </div>
+
+        <!-- معلومات إضافية قابلة للطي -->
+        <div class="collapsible-panel">
+          <button type="button" class="collapsible-toggle" onclick="toggleCollapsibleExtra()">
+            <span>📋 معلومات إضافية (التوصيل، الإرجاع، المكونات، الأبعاد)</span>
+            <span id="collapsibleArrow">▼</span>
+          </button>
+          <div class="collapsible-body" id="collapsibleExtraBody">
+            <div class="form-group">
+              <label class="form-label" for="extraDelivery"><span>مدة التوصيل</span></label>
+              <input type="text" id="extraDelivery" class="form-control" placeholder="مثال: خلال 24 - 72 ساعة">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="extraReturnPolicy"><span>سياسة الإرجاع</span></label>
+              <input type="text" id="extraReturnPolicy" class="form-control" placeholder="مثال: فحص فوري عند الاستلام بكود التسليم">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="extraIngredients"><span>المكونات / المواد</span></label>
+              <input type="text" id="extraIngredients" class="form-control" placeholder="مثال: محصول عضوي 100% بدون إضافات">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="extraDimensions"><span>الأبعاد / الوزن التفصيلي للشحن</span></label>
+              <input type="text" id="extraDimensions" class="form-control" placeholder="يُستكمل تلقائياً من وحدة القياس والوزن">
+            </div>
+          </div>
+        </div>
+
         <button type="submit" class="btn-submit">نشر المنتج في السوق</button>
       </form>
     </div>
 
-    <!-- تبويب 2: الطلبات الواردة للتاجر -->
-    <div id="merchantTabIncoming" class="merchant-panel">
+    <!-- 3. منتجاتي (/merchant-dashboard/products) -->
+    <div id="merchantSub-products" class="merchant-panel">
+      <div class="dashboard-section-card">
+        <div class="dashboard-section-title">
+          <span>📦 منتجاتي في السوق</span>
+          <button type="button" class="btn-quick-add-prod" onclick="switchMerchantSubroute('add-product')">+ إضافة منتج</button>
+        </div>
+        <div id="merchantProductsList"></div>
+      </div>
+    </div>
+
+    <!-- 4. إدارة الطلبات (/merchant-dashboard/orders) -->
+    <div id="merchantSub-orders" class="merchant-panel">
       <div class="incoming-orders-list">
         <div class="escrow-banner">
-          حدّث حالة الشحن وتواصل مباشرة مع المشتري حول الطلب والتسليم. يُحرَّر Escrow بعد مطابقة كود التسليم.
+          إدارة الطلبات الواردة: فلترة، بحث، تأكيد، تحديث حالة الشحن، إلغاء، طباعة فاتورة، وإشعار العميل. يُحرَّر Escrow بعد مطابقة كود التسليم.
         </div>
+
+        <div class="dashboard-section-card" style="margin:0 0 12px;padding:11px;">
+          <div class="form-group" style="margin-bottom:8px;">
+            <label class="form-label" for="orderSearchInput"><span>بحث برقم الطلب أو اسم العميل</span></label>
+            <input type="text" id="orderSearchInput" class="form-control" placeholder="مثال: ORD- أو @username أو العنوان..." oninput="renderIncomingMerchantOrders()">
+          </div>
+          <div class="row-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="orderStatusFilter"><span>الحالة</span></label>
+              <select id="orderStatusFilter" class="form-control" onchange="renderIncomingMerchantOrders()">
+                <option value="all">كل الحالات</option>
+                <option value="PREPARING">قيد التجهيز</option>
+                <option value="SHIPPING">جاري الشحن</option>
+                <option value="DELIVERED">تم التسليم</option>
+                <option value="CANCELLED">ملغي</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="orderCategoryFilter"><span>فئة المنتج</span></label>
+              <select id="orderCategoryFilter" class="form-control" onchange="renderIncomingMerchantOrders()">
+                <option value="all">كل الفئات</option>
+                <option value="plants">نباتات</option>
+                <option value="animals">حيوانات</option>
+                <option value="inputs">مدخلات</option>
+                <option value="auctions">مزادات</option>
+                <option value="services">خدمات</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2" style="margin-top:8px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="orderMinAmountFilter"><span>الحد الأدنى للمبلغ (π)</span></label>
+              <input type="number" step="0.01" id="orderMinAmountFilter" class="form-control" placeholder="0" oninput="renderIncomingMerchantOrders()">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="orderDateFilter"><span>تاريخ / وقت</span></label>
+              <input type="text" id="orderDateFilter" class="form-control" placeholder="مثال: 06:24" oninput="renderIncomingMerchantOrders()">
+            </div>
+          </div>
+        </div>
+
         <div id="incomingOrdersBody"></div>
+      </div>
+    </div>
+
+    <!-- 5. الإيرادات والدفعات (/merchant-dashboard/revenues) -->
+    <div id="merchantSub-revenues" class="merchant-panel">
+      <div class="merchant-stats-grid">
+        <div class="kpi-card">
+          <div class="kpi-top"><span>إجمالي المبيعات</span><span>π</span></div>
+          <div class="kpi-val" id="revGrossSales">0 Test π</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span>الصافي بعد العمولة (2%)</span><span>✅</span></div>
+          <div class="kpi-val" id="revNetSales">0 Test π</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span>رصيد Pi متاح للسحب</span><span>💎</span></div>
+          <div class="kpi-val" id="revAvailableBalance">0 Test π</div>
+          <button type="button" class="btn-withdraw-mini" onclick="requestMerchantWithdrawal()">طلب سحب</button>
+        </div>
+      </div>
+
+      <div class="dashboard-section-card">
+        <div class="dashboard-section-title">
+          <span>📊 مقارنة الأداء الشهري / السنوي</span>
+          <span style="font-size:11px;color:var(--secondary-dark);">أعلى من الشهر السابق (+14.5%)</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">
+          <div class="detail-spec-card">
+            <div class="detail-spec-label">الشهر الحالي</div>
+            <div class="detail-spec-val" id="revCurrentMonthVal">0 Test π</div>
+          </div>
+          <div class="detail-spec-card">
+            <div class="detail-spec-label">الشهر السابق</div>
+            <div class="detail-spec-val" id="revPrevMonthVal">240 Test π</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-section-card">
+        <div class="dashboard-section-title">
+          <span>💳 جدول السحوبات</span>
+          <span style="font-size:10.5px;color:var(--text-muted);">الحد الأدنى: 5 Test π</span>
+        </div>
+        <div id="withdrawalsTableBody"></div>
+      </div>
+    </div>
+
+    <!-- 6. التقييمات (/merchant-dashboard/reviews) -->
+    <div id="merchantSub-reviews" class="merchant-panel">
+      <div class="dashboard-section-card">
+        <div class="dashboard-section-title">
+          <span>⭐ ملخص التقييمات وتوزيع النجوم</span>
+          <span class="rating-summary-pill" id="merchantReviewsSummaryBadge">0.0 ★ (0)</span>
+        </div>
+        <div id="starDistributionBars"></div>
+      </div>
+
+      <div class="dashboard-section-card">
+        <div class="dashboard-section-title">
+          <span>☁️ سحابة الكلمات المتكررة في التعليقات</span>
+        </div>
+        <div class="word-cloud-box" id="reviewsWordCloud"></div>
+      </div>
+
+      <div class="dashboard-section-card">
+        <div class="dashboard-section-title">
+          <span>💬 قائمة التقييمات والردود</span>
+        </div>
+        <div class="row-2" style="margin-bottom:10px;">
+          <select id="merchantReviewStarFilter" class="form-control" onchange="renderMerchantReviewsSection()">
+            <option value="all">كل النجوم</option>
+            <option value="5">5 نجوم</option>
+            <option value="4">4 نجوم</option>
+            <option value="3">3 نجوم</option>
+            <option value="2">2 نجوم</option>
+            <option value="1">1 نجمة</option>
+          </select>
+          <input type="text" id="merchantReviewSearchFilter" class="form-control" placeholder="بحث بمنتج أو عميل..." oninput="renderMerchantReviewsSection()">
+        </div>
+        <div id="merchantReviewsList"></div>
+      </div>
+    </div>
+
+    <!-- 7. إعدادات التاجر (/merchant-dashboard/settings) -->
+    <div id="merchantSub-settings" class="merchant-panel">
+      <div class="form-card">
+        <div class="form-title"><span>⚙️ إعدادات المتجر وتخطيط العرض</span></div>
+        <div class="form-group">
+          <label class="form-label" for="settingStoreName"><span>اسم المتجر / المزرعة</span></label>
+          <input type="text" id="settingStoreName" class="form-control" placeholder="مزرعة نبتة أفرو">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="settingMerchantName"><span>اسم التاجر</span></label>
+          <input type="text" id="settingMerchantName" class="form-control" placeholder="عامر">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="settingLowStockThreshold"><span>حد تنبيه المخزون المنخفض</span></label>
+          <input type="number" min="1" id="settingLowStockThreshold" class="form-control" value="5">
+        </div>
+        <div class="form-group">
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="settingDesktopSidebar" onchange="toggleDesktopLayoutMode(this.checked)">
+            <span>تفعيل الشريط الجانبي (Sidebar) للشاشات الكبيرة</span>
+          </label>
+        </div>
+        <button type="button" class="btn-submit" onclick="saveMerchantSettings()">حفظ الإعدادات</button>
       </div>
     </div>
   </section>
 
-  <!-- شريط التنقل السفلي الثابت -->
+  <!-- شريط التنقل السفلي الثابت (يتحول لـ Sidebar في الشاشات الكبيرة) -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="nav-home" onclick="navigateTo('home')">
       <span>🏠</span><span>السوق</span>
@@ -2277,12 +3200,44 @@
   </div>
 </div>
 
+<!-- نافذة تعديل ملف التاجر والمتجر -->
+<div class="modal-backdrop" id="profileModal" onclick="closeModalById('profileModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 style="font-size: 15.5px; font-weight: 800; color: var(--primary);">👤 ملف التاجر والمتجر</h3>
+      <button class="modal-close" onclick="closeModalById('profileModal')">✕</button>
+    </div>
+    <form onsubmit="saveMerchantProfile(event)">
+      <div class="form-group">
+        <label class="form-label" for="profileMerchantName"><span>اسم التاجر *</span></label>
+        <input type="text" id="profileMerchantName" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="profileStoreName"><span>اسم المتجر / المزرعة *</span></label>
+        <input type="text" id="profileStoreName" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="profileLocation"><span>الموقع *</span></label>
+        <input type="text" id="profileLocation" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="profileAvatarUrl"><span>رابط الصورة الشخصية (48×48px)</span></label>
+        <input type="text" id="profileAvatarUrl" class="form-control" placeholder="https://...">
+      </div>
+      <button type="submit" class="btn-submit" style="padding:10px;font-size:13px;">حفظ الملف الشخصي</button>
+    </form>
+  </div>
+</div>
+
 <script>
   const STORAGE_KEYS = {
     cart: "nabta_afro_cart_v1",
     orders: "nabta_afro_orders_v1",
     alerts: "nabta_afro_alerts_v1",
-    reviews: "nabta_afro_reviews_v1"
+    reviews: "nabta_afro_reviews_v1",
+    draft: "nabta_afro_product_draft_v1",
+    merchant: "nabta_afro_merchant_meta_v1",
+    withdrawals: "nabta_afro_withdrawals_v1"
   };
 
   function safeReadStorage(key, fallbackValue) {
@@ -2312,7 +3267,10 @@
       priceText: "12.5 Test π",
       category: "plants",
       chip: "البذور والحبوب",
+      subchips: ["البذور والحبوب", "مكسرات وبذور"],
       qty: "100 كجم",
+      stockCount: 24,
+      unitInfo: "1 kg / كيس",
       location: "حدائق أكتوبر",
       desc: "فول سوداني نقاوة ممتازة مفروز بعناية وجاهز للشحن.",
       photo: "https://images.unsplash.com/photo-1589927986089-35812388d1f4?auto=format&fit=crop&w=600&q=75",
@@ -2326,7 +3284,10 @@
       priceText: "4.5 Test π",
       category: "plants",
       chip: "الفواكه والخضروات",
+      subchips: ["الفواكه والخضروات"],
       qty: "50 كجم",
+      stockCount: 3,
+      unitInfo: "5 kg / صندوق",
       location: "الفيوم",
       desc: "محصول طماطم مزرعة طازج عالي الجودة.",
       photo: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=600&q=75",
@@ -2340,7 +3301,10 @@
       priceText: "450 Test π",
       category: "animals",
       chip: "الماشية (أبقار، أغنام)",
+      subchips: ["الماشية (أبقار، أغنام)", "منتجات تربية الماشية"],
       qty: "3 رؤوس",
+      stockCount: 3,
+      unitInfo: "رأس (head) • 320 kg",
       location: "الجيزة",
       desc: "مواشي بصحة ممتازة وتغذية طبيعية من المزرعة.",
       photo: "https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=600&q=75",
@@ -2354,7 +3318,10 @@
       priceText: "18 Test π",
       category: "animals",
       chip: "المنتجات الحيوانية",
+      subchips: ["المنتجات الحيوانية", "عسل نباتي"],
       qty: "20 عبوة",
+      stockCount: 20,
+      unitInfo: "1 kg / عبوة",
       location: "حدائق أكتوبر",
       desc: "عسل طبيعي نقي معبأ حديثاً من المناحل.",
       photo: "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=600&q=75",
@@ -2368,7 +3335,10 @@
       priceText: "35 Test π",
       category: "inputs",
       chip: "معدات الري",
+      subchips: ["معدات الري", "أدوات زراعية تقليدية"],
       qty: "12 طقم",
+      stockCount: 12,
+      unitInfo: "1 طقم / وحدة",
       location: "النوبارية",
       desc: "معدات ري موفرة للمياه لتوزيع منتظم على المحاصيل.",
       photo: "https://images.unsplash.com/photo-1563514227147-6d2ff665a6a0?auto=format&fit=crop&w=600&q=75",
@@ -2382,7 +3352,10 @@
       priceText: "9.5 Test π",
       category: "inputs",
       chip: "الأسمدة والمبيدات",
+      subchips: ["الأسمدة والمبيدات", "أسمدة عضوية"],
       qty: "30 كيس",
+      stockCount: 4,
+      unitInfo: "25 kg / كيس (bag)",
       location: "حدائق أكتوبر",
       desc: "تربة غنية بالمواد العضوية لتعزيز نمو الجذور.",
       photo: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=600&q=75",
@@ -2396,8 +3369,11 @@
       priceText: "850 Test π",
       category: "auctions",
       chip: "المزادات الحية النشطة",
+      subchips: ["المزادات الحية النشطة"],
       timer: "متبقي: 01:40:15",
       qty: "2 طن",
+      stockCount: 2,
+      unitInfo: "2 t (Metric Ton)",
       location: "الخرطوم",
       desc: "مزاد مباشر على محصول حبوب مفروز وجاهز للتسليم.",
       photo: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=600&q=75",
@@ -2410,7 +3386,10 @@
       priceText: "40 Test π / يوم",
       category: "services",
       chip: "تأجير المعدات",
+      subchips: ["تأجير المعدات"],
       qty: "متاح يومياً",
+      stockCount: 7,
+      unitInfo: "1 يوم / وحدة",
       location: "الجيزة",
       desc: "خدمة حرث وتجهيز الأراضي الزراعية بمعدات حديثة.",
       photo: "https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?auto=format&fit=crop&w=600&q=75",
@@ -2424,7 +3403,10 @@
       priceText: "55 Test π / رحلة",
       category: "services",
       chip: "النقل والشحن الزراعي",
+      subchips: ["النقل والشحن الزراعي"],
       qty: "متاح",
+      stockCount: 10,
+      unitInfo: "1 رحلة / شحنة",
       location: "حدائق أكتوبر",
       desc: "نقل آمن وسريع للمنتجات الزراعية إلى الأسواق.",
       photo: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=75",
@@ -2446,9 +3428,9 @@
   ];
 
   const subpagesChips = {
-    plants: ["البذور والحبوب", "الفواكه والخضروات", "النباتات الطبية", "مشاتل وأشجار"],
-    animals: ["الماشية (أبقار، أغنام)", "الدواجن", "المنتجات الحيوانية", "خدمات بيطرية"],
-    inputs: ["الأسمدة والمبيدات", "معدات الري", "الأدوات الزراعية", "تقنيات الزراعة"],
+    plants: ["البذور والحبوب", "الفواكه والخضروات", "النباتات الطبية", "مشاتل وأشجار", "أعشاب طبية", "توابل وعطارة", "زيوت طبيعية", "عسل نباتي", "تمور وفواكه مجففة", "مكسرات وبذور"],
+    animals: ["الماشية (أبقار، أغنام)", "الدواجن", "المنتجات الحيوانية", "خدمات بيطرية", "ألبان تقليدية", "لحوم مجففة", "جلود وصوف", "بيض عضوي", "منتجات تربية الماشية"],
+    inputs: ["الأسمدة والمبيدات", "معدات الري", "الأدوات الزراعية", "تقنيات الزراعة", "بذور", "أسمدة عضوية", "أعلاف طبيعية", "أدوات زراعية تقليدية"],
     auctions: ["المزادات الحية النشطة", "المزادات القادمة", "المزادات المنتهية"],
     services: ["النقل والشحن الزراعي", "الاستشارات والمهندسين", "تأجير المعدات", "التخزين والتبريد"],
     community: ["مناقشات المزارعين", "تجارب وقصص نجاح", "أسعار السوق اليوم", "التعاونيات والمبادرات"]
@@ -2466,7 +3448,8 @@
   const shippingStatusLabel = {
     PREPARING: "قيد التجهيز",
     SHIPPING: "جاري الشحن",
-    DELIVERED: "تم التسليم للمشتري"
+    DELIVERED: "تم التسليم للمشتري",
+    CANCELLED: "ملغي"
   };
 
   const quickRepliesByRole = {
@@ -2483,6 +3466,7 @@
   };
 
   let activePage = "home";
+  let activeMerchantSubroute = "overview";
   let activeChipByPage = {};
   let activeMerchantTab = "publish";
   let currentBuyingItem = null;
@@ -2493,10 +3477,26 @@
   let pendingDeliveryOrderId = null;
   let activeChatOrderId = null;
   let alertHideTimer = null;
+  let autoDraftTimer = null;
+
   let cartItems = safeReadStorage(STORAGE_KEYS.cart, []);
   let userOrders = safeReadStorage(STORAGE_KEYS.orders, []);
   let alertsHistory = safeReadStorage(STORAGE_KEYS.alerts, []);
   let productReviews = safeReadStorage(STORAGE_KEYS.reviews, []);
+  let withdrawalsHistory = safeReadStorage(STORAGE_KEYS.withdrawals, [
+    { id: "WDR-101", date: "2026-11-20", amount: 45, status: "مكتمل" },
+    { id: "WDR-102", date: "2026-12-02", amount: 18.5, status: "معالجة" }
+  ]);
+
+  let merchantMeta = safeReadStorage(STORAGE_KEYS.merchant, {
+    merchantName: "عامر",
+    storeName: "مزرعة نبتة أفرو",
+    location: "حدائق أكتوبر",
+    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=75",
+    lowStockThreshold: 5,
+    desktopSidebar: false
+  });
+
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
 
@@ -2519,6 +3519,8 @@
     safeWriteStorage(STORAGE_KEYS.orders, userOrders);
     safeWriteStorage(STORAGE_KEYS.alerts, alertsHistory);
     safeWriteStorage(STORAGE_KEYS.reviews, productReviews);
+    safeWriteStorage(STORAGE_KEYS.withdrawals, withdrawalsHistory);
+    safeWriteStorage(STORAGE_KEYS.merchant, merchantMeta);
   }
 
   function getNowTimeAr() {
@@ -2534,218 +3536,856 @@
     });
   }
 
-  function getDeliveredOrderForProduct(item) {
-    if (!item || item.isCommunity) return null;
-    const match = userOrders.find(o => {
-      const sameProductId = o.productId !== undefined && o.productId !== null && String(o.productId) === String(item.id);
-      const sameProductName = String(o.productName || "").trim() === String(item.name || "").trim();
-      const isDelivered = o.escrowStatus === "RELEASED" || o.shippingStatus === "DELIVERED";
-      return (sameProductId || sameProductName) && isDelivered;
-    });
-    return match || null;
+  // ==================== الترويسة والقائمة ثلاث نقاط والملف الشخصي ====================
+  function toggleMoreMenu(event) {
+    if (event) event.stopPropagation();
+    document.getElementById("moreMenuDropdown").classList.toggle("open");
   }
 
-  function getReviewsForProduct(productId) {
-    const filtered = productReviews.filter(r => String(r.productId) === String(productId));
-    const sorted = [...filtered];
-
-    if (reviewSortOrder === "highest") {
-      sorted.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
-    } else if (reviewSortOrder === "lowest") {
-      sorted.sort((a, b) => (Number(a.rating) || 0) - (Number(b.rating) || 0));
-    } else {
-      sorted.sort((a, b) => (Number(b.createdSeq) || 0) - (Number(a.createdSeq) || 0));
-    }
-
-    return sorted;
+  function closeMoreMenu() {
+    const dd = document.getElementById("moreMenuDropdown");
+    if (dd) dd.classList.remove("open");
   }
 
-  function handleReviewSortChange(nextSort) {
-    if (!["newest", "highest", "lowest"].includes(nextSort)) return;
-    reviewSortOrder = nextSort;
-    if (currentDetailItem) {
-      renderProductDetailBody(currentDetailItem);
-    }
-    writeLog(`Sorted reviews by: ${reviewSortOrder}`);
+  document.addEventListener("click", () => closeMoreMenu());
+
+  function openProfileModal() {
+    document.getElementById("profileMerchantName").value = merchantMeta.merchantName || "";
+    document.getElementById("profileStoreName").value = merchantMeta.storeName || "";
+    document.getElementById("profileLocation").value = merchantMeta.location || "";
+    document.getElementById("profileAvatarUrl").value = merchantMeta.avatar || "";
+    document.getElementById("profileModal").classList.add("open");
   }
 
-  function getRatingStats(productId) {
-    const list = productReviews.filter(r => String(r.productId) === String(productId));
-    if (!list.length) {
-      return { count: 0, avg: "0.0" };
-    }
-    const sum = list.reduce((acc, r) => acc + (Number(r.rating) || 5), 0);
-    return {
-      count: list.length,
-      avg: (sum / list.length).toFixed(1)
-    };
-  }
-
-  function formatStarsText(rating) {
-    const safe = Math.max(1, Math.min(5, Number(rating) || 5));
-    return "★".repeat(safe) + "☆".repeat(5 - safe);
-  }
-
-  function setReviewRating(starVal) {
-    selectedReviewRating = Math.max(1, Math.min(5, Number(starVal) || 5));
-    document.querySelectorAll(".star-pick-btn").forEach(btn => {
-      const val = Number(btn.getAttribute("data-star"));
-      btn.classList.toggle("active", val <= selectedReviewRating);
-    });
-  }
-
-  function handleAddProductReview(event, productId) {
+  function saveMerchantProfile(event) {
     event.preventDefault();
-    if (!currentDetailItem || String(currentDetailItem.id) !== String(productId)) return;
-
-    const deliveredOrder = getDeliveredOrderForProduct(currentDetailItem);
-    if (!deliveredOrder) {
-      renderProductDetailBody(currentDetailItem);
-      writeLog(`Blocked review for product #${currentDetailItem.id}: no delivered order found.`);
-      return;
-    }
-
-    const authorInput = document.getElementById("reviewAuthorInput");
-    const commentInput = document.getElementById("reviewCommentInput");
-    const errorEl = document.getElementById("reviewFormError");
-
-    const author = (authorInput?.value || "").trim() || (piAuthenticatedUser ? `@${piAuthenticatedUser}` : "مشتري مؤكد");
-    const comment = (commentInput?.value || "").trim();
-
-    if (!comment) {
-      if (errorEl) errorEl.textContent = "يرجى كتابة نص المراجعة قبل النشر.";
-      return;
-    }
-
-    if (errorEl) errorEl.textContent = "";
-
-    const maxSeq = productReviews.reduce((maxVal, r, idx) => {
-      const seq = Number(r.createdSeq) || (productReviews.length - idx);
-      return Math.max(maxVal, seq);
-    }, 0);
-
-    const newReview = {
-      id: "REV-" + String(Date.now()) + "-" + Math.floor(10 + Math.random() * 89),
-      productId: currentDetailItem.id,
-      orderId: deliveredOrder.id,
-      verifiedDelivery: true,
-      author,
-      rating: selectedReviewRating,
-      comment,
-      createdAt: getNowDateTimeAr(),
-      createdSeq: maxSeq + 1
-    };
-
-    productReviews.unshift(newReview);
+    merchantMeta.merchantName = document.getElementById("profileMerchantName").value.trim() || "عامر";
+    merchantMeta.storeName = document.getElementById("profileStoreName").value.trim() || "مزرعة نبتة أفرو";
+    merchantMeta.location = document.getElementById("profileLocation").value.trim() || "حدائق أكتوبر";
+    const av = document.getElementById("profileAvatarUrl").value.trim();
+    if (av) merchantMeta.avatar = av;
     persistAppState();
-    selectedReviewRating = 5;
-    renderProductDetailBody(currentDetailItem);
-    writeLog(`Saved verified delivery review (${newReview.rating}★, order ${deliveredOrder.id}) for product #${currentDetailItem.id}`);
+    syncMerchantProfileUI();
+    closeModalById("profileModal");
+    writeLog(`Updated merchant profile: ${merchantMeta.storeName} (${merchantMeta.merchantName})`);
   }
 
-  function deleteProductReview(reviewId) {
-    const beforeLen = productReviews.length;
-    productReviews = productReviews.filter(r => r.id !== reviewId);
-    if (productReviews.length === beforeLen) return;
-
-    persistAppState();
-    if (currentDetailItem) {
-      renderProductDetailBody(currentDetailItem);
-    }
-    writeLog(`Deleted review ${reviewId} from localStorage`);
+  function openQuickSettingsModal() {
+    navigateTo("merchant");
+    switchMerchantSubroute("settings");
   }
 
-  function renderReviewsSectionHTML(item) {
-    if (item.isCommunity) return "";
+  function handleLogoutAction() {
+    piAuthenticatedUser = null;
+    piHasPaymentsScope = false;
+    document.getElementById("piWalletStatus").textContent = "🧪 Testnet: غير متصل";
+    document.getElementById("piConnectBtn").textContent = "ربط Pi";
+    writeLog("Session reset / logged out from Testnet wallet.");
+    alert("تم تسجيل الخروج من جلسة المحفظة الحالية.");
+  }
 
-    const reviews = getReviewsForProduct(item.id);
-    const stats = getRatingStats(item.id);
-    const deliveredOrder = getDeliveredOrderForProduct(item);
-    const defaultAuthor = piAuthenticatedUser ? `@${piAuthenticatedUser}` : "";
+  function toggleDesktopLayoutMode(enabled) {
+    merchantMeta.desktopSidebar = !!enabled;
+    persistAppState();
+    const container = document.getElementById("appContainer");
+    if (container) {
+      container.classList.toggle("desktop-wide", !!enabled);
+    }
+  }
 
-    const starButtonsHTML = [1, 2, 3, 4, 5].map(num => `
-      <button
-        type="button"
-        class="star-pick-btn ${num <= selectedReviewRating ? 'active' : ''}"
-        data-star="${num}"
-        onclick="setReviewRating(${num})"
-        aria-label="${num} نجوم"
-      >${'★'.repeat(num)}</button>
-    `).join("");
+  function saveMerchantSettings() {
+    merchantMeta.storeName = document.getElementById("settingStoreName").value.trim() || merchantMeta.storeName;
+    merchantMeta.merchantName = document.getElementById("settingMerchantName").value.trim() || merchantMeta.merchantName;
+    merchantMeta.lowStockThreshold = Math.max(1, parseInt(document.getElementById("settingLowStockThreshold").value || "5", 10));
+    merchantMeta.desktopSidebar = !!document.getElementById("settingDesktopSidebar").checked;
+    persistAppState();
+    syncMerchantProfileUI();
+    toggleDesktopLayoutMode(merchantMeta.desktopSidebar);
+    refreshMerchantDashboardAll();
+    alert("تم حفظ إعدادات المتجر بنجاح.");
+  }
 
-    const sortBarHTML = `
-      <div class="reviews-sort-bar">
-        <label class="reviews-sort-label" for="reviewsSortSelect">ترتيب المراجعات:</label>
-        <select id="reviewsSortSelect" class="reviews-sort-select" onchange="handleReviewSortChange(this.value)">
-          <option value="newest" ${reviewSortOrder === 'newest' ? 'selected' : ''}>الأحدث</option>
-          <option value="highest" ${reviewSortOrder === 'highest' ? 'selected' : ''}>الأعلى تقييماً</option>
-          <option value="lowest" ${reviewSortOrder === 'lowest' ? 'selected' : ''}>الأقل تقييماً</option>
-        </select>
-      </div>
-    `;
+  function syncMerchantProfileUI() {
+    const storeDisplay = document.getElementById("merchantStoreDisplay");
+    const locDisplay = document.getElementById("merchantLocationDisplay");
+    const avatarImg = document.getElementById("merchantAvatarImg");
+    if (storeDisplay) storeDisplay.textContent = `${merchantMeta.storeName} • ${merchantMeta.merchantName}`;
+    if (locDisplay) locDisplay.textContent = `${merchantMeta.location} • انقر لتعديل الملف الشخصي`;
+    if (avatarImg && merchantMeta.avatar) avatarImg.src = merchantMeta.avatar;
 
-    const reviewFormOrLockHTML = deliveredOrder
-      ? `
-        <form class="review-form-box" onsubmit="handleAddProductReview(event, ${JSON.stringify(item.id)})">
-          <div class="review-verified-banner">
-            ✅ تم تأكيد استلام هذا المنتج (الطلب ${deliveredOrder.id}) — يمكنك الآن إضافة تقييم حقيقي.
-          </div>
-          <div class="form-label" style="margin-bottom:4px;"><span>اختر التقييم:</span></div>
-          <div class="star-picker-row">${starButtonsHTML}</div>
+    const sStore = document.getElementById("settingStoreName");
+    const sMerc = document.getElementById("settingMerchantName");
+    const sThresh = document.getElementById("settingLowStockThreshold");
+    const sDesk = document.getElementById("settingDesktopSidebar");
+    if (sStore) sStore.value = merchantMeta.storeName || "";
+    if (sMerc) sMerc.value = merchantMeta.merchantName || "";
+    if (sThresh) sThresh.value = merchantMeta.lowStockThreshold || 5;
+    if (sDesk) sDesk.checked = !!merchantMeta.desktopSidebar;
 
-          <div class="form-group" style="margin-bottom:8px;">
-            <label class="form-label" for="reviewAuthorInput"><span>اسم المشتري</span></label>
-            <input type="text" id="reviewAuthorInput" class="form-control" style="padding:7px 10px;font-size:12px;" placeholder="مثال: عامر أو @username" value="${defaultAuthor}">
-          </div>
+    const container = document.getElementById("appContainer");
+    if (container) container.classList.toggle("desktop-wide", !!merchantMeta.desktopSidebar);
+  }
 
-          <div class="form-group" style="margin-bottom:8px;">
-            <label class="form-label" for="reviewCommentInput"><span>مراجعتك للمنتج *</span></label>
-            <textarea id="reviewCommentInput" class="form-control" style="min-height:58px;padding:7px 10px;font-size:12px;" placeholder="شارك تجربتك الفعلية بعد الاستلام..." required></textarea>
-            <div class="error-msg" id="reviewFormError"></div>
-          </div>
+  function updateHeaderRouteBadge() {
+    const titleEl = document.getElementById("headerTitleText");
+    const routeEl = document.getElementById("headerRouteBadge");
+    if (activePage === "merchant") {
+      const subMap = {
+        overview: { title: "لوحة تحكم التاجر", route: "/merchant-dashboard" },
+        "add-product": { title: "إضافة منتج جديد", route: "/merchant-dashboard/add-product" },
+        products: { title: "منتجاتي", route: "/merchant-dashboard/products" },
+        orders: { title: "إدارة الطلبات", route: "/merchant-dashboard/orders" },
+        revenues: { title: "الإيرادات والدفعات", route: "/merchant-dashboard/revenues" },
+        reviews: { title: "التقييمات", route: "/merchant-dashboard/reviews" },
+        settings: { title: "إعدادات التاجر", route: "/merchant-dashboard/settings" }
+      };
+      const info = subMap[activeMerchantSubroute] || subMap.overview;
+      if (titleEl) titleEl.textContent = info.title;
+      if (routeEl) routeEl.textContent = info.route;
+    } else {
+      const pageTitles = {
+        home: ["Nabta Afro", "/home"],
+        plants: ["النباتات", "/plants"],
+        animals: ["الحيوانات", "/animals"],
+        inputs: ["المدخلات", "/inputs"],
+        auctions: ["المزادات", "/auctions"],
+        services: ["الخدمات", "/services"],
+        community: ["المجتمع الزراعي", "/community"]
+      };
+      const p = pageTitles[activePage] || ["Nabta Afro", `/${activePage}`];
+      if (titleEl) titleEl.textContent = p[0];
+      if (routeEl) routeEl.textContent = p[1];
+    }
+  }
 
-          <button type="submit" class="btn-add-review">نشر التقييم المؤكّد</button>
-        </form>
-      `
-      : `
-        <div class="review-locked-box">
-          🔒 <strong>التقييم متاح فقط بعد تسليم المنتج:</strong> لا يمكن إضافة تقييم إلا بعد شراء المنتج وتأكيد استلامه / تسليمه في سجل الطلبات.
+  // ==================== التنقل بين أقسام لوحة تحكم التاجر ====================
+  function switchMerchantSubroute(subroute) {
+    activeMerchantSubroute = subroute;
+    document.querySelectorAll("#merchantSubnav .merchant-subnav-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-subroute") === subroute);
+    });
+    document.querySelectorAll("#page-merchant > .merchant-panel").forEach(panel => {
+      panel.classList.remove("active");
+    });
+    const targetPanel = document.getElementById(`merchantSub-${subroute}`);
+    if (targetPanel) {
+      targetPanel.classList.add("active");
+    }
+
+    const routeLabel = document.getElementById("merchantRouteLabel");
+    if (routeLabel) {
+      routeLabel.textContent = subroute === "overview" ? "/merchant-dashboard" : `/merchant-dashboard/${subroute}`;
+    }
+
+    updateHeaderRouteBadge();
+
+    if (subroute === "overview") {
+      refreshMerchantDashboardAll();
+    } else if (subroute === "orders") {
+      activeMerchantTab = "incoming";
+      renderIncomingMerchantOrders();
+    } else if (subroute === "products") {
+      renderMerchantProductsList();
+    } else if (subroute === "revenues") {
+      renderMerchantRevenuesSection();
+    } else if (subroute === "reviews") {
+      renderMerchantReviewsSection();
+    } else if (subroute === "add-product") {
+      restoreDraftIfExists();
+    }
+  }
+
+  function switchMerchantTab(tabKey) {
+    if (tabKey === "incoming") {
+      switchMerchantSubroute("orders");
+    } else {
+      switchMerchantSubroute("add-product");
+    }
+  }
+
+  // ==================== إحصائيات الرئيسية والإيرادات والتقييمات ====================
+  function refreshMerchantDashboardAll() {
+    const realProducts = catalogItems.filter(i => !i.isCommunity);
+    const threshold = merchantMeta.lowStockThreshold || 5;
+    const lowStockItems = realProducts.filter(p => (p.stockCount ?? 10) < threshold);
+    const activeCount = realProducts.length;
+
+    const totalOrdersSales = userOrders
+      .filter(o => o.shippingStatus !== "CANCELLED")
+      .reduce((acc, o) => acc + (Number(o.totalNum) || 0), 0);
+    const releasedBalance = userOrders
+      .filter(o => o.escrowStatus === "RELEASED")
+      .reduce((acc, o) => acc + (Number(o.totalNum) || 0), 0);
+    const withdrawnSum = withdrawalsHistory
+      .filter(w => w.status !== "مرفوض")
+      .reduce((acc, w) => acc + (Number(w.amount) || 0), 0);
+    const availableBalance = Math.max(0, parseFloat((releasedBalance - withdrawnSum).toFixed(2)));
+
+    const pendingCount = userOrders.filter(o => (o.shippingStatus || "PREPARING") === "PREPARING").length;
+    const shippedCount = userOrders.filter(o => o.shippingStatus === "SHIPPING").length;
+
+    const avgRatingObj = getOverallMerchantRating();
+
+    const elSales = document.getElementById("kpiTotalSales");
+    const elWeek = document.getElementById("kpiWeeklyOrders");
+    const elWeekSt = document.getElementById("kpiWeeklyStatus");
+    const elAct = document.getElementById("kpiActiveProducts");
+    const elLow = document.getElementById("kpiLowStockAlert");
+    const elAvg = document.getElementById("kpiAvgRating");
+    const elRevCnt = document.getElementById("kpiNewReviewsCount");
+    const elAvail = document.getElementById("kpiAvailableBalance");
+
+    if (elSales) elSales.textContent = `${Number(totalOrdersSales.toFixed(2))} Test π`;
+    if (elWeek) elWeek.textContent = `${userOrders.length} طلب`;
+    if (elWeekSt) elWeekSt.textContent = `انتظار: ${pendingCount} • شحن: ${shippedCount}`;
+    if (elAct) elAct.textContent = `${activeCount} / ${activeCount}`;
+    if (elLow) elLow.textContent = `قريبة من النفاد (<${threshold}): ${lowStockItems.length}`;
+    if (elAvg) elAvg.textContent = `${avgRatingObj.avg} ★`;
+    if (elRevCnt) elRevCnt.textContent = `إجمالي التقييمات: ${avgRatingObj.count}`;
+    if (elAvail) elAvail.textContent = `${availableBalance} Test π`;
+
+    const subnavProd = document.getElementById("subnavProductsCount");
+    if (subnavProd) subnavProd.textContent = activeCount;
+
+    renderTopSellingProducts(totalOrdersSales);
+    renderRecentOrdersPreview();
+    renderSales30Chart(totalOrdersSales);
+  }
+
+  function renderSales30Chart(currentTotal) {
+    const poly = document.getElementById("salesLinePoly");
+    const area = document.getElementById("salesAreaPoly");
+    if (!poly || !area) return;
+    const boost = Math.min(45, Math.round(currentTotal * 0.4));
+    const pts = [
+      [10, 92],
+      [78, 76],
+      [146, 84],
+      [214, 56],
+      [282, 42],
+      [350, Math.max(18, 32 - boost)]
+    ];
+    const lineStr = pts.map(p => `${p[0]},${p[1]}`).join(" ");
+    poly.setAttribute("points", lineStr);
+    area.setAttribute("points", `${lineStr} 350,112 10,112`);
+  }
+
+  function renderTopSellingProducts(totalSales) {
+    const row = document.getElementById("topSellingProductsRow");
+    if (!row) return;
+    const topItems = catalogItems.filter(i => !i.isCommunity).slice(0, 5);
+    const denom = totalSales > 0 ? totalSales : 1;
+
+    row.innerHTML = topItems.map((item, idx) => {
+      const estSales = parseFloat(((item.priceNum || 10) * (3 - Math.min(2, idx * 0.4))).toFixed(2));
+      const pct = totalSales > 0 ? Math.min(100, Math.round((estSales / denom) * 100)) : (35 - idx * 6);
+      const imgSrc = (item.images && item.images[0]?.dataUrl) || item.photo || "";
+      return `
+        <div class="top-prod-mini-card">
+          ${imgSrc ? `<img src="${imgSrc}" alt="${item.name}" class="top-prod-thumb">` : `<div class="top-prod-thumb" style="display:flex;align-items:center;justify-content:center;font-size:24px;">${getCategoryIcon(item.category)}</div>`}
+          <div style="font-size:11.5px;font-weight:800;color:var(--text-main);">${item.name}</div>
+          <div style="font-size:11px;font-weight:800;color:var(--secondary);">${estSales} Test π • ${pct}%</div>
         </div>
       `;
-
-    const reviewsListHTML = reviews.length
-      ? reviews.map(r => `
-          <div class="review-card">
-            <div class="review-card-top">
-              <span class="review-author">
-                👤 ${r.author}
-                ${r.verifiedDelivery ? `<span class="review-verified-tag">✓ استلام مؤكد</span>` : ''}
-              </span>
-              <span class="review-stars">${formatStarsText(r.rating)} (${r.rating}/5)</span>
-            </div>
-            <div class="review-comment">${r.comment}</div>
-            <div class="review-card-footer">
-              <span>${r.orderId ? `طلب ${r.orderId} • ` : ''}${r.createdAt || ""}</span>
-              <button type="button" class="btn-delete-review" onclick="deleteProductReview('${r.id}')">حذف</button>
-            </div>
-          </div>
-        `).join("")
-      : `<div style="text-align:center;padding:12px;color:var(--text-muted);font-size:11.5px;background:#f8f9fa;border-radius:10px;">لا توجد مراجعات مؤكدة الاستلام لهذا المنتج بعد.</div>`;
-
-    return `
-      <div class="reviews-section">
-        <div class="reviews-header">
-          <div class="reviews-title">⭐ تقييمات ومراجعات المشترين</div>
-          <div class="rating-summary-pill">${stats.avg} ★ (${stats.count} مراجعة)</div>
-        </div>
-
-        ${reviewFormOrLockHTML}
-        ${sortBarHTML}
-        <div>${reviewsListHTML}</div>
-      </div>
-    `;
+    }).join("");
   }
 
+  function renderRecentOrdersPreview() {
+    const box = document.getElementById("recentOrdersPreviewList");
+    if (!box) return;
+    if (!userOrders.length) {
+      box.innerHTML = `<div style="text-align:center;padding:12px;font-size:12px;color:var(--text-muted);">لا توجد طلبات حديثة بعد. جرّب الشراء أو الدفع السريع 0.01 Pi.</div>`;
+      return;
+    }
+
+    box.innerHTML = userOrders.slice(0, 4).map(o => {
+      const st = o.shippingStatus || "PREPARING";
+      let pillClass = "status-pill status-pending";
+      let pillText = "قيد الانتظار";
+      if (st === "SHIPPING") {
+        pillClass = "status-pill status-shipped";
+        pillText = "تم الشحن";
+      } else if (st === "DELIVERED" || o.escrowStatus === "RELEASED") {
+        pillClass = "status-pill status-completed";
+        pillText = "مكتمل";
+      } else if (st === "CANCELLED") {
+        pillClass = "status-pill status-rejected";
+        pillText = "ملغي";
+      }
+
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f1f3f5;font-size:11.5px;">
+          <div>
+            <strong>${o.id}</strong> • ${o.productName} <span style="color:var(--text-muted);">(@${o.buyerUsername || "مشتري"})</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <strong style="color:var(--secondary);">${o.totalText}</strong>
+            <span class="${pillClass}">${pillText}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderMerchantProductsList() {
+    const listEl = document.getElementById("merchantProductsList");
+    if (!listEl) return;
+    const products = catalogItems.filter(i => !i.isCommunity);
+    const threshold = merchantMeta.lowStockThreshold || 5;
+
+    if (!products.length) {
+      listEl.innerHTML = `<div style="text-align:center;padding:16px;color:var(--text-muted);font-size:12px;">لا توجد منتجات مضافة حالياً.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = products.map(p => {
+      const stockVal = p.stockCount ?? 10;
+      const isLow = stockVal < threshold;
+      return `
+        <div class="order-item-row">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="color:var(--primary);font-size:12.5px;">${p.name}</strong>
+            <strong style="color:var(--secondary);">${p.priceText}</strong>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">
+            الفئة: ${categoryNamesAr[p.category] || p.category} ${p.unitInfo ? `• الوحدة: <strong>${p.unitInfo}</strong>` : `• الكمية: ${p.qty}`}
+          </div>
+          <div style="margin-top:4px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:11px;font-weight:700;color:${isLow ? 'var(--warning)' : 'var(--secondary-dark)'};">
+              ${isLow ? `⚠️ مخزون منخفض (${stockVal})` : `✅ متوفر (${stockVal})`}
+            </span>
+            <span style="font-size:10.5px;color:var(--text-muted);">📍 ${p.location}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderMerchantRevenuesSection() {
+    const gross = userOrders
+      .filter(o => o.shippingStatus !== "CANCELLED")
+      .reduce((acc, o) => acc + (Number(o.totalNum) || 0), 0);
+    const net = parseFloat((gross * 0.98).toFixed(2));
+    const released = userOrders
+      .filter(o => o.escrowStatus === "RELEASED")
+      .reduce((acc, o) => acc + (Number(o.totalNum) || 0), 0);
+    const withdrawn = withdrawalsHistory
+      .filter(w => w.status !== "مرفوض")
+      .reduce((acc, w) => acc + (Number(w.amount) || 0), 0);
+    const avail = Math.max(0, parseFloat((released - withdrawn).toFixed(2)));
+
+    const gEl = document.getElementById("revGrossSales");
+    const nEl = document.getElementById("revNetSales");
+    const aEl = document.getElementById("revAvailableBalance");
+    const cEl = document.getElementById("revCurrentMonthVal");
+    if (gEl) gEl.textContent = `${Number(gross.toFixed(2))} Test π`;
+    if (nEl) nEl.textContent = `${net} Test π`;
+    if (aEl) aEl.textContent = `${avail} Test π`;
+    if (cEl) cEl.textContent = `${Number(gross.toFixed(2))} Test π`;
+
+    const body = document.getElementById("withdrawalsTableBody");
+    if (!body) return;
+    body.innerHTML = withdrawalsHistory.map(w => {
+      let stClass = "status-pill status-pending";
+      if (w.status === "مكتمل") stClass = "status-pill status-completed";
+      else if (w.status === "مرفوض") stClass = "status-pill status-rejected";
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f3f5;font-size:12px;">
+          <div><strong>${w.id}</strong> • <span style="color:var(--text-muted);">${w.date}</span></div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <strong>${w.amount} Test π</strong>
+            <span class="${stClass}">${w.status}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function requestMerchantWithdrawal() {
+    const released = userOrders
+      .filter(o => o.escrowStatus === "RELEASED")
+      .reduce((acc, o) => acc + (Number(o.totalNum) || 0), 0);
+    const withdrawn = withdrawalsHistory
+      .filter(w => w.status !== "مرفوض")
+      .reduce((acc, w) => acc + (Number(w.amount) || 0), 0);
+    const avail = Math.max(0, parseFloat((released - withdrawn).toFixed(2)));
+
+    if (avail < 0.01) {
+      alert("لا يوجد رصيد محرر متاح للسحب حالياً. أتمّ طلباً وطابق كود التسليم لتحرير Escrow أولاً.");
+      return;
+    }
+
+    const newWdr = {
+      id: "WDR-" + String(Date.now()).slice(-4),
+      date: new Date().toISOString().slice(0, 10),
+      amount: avail,
+      status: "معالجة"
+    };
+    withdrawalsHistory.unshift(newWdr);
+    persistAppState();
+    refreshMerchantDashboardAll();
+    renderMerchantRevenuesSection();
+    alert(`تم إرسال طلب سحب بقيمة (${avail} Test π) — الحالة: معالجة.`);
+  }
+
+  function getOverallMerchantRating() {
+    if (!productReviews.length) return { avg: "0.0", count: 0 };
+    const sum = productReviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0);
+    return { avg: (sum / productReviews.length).toFixed(1), count: productReviews.length };
+  }
+
+  function renderMerchantReviewsSection() {
+    const stats = getOverallMerchantRating();
+    const badge = document.getElementById("merchantReviewsSummaryBadge");
+    if (badge) badge.textContent = `${stats.avg} ★ (${stats.count})`;
+
+    const barsEl = document.getElementById("starDistributionBars");
+    if (barsEl) {
+      const total = Math.max(1, productReviews.length);
+      barsEl.innerHTML = [5, 4, 3, 2, 1].map(star => {
+        const cnt = productReviews.filter(r => Number(r.rating) === star).length;
+        const pct = Math.round((cnt / total) * 100);
+        return `
+          <div class="star-bar-row">
+            <span style="width:42px;">${star} ★</span>
+            <div class="star-bar-track"><div class="star-bar-fill" style="width:${pct}%;"></div></div>
+            <span style="width:36px;text-align:left;">${cnt}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const cloudEl = document.getElementById("reviewsWordCloud");
+    if (cloudEl) {
+      const freq = {};
+      productReviews.forEach(r => {
+        const words = String(r.comment || "").split(/\s+/).filter(w => w.length >= 3);
+        words.forEach(w => {
+          const clean = w.replace(/[.,،!؟()"]/g, "");
+          if (clean.length >= 3) freq[clean] = (freq[clean] || 0) + 1;
+        });
+      });
+      const topWords = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      if (!topWords.length) {
+        cloudEl.innerHTML = `<span style="font-size:11.5px;color:var(--text-muted);">ستظهر الكلمات الأكثر تكراراً هنا عند إضافة مراجعات.</span>`;
+      } else {
+        cloudEl.innerHTML = topWords.map(([word, count], idx) => {
+          const sizePx = Math.max(11, 16 - idx);
+          return `<span class="word-tag" style="font-size:${sizePx}px;">${word} (${count})</span>`;
+        }).join("");
+      }
+    }
+
+    const starFilter = document.getElementById("merchantReviewStarFilter")?.value || "all";
+    const q = (document.getElementById("merchantReviewSearchFilter")?.value || "").trim().toLowerCase();
+    const listEl = document.getElementById("merchantReviewsList");
+    if (!listEl) return;
+
+    const filtered = productReviews.filter(r => {
+      const prod = catalogItems.find(c => String(c.id) === String(r.productId));
+      const prodName = prod ? prod.name : `منتج #${r.productId}`;
+      const matchStar = starFilter === "all" || Number(r.rating) === Number(starFilter);
+      const matchSearch = !q ||
+        prodName.toLowerCase().includes(q) ||
+        String(r.author || "").toLowerCase().includes(q) ||
+        String(r.comment || "").toLowerCase().includes(q);
+      return matchStar && matchSearch;
+    });
+
+    if (!filtered.length) {
+      listEl.innerHTML = `<div style="text-align:center;padding:14px;font-size:12px;color:var(--text-muted);">لا توجد تقييمات مطابقة.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(r => {
+      const prod = catalogItems.find(c => String(c.id) === String(r.productId));
+      const prodName = prod ? prod.name : `منتج #${r.productId}`;
+      return `
+        <div class="review-card">
+          <div class="review-card-top">
+            <span class="review-author">👤 ${r.author} • <span style="color:var(--primary);">${prodName}</span></span>
+            <span class="review-stars">${formatStarsText(r.rating)} (${r.rating}/5)</span>
+          </div>
+          <div class="review-comment">${r.comment}</div>
+          ${r.merchantReply ? `<div style="margin-top:6px;padding:6px 8px;background:#f3eaf8;border-radius:8px;font-size:11px;color:var(--primary-dark);"><strong>رد التاجر:</strong> ${r.merchantReply}</div>` : `
+            <div style="display:flex;gap:6px;margin-top:6px;">
+              <input type="text" id="replyInput-${r.id}" class="form-control" style="padding:5px 8px;font-size:11px;" placeholder="اكتب رد التاجر...">
+              <button type="button" class="btn-chat-order" onclick="replyToReview('${r.id}')">رد</button>
+            </div>
+          `}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function replyToReview(reviewId) {
+    const input = document.getElementById(`replyInput-${reviewId}`);
+    const txt = (input?.value || "").trim();
+    if (!txt) return;
+    const rev = productReviews.find(r => r.id === reviewId);
+    if (!rev) return;
+    rev.merchantReply = txt;
+    persistAppState();
+    renderMerchantReviewsSection();
+  }
+
+  // ==================== نموذج إضافة منتج + الأوزان والوحدات الديناميكية ====================
+  let selectedSubchips = [];
+
+  function onMainCategoryChange() {
+    const cat = document.getElementById("prodCategory").value;
+    selectedSubchips = [];
+    renderSubchipMultiBox(cat);
+    populateMeasureAndUnits(cat);
+    const auctionBox = document.getElementById("auctionExtraFields");
+    if (auctionBox) {
+      auctionBox.style.display = cat === "auctions" ? "block" : "none";
+    }
+    validateFormRealtime();
+  }
+
+  function renderSubchipMultiBox(cat) {
+    const box = document.getElementById("subchipMultiBox");
+    const hint = document.getElementById("selectedSubchipsHint");
+    if (hint) hint.textContent = `${selectedSubchips.length} محدد`;
+    if (!box) return;
+
+    const chips = subpagesChips[cat] || [];
+    if (!chips.length) {
+      box.innerHTML = `<span style="font-size:11.5px;color:var(--text-muted);">اختر الفئة الرئيسية أولاً لعرض الفئات الفرعية</span>`;
+      return;
+    }
+
+    box.innerHTML = chips.map(ch => {
+      const checked = selectedSubchips.includes(ch);
+      return `
+        <label class="subchip-check-pill ${checked ? 'checked' : ''}">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSubchipSelection(${JSON.stringify(ch)})">
+          <span>${ch}</span>
+        </label>
+      `;
+    }).join("");
+  }
+
+  function toggleSubchipSelection(chipName) {
+    const idx = selectedSubchips.indexOf(chipName);
+    if (idx === -1) selectedSubchips.push(chipName);
+    else selectedSubchips.splice(idx, 1);
+    const cat = document.getElementById("prodCategory").value;
+    renderSubchipMultiBox(cat);
+    validateFormRealtime();
+  }
+
+  function populateMeasureAndUnits(cat) {
+    const measureSelect = document.getElementById("prodMeasureType");
+    const badge = document.getElementById("unitModeBadge");
+    if (!measureSelect) return;
+
+    const optionsByCat = {
+      plants: [
+        { val: "crop_kg", label: "محاصيل / تمور / مكسرات / أعشاب (kg)" },
+        { val: "oil_spice_g", label: "زيوت عطرية / توابل مركزة / كميات صغيرة (g)" },
+        { val: "bulk_ton", label: "شحنات كبيرة وكميات تجارية (metric ton / t)" }
+      ],
+      animals: [
+        { val: "live_animal", label: "حيوانات حية (رأس / وحدة + وزن kg)" },
+        { val: "animal_product", label: "منتجات حيوانية: ألبان، زيوت، بيض (L / kg / pcs)" }
+      ],
+      inputs: [
+        { val: "solid_input", label: "مدخلات صلبة: بذور، أسمدة، أعلاف (kg / t / كيس)" },
+        { val: "liquid_input", label: "مدخلات سائلة (L / mL + السعة)" }
+      ],
+      auctions: [
+        { val: "auction_weight", label: "وزن قياسي للسلع السائبة (kg أو t)" },
+        { val: "auction_lot", label: "لوت / دفعة أو وحدة (lot / unit + إجمالي الوزن أو العدد)" }
+      ],
+      services: [
+        { val: "service_unit", label: "وحدة خدمة (يوم / رحلة / ساعة)" }
+      ]
+    };
+
+    const list = optionsByCat[cat] || [];
+    if (badge) badge.textContent = cat ? `فئة: ${categoryNamesAr[cat] || cat}` : "حسب الفئة";
+    measureSelect.innerHTML = `<option value="">اختر نوع القياس</option>` +
+      list.map(o => `<option value="${o.val}">${o.label}</option>`).join("");
+
+    if (list.length > 0) {
+      measureSelect.value = list[0].val;
+    }
+    onMeasureTypeChange();
+  }
+
+  function onMeasureTypeChange() {
+    const mType = document.getElementById("prodMeasureType").value;
+    const unitSelect = document.getElementById("prodUnitCode");
+    const weightLabel = document.getElementById("weightValueLabel");
+    const extraGroup = document.getElementById("extraWeightGroup");
+    const extraLabel = document.getElementById("secondaryWeightLabel");
+    const presetsBox = document.getElementById("quickWeightPresets");
+
+    if (!unitSelect) return;
+
+    let units = [];
+    let presets = [];
+    let showExtra = false;
+
+    if (mType === "crop_kg") {
+      units = [{ v: "kg", l: "كيلوغرام (kg)" }];
+      if (weightLabel) weightLabel.textContent = "الوزن لكل وحدة (كجم) *";
+      presets = [{ label: "1 كجم", val: 1 }, { label: "5 كجم", val: 5 }, { label: "25 كجم", val: 25 }];
+    } else if (mType === "oil_spice_g") {
+      units = [{ v: "g", l: "غرام (g)" }];
+      if (weightLabel) weightLabel.textContent = "الوزن لكل وحدة (غرام) *";
+      presets = [{ label: "100 غرام", val: 100 }, { label: "250 غرام", val: 250 }, { label: "500 غرام", val: 500 }];
+    } else if (mType === "bulk_ton") {
+      units = [{ v: "t", l: "طن متري (t / metric ton)" }];
+      if (weightLabel) weightLabel.textContent = "الكمية بالطن المتري (t) *";
+      presets = [{ label: "1 طن", val: 1 }, { label: "5 أطنان", val: 5 }, { label: "10 أطنان", val: 10 }];
+    } else if (mType === "live_animal") {
+      units = [{ v: "head", l: "رأس (head)" }, { v: "unit", l: "وحدة (unit)" }];
+      if (weightLabel) weightLabel.textContent = "عدد الرؤوس / الوحدات *";
+      showExtra = true;
+      if (extraLabel) extraLabel.textContent = "الوزن التقريبي بالكيلوغرام (kg) *";
+      presets = [{ label: "1 رأس", val: 1 }, { label: "3 رؤوس", val: 3 }];
+    } else if (mType === "animal_product") {
+      units = [
+        { v: "L", l: "لتر (L)" },
+        { v: "kg", l: "كيلوغرام (kg)" },
+        { v: "pcs", l: "عدد / قطعة (pcs)" },
+        { v: "dozen", l: "دستة (dozen)" }
+      ];
+      if (weightLabel) weightLabel.textContent = "حجم / وزن العبوة أو العدد *";
+      presets = [{ label: "1", val: 1 }, { label: "12", val: 12 }];
+    } else if (mType === "solid_input") {
+      units = [
+        { v: "bag", l: "كيس / عبوة قياسية (bag / sack)" },
+        { v: "kg", l: "كيلوغرام (kg)" },
+        { v: "t", l: "طن متري (t)" }
+      ];
+      if (weightLabel) weightLabel.textContent = "وزن الكيس / العبوة (كجم أو وحدة) *";
+      presets = [{ label: "25 كجم", val: 25 }, { label: "50 كجم", val: 50 }];
+    } else if (mType === "liquid_input") {
+      units = [{ v: "L", l: "لتر (L)" }, { v: "mL", l: "مليلتر (mL)" }];
+      if (weightLabel) weightLabel.textContent = "السعة لكل عبوة *";
+      presets = [{ label: "1", val: 1 }, { label: "5", val: 5 }, { label: "20", val: 20 }];
+    } else if (mType === "auction_weight") {
+      units = [{ v: "kg", l: "كيلوغرام (kg)" }, { v: "t", l: "طن متري (t)" }];
+      if (weightLabel) weightLabel.textContent = "الوزن القياسي للطرح *";
+      presets = [{ label: "100", val: 100 }, { label: "1", val: 1 }];
+    } else if (mType === "auction_lot") {
+      units = [{ v: "lot", l: "لوت / دفعة (lot)" }, { v: "unit", l: "وحدة (unit)" }];
+      if (weightLabel) weightLabel.textContent = "عدد الدفعات / الوحدات *";
+      showExtra = true;
+      if (extraLabel) extraLabel.textContent = "إجمالي الوزن (كجم) أو عدد الوحدات داخل اللوت *";
+      presets = [{ label: "1 لوت", val: 1 }];
+    } else {
+      units = [{ v: "day", l: "يوم (day)" }, { v: "trip", l: "رحلة (trip)" }, { v: "hour", l: "ساعة (hour)" }];
+      if (weightLabel) weightLabel.textContent = "قيمة وحدة الخدمة *";
+      presets = [{ label: "1", val: 1 }];
+    }
+
+    unitSelect.innerHTML = units.map(u => `<option value="${u.v}">${u.l}</option>`).join("");
+    if (extraGroup) extraGroup.style.display = showExtra ? "block" : "none";
+    if (presetsBox) {
+      presetsBox.innerHTML = presets.map(p => `
+        <button type="button" class="quick-wt-btn" onclick="applyQuickWeight(${p.val})">${p.label}</button>
+      `).join("");
+    }
+    syncUnitDetails();
+  }
+
+  function applyQuickWeight(val) {
+    const inp = document.getElementById("prodWeightValue");
+    if (inp) {
+      inp.value = val;
+      syncUnitDetails();
+      validateFormRealtime();
+    }
+  }
+
+  function syncUnitDetails() {
+    const unitCode = document.getElementById("prodUnitCode")?.value || "";
+    const wVal = document.getElementById("prodWeightValue")?.value || "";
+    const secVal = document.getElementById("prodSecondaryWeight")?.value || "";
+    const suffixEl = document.getElementById("weightUnitSuffix");
+    const bannerEl = document.getElementById("unitSummaryBanner");
+    const dimsInput = document.getElementById("extraDimensions");
+
+    if (suffixEl) suffixEl.textContent = unitCode ? `(${unitCode})` : "";
+
+    let summary = "اختر قيمة الوزن/الكمية لإظهار ملخص الوحدة.";
+    if (wVal && unitCode) {
+      summary = `الوحدة: ${wVal} ${unitCode}`;
+      if (secVal) summary += ` • تفصيل إضافي: ${secVal}`;
+      summary += " — السعر والمخزون يرتبطان بهذه الوحدة.";
+      if (dimsInput && !dimsInput.value.trim()) {
+        dimsInput.placeholder = `تلقائي: ${wVal} ${unitCode}${secVal ? ` (${secVal})` : ""}`;
+      }
+    }
+    if (bannerEl) bannerEl.textContent = summary;
+  }
+
+  function calcDiscountPercent() {
+    const price = parseFloat(document.getElementById("prodPrice")?.value || "0");
+    const compare = parseFloat(document.getElementById("prodComparePrice")?.value || "0");
+    const badge = document.getElementById("discountBadgeText");
+    if (!badge) return;
+    if (compare > price && price > 0) {
+      const pct = Math.round(((compare - price) / compare) * 100);
+      badge.textContent = `خصم ${pct}%`;
+    } else {
+      badge.textContent = "خصم 0%";
+    }
+  }
+
+  function toggleUnlimitedStock() {
+    const cb = document.getElementById("prodUnlimitedStock");
+    const qtyInp = document.getElementById("prodQty");
+    if (!cb || !qtyInp) return;
+    qtyInp.disabled = cb.checked;
+    if (cb.checked) {
+      qtyInp.value = "";
+      const hint = document.getElementById("lowStockHint");
+      if (hint) hint.textContent = "المخزون: غير محدود";
+    } else {
+      checkLowStockHint();
+    }
+    validateFormRealtime();
+  }
+
+  function checkLowStockHint() {
+    const cb = document.getElementById("prodUnlimitedStock");
+    const hint = document.getElementById("lowStockHint");
+    if (!hint) return;
+    if (cb && cb.checked) {
+      hint.textContent = "المخزون: غير محدود";
+      return;
+    }
+    const q = parseInt(document.getElementById("prodQty")?.value || "", 10);
+    if (!isNaN(q) && q < 5) {
+      hint.textContent = `⚠️ تنبيه: الكمية أقل من 5 (${q}) — سيظهر كمنتج قريب من النفاد`;
+    } else {
+      hint.textContent = "";
+    }
+  }
+
+  function updateNameCounter() {
+    const inp = document.getElementById("prodName");
+    const cnt = document.getElementById("prodNameCount");
+    if (inp && cnt) cnt.textContent = `${inp.value.length} / 120`;
+  }
+
+  function applyRichFormat(mode) {
+    const ta = document.getElementById("prodDesc");
+    if (!ta) return;
+    const start = ta.selectionStart || 0;
+    const end = ta.selectionEnd || 0;
+    const selected = ta.value.slice(start, end) || "نص";
+    let replacement = selected;
+    if (mode === "bold") replacement = `**${selected}**`;
+    else if (mode === "italic") replacement = `*${selected}*`;
+    else if (mode === "bullet") replacement = `\n• ${selected}`;
+    else if (mode === "number") replacement = `\n1. ${selected}`;
+    ta.value = ta.value.slice(0, start) + replacement + ta.value.slice(end);
+    ta.focus();
+    validateFormRealtime();
+  }
+
+  function toggleCollapsibleExtra() {
+    const body = document.getElementById("collapsibleExtraBody");
+    const arrow = document.getElementById("collapsibleArrow");
+    if (!body) return;
+    const isOpen = body.classList.toggle("open");
+    if (arrow) arrow.textContent = isOpen ? "▲" : "▼";
+  }
+
+  function validateFormRealtime() {
+    const cat = document.getElementById("prodCategory")?.value || "";
+    const wVal = parseFloat(document.getElementById("prodWeightValue")?.value || "0");
+    const mType = document.getElementById("prodMeasureType")?.value || "";
+    const secVal = parseFloat(document.getElementById("prodSecondaryWeight")?.value || "0");
+    const errUnit = document.getElementById("errUnitWeight");
+    const errSub = document.getElementById("errProdSubchips");
+
+    if (errSub) {
+      errSub.textContent = cat && selectedSubchips.length === 0 ? "يرجى اختيار فئة فرعية واحدة على الأقل." : "";
+    }
+
+    if (errUnit) {
+      if (!cat) {
+        errUnit.textContent = "";
+      } else if (isNaN(wVal) || wVal <= 0) {
+        errUnit.textContent = "يرجى إدخال وزن أو قيمة قياس صحيحة أكبر من 0.";
+      } else if ((mType === "live_animal" || mType === "auction_lot") && (isNaN(secVal) || secVal <= 0)) {
+        errUnit.textContent = "يرجى إدخال الوزن بالكيلوغرام أو إجمالي اللوت/العدد.";
+      } else {
+        errUnit.textContent = "";
+      }
+    }
+  }
+
+  function scheduleAutoDraftSave() {
+    validateFormRealtime();
+    if (autoDraftTimer) clearTimeout(autoDraftTimer);
+    autoDraftTimer = setTimeout(() => {
+      saveProductDraftNow();
+    }, 30000);
+  }
+
+  function saveProductDraftNow() {
+    const draft = {
+      name: document.getElementById("prodName")?.value || "",
+      category: document.getElementById("prodCategory")?.value || "",
+      subchips: selectedSubchips,
+      measureType: document.getElementById("prodMeasureType")?.value || "",
+      unitCode: document.getElementById("prodUnitCode")?.value || "",
+      weightValue: document.getElementById("prodWeightValue")?.value || "",
+      secondaryWeight: document.getElementById("prodSecondaryWeight")?.value || "",
+      price: document.getElementById("prodPrice")?.value || "",
+      comparePrice: document.getElementById("prodComparePrice")?.value || "",
+      qty: document.getElementById("prodQty")?.value || "",
+      unlimitedStock: !!document.getElementById("prodUnlimitedStock")?.checked,
+      location: document.getElementById("prodLocation")?.value || "",
+      desc: document.getElementById("prodDesc")?.value || "",
+      savedAt: getNowTimeAr()
+    };
+    safeWriteStorage(STORAGE_KEYS.draft, draft);
+    const st = document.getElementById("draftStatusText");
+    if (st) st.textContent = `💾 تم حفظ المسودة تلقائياً (${draft.savedAt})`;
+  }
+
+  function restoreDraftIfExists() {
+    const draft = safeReadStorage(STORAGE_KEYS.draft, null);
+    if (!draft || (!draft.name && !draft.category)) return;
+    if (draft.name) document.getElementById("prodName").value = draft.name;
+    if (draft.category) {
+      document.getElementById("prodCategory").value = draft.category;
+      selectedSubchips = Array.isArray(draft.subchips) ? draft.subchips : [];
+      renderSubchipMultiBox(draft.category);
+      populateMeasureAndUnits(draft.category);
+      if (draft.measureType) document.getElementById("prodMeasureType").value = draft.measureType;
+      onMeasureTypeChange();
+      if (draft.unitCode) document.getElementById("prodUnitCode").value = draft.unitCode;
+      if (draft.weightValue) document.getElementById("prodWeightValue").value = draft.weightValue;
+      if (draft.secondaryWeight) document.getElementById("prodSecondaryWeight").value = draft.secondaryWeight;
+      syncUnitDetails();
+    }
+    if (draft.price) document.getElementById("prodPrice").value = draft.price;
+    if (draft.comparePrice) document.getElementById("prodComparePrice").value = draft.comparePrice;
+    if (draft.qty) document.getElementById("prodQty").value = draft.qty;
+    if (draft.location) document.getElementById("prodLocation").value = draft.location;
+    if (draft.desc) document.getElementById("prodDesc").value = draft.desc;
+    updateNameCounter();
+    calcDiscountPercent();
+  }
+
+  function clearSavedDraft() {
+    try { window.localStorage.removeItem(STORAGE_KEYS.draft); } catch (_) {}
+    const st = document.getElementById("draftStatusText");
+    if (st) st.textContent = "💾 تم حذف المسودة المحفوظة";
+  }
+
+  // ==================== سلة المشتريات والتنبيهات والمراجعات ====================
   function updateCartBadge() {
     const totalUnits = cartItems.reduce((acc, c) => acc + (c.qty || 1), 0);
     document.getElementById("cartCount").textContent = totalUnits;
@@ -2889,10 +4529,13 @@
       const createdOrders = [];
       snapshot.forEach((item, idx) => {
         const lineNum = parseFloat(((item.qty || 1) * (item.priceNum || 0)).toFixed(2));
+        const prodObj = catalogItems.find(p => p.id === item.id);
         const rec = recordEscrowOrder({
           txId: `${txHashOrId}-${idx + 1}`,
           productId: item.id,
           productName: item.name,
+          category: prodObj?.category || "plants",
+          unitInfo: prodObj?.unitInfo || "",
           qty: item.qty,
           address,
           totalNum: lineNum,
@@ -2960,7 +4603,7 @@
         openOrderChat(orderId, role);
       } else if (actionType === "merchant") {
         navigateTo("merchant");
-        switchMerchantTab("incoming");
+        switchMerchantSubroute("orders");
       } else {
         openOrdersModal();
       }
@@ -2999,7 +4642,7 @@
     if (document.getElementById("ordersModal").classList.contains("open")) {
       renderOrdersModalContent();
     }
-    if (activeMerchantTab === "incoming") {
+    if (activeMerchantSubroute === "orders") {
       renderIncomingMerchantOrders();
     }
   }
@@ -3059,7 +4702,7 @@
       openOrderChat(entry.orderId, entry.role || "buyer");
     } else if (entry.actionType === "merchant") {
       navigateTo("merchant");
-      switchMerchantTab("incoming");
+      switchMerchantSubroute("orders");
     } else {
       openOrdersModal();
     }
@@ -3118,7 +4761,7 @@
     if (document.getElementById("ordersModal").classList.contains("open")) {
       renderOrdersModalContent();
     }
-    if (activeMerchantTab === "incoming") {
+    if (activeMerchantSubroute === "orders") {
       renderIncomingMerchantOrders();
     }
 
@@ -3182,7 +4825,7 @@
     persistAppState();
     renderChatMessages(order);
     renderOrdersModalContent();
-    if (activeMerchantTab === "incoming") {
+    if (activeMerchantSubroute === "orders") {
       renderIncomingMerchantOrders();
     }
 
@@ -3206,18 +4849,6 @@
     input.value = "";
   }
 
-  function switchMerchantTab(tabKey) {
-    activeMerchantTab = tabKey;
-    document.getElementById("tabBtnPublish").classList.toggle("active", tabKey === "publish");
-    document.getElementById("tabBtnIncoming").classList.toggle("active", tabKey === "incoming");
-    document.getElementById("merchantTabPublish").classList.toggle("active", tabKey === "publish");
-    document.getElementById("merchantTabIncoming").classList.toggle("active", tabKey === "incoming");
-
-    if (tabKey === "incoming") {
-      renderIncomingMerchantOrders();
-    }
-  }
-
   function updateMerchantShippingStatus(orderId, newStatus) {
     const order = userOrders.find(o => o.id === orderId);
     if (!order || !shippingStatusLabel[newStatus]) return;
@@ -3235,6 +4866,7 @@
     });
 
     persistAppState();
+    updateEscrowSummaryStats();
     renderIncomingMerchantOrders();
     renderOrdersModalContent();
     if (currentDetailItem && document.getElementById("productModal").classList.contains("open")) {
@@ -3248,16 +4880,42 @@
     writeLog(`Merchant shipping status for ${order.id} -> ${newStatus}`);
   }
 
+  function printOrderInvoice(orderId) {
+    const order = userOrders.find(o => o.id === orderId);
+    if (!order) return;
+    alert(`فاتورة الطلب ${order.id}\nالمنتج: ${order.productName}\nالكمية: ${order.qty}\nالإجمالي: ${order.totalText}\nالعنوان: ${order.address}\nكود التسليم: ${order.deliveryCode}`);
+  }
+
   function renderIncomingMerchantOrders() {
     const body = document.getElementById("incomingOrdersBody");
     document.getElementById("incomingOrdersCount").textContent = userOrders.length;
 
-    if (!userOrders.length) {
-      body.innerHTML = `<div style="text-align:center;padding:24px;color:var(--text-muted);background:#fff;border-radius:14px;border:1px solid var(--border-color);">لا توجد طلبات واردة حالياً. عند إتمام أي طلب شراء ستظهر تفاصيله هنا لمتابعة الشحن والتسليم.</div>`;
+    const q = (document.getElementById("orderSearchInput")?.value || "").trim().toLowerCase();
+    const stFilter = document.getElementById("orderStatusFilter")?.value || "all";
+    const catFilter = document.getElementById("orderCategoryFilter")?.value || "all";
+    const minAmt = parseFloat(document.getElementById("orderMinAmountFilter")?.value || "");
+    const dateFilter = (document.getElementById("orderDateFilter")?.value || "").trim().toLowerCase();
+
+    const filteredOrders = userOrders.filter(o => {
+      const st = o.shippingStatus || "PREPARING";
+      const matchSearch = !q ||
+        String(o.id || "").toLowerCase().includes(q) ||
+        String(o.productName || "").toLowerCase().includes(q) ||
+        String(o.buyerUsername || "").toLowerCase().includes(q) ||
+        String(o.address || "").toLowerCase().includes(q);
+      const matchStatus = stFilter === "all" || st === stFilter;
+      const matchCat = catFilter === "all" || (o.category || "plants") === catFilter;
+      const matchAmt = isNaN(minAmt) || (Number(o.totalNum) || 0) >= minAmt;
+      const matchDate = !dateFilter || String(o.time || "").toLowerCase().includes(dateFilter);
+      return matchSearch && matchStatus && matchCat && matchAmt && matchDate;
+    });
+
+    if (!filteredOrders.length) {
+      body.innerHTML = `<div style="text-align:center;padding:24px;color:var(--text-muted);background:#fff;border-radius:14px;border:1px solid var(--border-color);">لا توجد طلبات واردة مطابقة للبحث أو الفلترة حالياً.</div>`;
       return;
     }
 
-    body.innerHTML = userOrders.map(o => {
+    body.innerHTML = filteredOrders.map(o => {
       const shipStatus = o.shippingStatus || "PREPARING";
       const msgCount = Array.isArray(o.messages) ? o.messages.length : 0;
       const unread = o.unreadAlerts || 0;
@@ -3285,7 +4943,7 @@
             ${escrowBadgeHTML}
           </div>
           <div style="color:var(--text-muted);margin-top:5px;">
-            الكمية: <strong>${o.qty}</strong> | المشتري: @${o.buyerUsername || "مشتري"}
+            الكمية: <strong>${o.qty}</strong> ${o.unitInfo ? `(${o.unitInfo})` : ''} | المشتري: @${o.buyerUsername || "مشتري"}
           </div>
           <div style="color:var(--text-muted);margin-top:2px;">📍 عنوان التسليم: ${o.address}</div>
           <div class="escrow-code-box">
@@ -3294,7 +4952,7 @@
           </div>
           <div class="shipping-controls">
             <button type="button" class="ship-step-btn ${shipStatus === 'PREPARING' ? 'active-step' : ''}" onclick="updateMerchantShippingStatus('${o.id}', 'PREPARING')">
-              قيد التجهيز
+              تأكيد / تجهيز
             </button>
             <button type="button" class="ship-step-btn ${shipStatus === 'SHIPPING' ? 'active-step' : ''}" onclick="updateMerchantShippingStatus('${o.id}', 'SHIPPING')">
               جاري الشحن
@@ -3305,8 +4963,10 @@
           </div>
           <div class="order-actions-row">
             <button type="button" class="btn-chat-order" style="flex:1;" onclick="openOrderChat('${o.id}', 'merchant')">
-              💬 محادثة المشتري (${msgCount}) ${unread > 0 ? `<span class="alert-pill-badge">${unread}</span>` : ''}
+              💬 إشعار / محادثة (${msgCount}) ${unread > 0 ? `<span class="alert-pill-badge">${unread}</span>` : ''}
             </button>
+            <button type="button" class="btn-chat-order" onclick="printOrderInvoice('${o.id}')">🖨️ فاتورة</button>
+            <button type="button" class="btn-dispute" onclick="updateMerchantShippingStatus('${o.id}', 'CANCELLED')">إلغاء</button>
           </div>
         </div>
       `;
@@ -3314,21 +4974,13 @@
   }
 
   function updateEscrowSummaryStats() {
-    const heldSum = userOrders
-      .filter(o => o.escrowStatus === "HELD")
-      .reduce((acc, o) => acc + (o.totalNum || 0), 0);
-    const releasedSum = userOrders
-      .filter(o => o.escrowStatus === "RELEASED")
-      .reduce((acc, o) => acc + (o.totalNum || 0), 0);
-
-    document.getElementById("escrowHeldSummary").textContent = `${Number(heldSum.toFixed(2))} Test π`;
-    document.getElementById("escrowReleasedSummary").textContent = `${Number(releasedSum.toFixed(2))} Test π`;
     document.getElementById("ordersCount").textContent = userOrders.length;
     document.getElementById("incomingOrdersCount").textContent = userOrders.length;
     updateAlertBadges();
+    refreshMerchantDashboardAll();
   }
 
-  function recordEscrowOrder({ txId, productId = null, productName, qty, address, totalNum, totalLabel }) {
+  function recordEscrowOrder({ txId, productId = null, productName, category = "plants", unitInfo = "", qty, address, totalNum, totalLabel }) {
     const orderId = "ORD-" + String(Date.now()).slice(-5) + "-" + Math.floor(10 + Math.random() * 89);
     const deliveryCode = "RCV-" + Math.floor(100000 + Math.random() * 900000);
     const createdAt = getNowTimeAr();
@@ -3339,6 +4991,8 @@
       deliveryCode,
       productId,
       productName,
+      category,
+      unitInfo,
       qty,
       address,
       buyerUsername: piAuthenticatedUser || "TestnetBuyer",
@@ -3361,7 +5015,7 @@
 
     persistAppState();
     updateEscrowSummaryStats();
-    if (activeMerchantTab === "incoming") {
+    if (activeMerchantSubroute === "orders") {
       renderIncomingMerchantOrders();
     }
     writeLog(`Escrow HELD for ${orderId} | code: ${deliveryCode} | amount: ${totalLabel}`);
@@ -3503,6 +5157,8 @@
         txId: ref,
         productId: null,
         productName: "اختبار دفع سريع (0.01 Pi)",
+        category: "inputs",
+        unitInfo: "0.01 Pi",
         qty: 1,
         address: "Testnet Escrow Verification",
         totalNum: 0.01,
@@ -3539,13 +5195,17 @@
     const ratingLine = ratingStats.count > 0
       ? `<div class="product-meta-line">⭐ ${ratingStats.avg} (${ratingStats.count})</div>`
       : "";
+    const metaParts = [];
+    if (item.location) metaParts.push(`📍 ${item.location}`);
+    if (item.unitInfo) metaParts.push(item.unitInfo);
+    else if (item.qty) metaParts.push(item.qty);
 
     return `
       <div class="product-card">
         <div class="product-img">${renderCardMedia(item)}</div>
         <div class="product-info">
           <div class="product-name">${item.name}</div>
-          ${item.location ? `<div class="product-meta-line">📍 ${item.location}${item.qty ? ` | ${item.qty}` : ''}</div>` : ''}
+          ${metaParts.length ? `<div class="product-meta-line">${metaParts.join(" | ")}</div>` : ''}
           ${ratingLine}
           ${item.isAuction && item.timer ? `<span class="auction-timer">⏳ ${item.timer}</span>` : ''}
           <div class="${item.isCommunity ? 'community-meta' : 'product-price'}">${item.priceText}</div>
@@ -3632,7 +5292,8 @@
         item.name.toLowerCase().includes(q) ||
         (item.desc && item.desc.toLowerCase().includes(q)) ||
         (item.location && item.location.toLowerCase().includes(q)) ||
-        (item.chip && item.chip.toLowerCase().includes(q));
+        (item.chip && item.chip.toLowerCase().includes(q)) ||
+        (item.unitInfo && item.unitInfo.toLowerCase().includes(q));
       const matchCat = cat === "all" || item.category === cat;
       const matchPrice = isNaN(maxPriceVal) || (typeof item.priceNum === "number" && item.priceNum <= maxPriceVal);
       const matchLoc = !loc || (item.location && item.location.toLowerCase().includes(loc));
@@ -3672,7 +5333,10 @@
 
   function renderSubpageItems(pageKey, chipName) {
     const grid = document.getElementById(`grid-${pageKey}`);
-    const items = catalogItems.filter(item => item.category === pageKey && item.chip === chipName);
+    const items = catalogItems.filter(item =>
+      item.category === pageKey &&
+      (item.chip === chipName || (Array.isArray(item.subchips) && item.subchips.includes(chipName)))
+    );
 
     if (!items.length) {
       grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">لا توجد عناصر في هذا القسم حالياً. يمكنك إضافة منتج من لوحة التاجر.</div>`;
@@ -3680,6 +5344,222 @@
     }
 
     grid.innerHTML = items.map(item => buildProductCardHTML(item)).join("");
+  }
+
+  // ==================== المراجعات والتقييمات ====================
+  function getDeliveredOrderForProduct(item) {
+    if (!item || item.isCommunity) return null;
+    const match = userOrders.find(o => {
+      const sameProductId = o.productId !== undefined && o.productId !== null && String(o.productId) === String(item.id);
+      const sameProductName = String(o.productName || "").trim() === String(item.name || "").trim();
+      const isDelivered = o.escrowStatus === "RELEASED" || o.shippingStatus === "DELIVERED";
+      return (sameProductId || sameProductName) && isDelivered;
+    });
+    return match || null;
+  }
+
+  function getReviewsForProduct(productId) {
+    const filtered = productReviews.filter(r => String(r.productId) === String(productId));
+    const sorted = [...filtered];
+
+    if (reviewSortOrder === "highest") {
+      sorted.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+    } else if (reviewSortOrder === "lowest") {
+      sorted.sort((a, b) => (Number(a.rating) || 0) - (Number(b.rating) || 0));
+    } else {
+      sorted.sort((a, b) => (Number(b.createdSeq) || 0) - (Number(a.createdSeq) || 0));
+    }
+
+    return sorted;
+  }
+
+  function handleReviewSortChange(nextSort) {
+    if (!["newest", "highest", "lowest"].includes(nextSort)) return;
+    reviewSortOrder = nextSort;
+    if (currentDetailItem) {
+      renderProductDetailBody(currentDetailItem);
+    }
+    writeLog(`Sorted reviews by: ${reviewSortOrder}`);
+  }
+
+  function getRatingStats(productId) {
+    const list = productReviews.filter(r => String(r.productId) === String(productId));
+    if (!list.length) {
+      return { count: 0, avg: "0.0" };
+    }
+    const sum = list.reduce((acc, r) => acc + (Number(r.rating) || 5), 0);
+    return {
+      count: list.length,
+      avg: (sum / list.length).toFixed(1)
+    };
+  }
+
+  function formatStarsText(rating) {
+    const safe = Math.max(1, Math.min(5, Number(rating) || 5));
+    return "★".repeat(safe) + "☆".repeat(5 - safe);
+  }
+
+  function setReviewRating(starVal) {
+    selectedReviewRating = Math.max(1, Math.min(5, Number(starVal) || 5));
+    document.querySelectorAll(".star-pick-btn").forEach(btn => {
+      const val = Number(btn.getAttribute("data-star"));
+      btn.classList.toggle("active", val <= selectedReviewRating);
+    });
+  }
+
+  function handleAddProductReview(event, productId) {
+    event.preventDefault();
+    if (!currentDetailItem || String(currentDetailItem.id) !== String(productId)) return;
+
+    const deliveredOrder = getDeliveredOrderForProduct(currentDetailItem);
+    if (!deliveredOrder) {
+      renderProductDetailBody(currentDetailItem);
+      writeLog(`Blocked review for product #${currentDetailItem.id}: no delivered order found.`);
+      return;
+    }
+
+    const authorInput = document.getElementById("reviewAuthorInput");
+    const commentInput = document.getElementById("reviewCommentInput");
+    const errorEl = document.getElementById("reviewFormError");
+
+    const author = (authorInput?.value || "").trim() || (piAuthenticatedUser ? `@${piAuthenticatedUser}` : "مشتري مؤكد");
+    const comment = (commentInput?.value || "").trim();
+
+    if (!comment) {
+      if (errorEl) errorEl.textContent = "يرجى كتابة نص المراجعة قبل النشر.";
+      return;
+    }
+
+    if (errorEl) errorEl.textContent = "";
+
+    const maxSeq = productReviews.reduce((maxVal, r, idx) => {
+      const seq = Number(r.createdSeq) || (productReviews.length - idx);
+      return Math.max(maxVal, seq);
+    }, 0);
+
+    const newReview = {
+      id: "REV-" + String(Date.now()) + "-" + Math.floor(10 + Math.random() * 89),
+      productId: currentDetailItem.id,
+      orderId: deliveredOrder.id,
+      verifiedDelivery: true,
+      author,
+      rating: selectedReviewRating,
+      comment,
+      createdAt: getNowDateTimeAr(),
+      createdSeq: maxSeq + 1
+    };
+
+    productReviews.unshift(newReview);
+    persistAppState();
+    refreshMerchantDashboardAll();
+    selectedReviewRating = 5;
+    renderProductDetailBody(currentDetailItem);
+    writeLog(`Saved verified delivery review (${newReview.rating}★, order ${deliveredOrder.id}) for product #${currentDetailItem.id}`);
+  }
+
+  function deleteProductReview(reviewId) {
+    const beforeLen = productReviews.length;
+    productReviews = productReviews.filter(r => r.id !== reviewId);
+    if (productReviews.length === beforeLen) return;
+
+    persistAppState();
+    refreshMerchantDashboardAll();
+    if (currentDetailItem) {
+      renderProductDetailBody(currentDetailItem);
+    }
+    writeLog(`Deleted review ${reviewId} from localStorage`);
+  }
+
+  function renderReviewsSectionHTML(item) {
+    if (item.isCommunity) return "";
+
+    const reviews = getReviewsForProduct(item.id);
+    const stats = getRatingStats(item.id);
+    const deliveredOrder = getDeliveredOrderForProduct(item);
+    const defaultAuthor = piAuthenticatedUser ? `@${piAuthenticatedUser}` : "";
+
+    const starButtonsHTML = [1, 2, 3, 4, 5].map(num => `
+      <button
+        type="button"
+        class="star-pick-btn ${num <= selectedReviewRating ? 'active' : ''}"
+        data-star="${num}"
+        onclick="setReviewRating(${num})"
+        aria-label="${num} نجوم"
+      >${'★'.repeat(num)}</button>
+    `).join("");
+
+    const sortBarHTML = `
+      <div class="reviews-sort-bar">
+        <label class="reviews-sort-label" for="reviewsSortSelect">ترتيب المراجعات:</label>
+        <select id="reviewsSortSelect" class="reviews-sort-select" onchange="handleReviewSortChange(this.value)">
+          <option value="newest" ${reviewSortOrder === 'newest' ? 'selected' : ''}>الأحدث</option>
+          <option value="highest" ${reviewSortOrder === 'highest' ? 'selected' : ''}>الأعلى تقييماً</option>
+          <option value="lowest" ${reviewSortOrder === 'lowest' ? 'selected' : ''}>الأقل تقييماً</option>
+        </select>
+      </div>
+    `;
+
+    const reviewFormOrLockHTML = deliveredOrder
+      ? `
+        <form class="review-form-box" onsubmit="handleAddProductReview(event, ${JSON.stringify(item.id)})">
+          <div class="review-verified-banner">
+            ✅ تم تأكيد استلام هذا المنتج (الطلب ${deliveredOrder.id}) — يمكنك الآن إضافة تقييم حقيقي.
+          </div>
+          <div class="form-label" style="margin-bottom:4px;"><span>اختر التقييم:</span></div>
+          <div class="star-picker-row">${starButtonsHTML}</div>
+
+          <div class="form-group" style="margin-bottom:8px;">
+            <label class="form-label" for="reviewAuthorInput"><span>اسم المشتري</span></label>
+            <input type="text" id="reviewAuthorInput" class="form-control" style="padding:7px 10px;font-size:12px;" placeholder="مثال: عامر أو @username" value="${defaultAuthor}">
+          </div>
+
+          <div class="form-group" style="margin-bottom:8px;">
+            <label class="form-label" for="reviewCommentInput"><span>مراجعتك للمنتج *</span></label>
+            <textarea id="reviewCommentInput" class="form-control" style="min-height:58px;padding:7px 10px;font-size:12px;" placeholder="شارك تجربتك الفعلية بعد الاستلام..." required></textarea>
+            <div class="error-msg" id="reviewFormError"></div>
+          </div>
+
+          <button type="submit" class="btn-add-review">نشر التقييم المؤكّد</button>
+        </form>
+      `
+      : `
+        <div class="review-locked-box">
+          🔒 <strong>التقييم متاح فقط بعد تسليم المنتج:</strong> لا يمكن إضافة تقييم إلا بعد شراء المنتج وتأكيد استلامه / تسليمه في سجل الطلبات.
+        </div>
+      `;
+
+    const reviewsListHTML = reviews.length
+      ? reviews.map(r => `
+          <div class="review-card">
+            <div class="review-card-top">
+              <span class="review-author">
+                👤 ${r.author}
+                ${r.verifiedDelivery ? `<span class="review-verified-tag">✓ استلام مؤكد</span>` : ''}
+              </span>
+              <span class="review-stars">${formatStarsText(r.rating)} (${r.rating}/5)</span>
+            </div>
+            <div class="review-comment">${r.comment}</div>
+            ${r.merchantReply ? `<div style="margin-top:5px;padding:5px 8px;background:#f3eaf8;border-radius:7px;font-size:11px;color:var(--primary-dark);"><strong>رد التاجر:</strong> ${r.merchantReply}</div>` : ''}
+            <div class="review-card-footer">
+              <span>${r.orderId ? `طلب ${r.orderId} • ` : ''}${r.createdAt || ""}</span>
+              <button type="button" class="btn-delete-review" onclick="deleteProductReview('${r.id}')">حذف</button>
+            </div>
+          </div>
+        `).join("")
+      : `<div style="text-align:center;padding:12px;color:var(--text-muted);font-size:11.5px;background:#f8f9fa;border-radius:10px;">لا توجد مراجعات مؤكدة الاستلام لهذا المنتج بعد.</div>`;
+
+    return `
+      <div class="reviews-section">
+        <div class="reviews-header">
+          <div class="reviews-title">⭐ تقييمات ومراجعات المشترين</div>
+          <div class="rating-summary-pill">${stats.avg} ★ (${stats.count} مراجعة)</div>
+        </div>
+
+        ${reviewFormOrLockHTML}
+        ${sortBarHTML}
+        <div>${reviewsListHTML}</div>
+      </div>
+    `;
   }
 
   function getDetailPhotos(item) {
@@ -3768,12 +5648,12 @@
           <div class="detail-spec-val">${item.location || "غير محدد"}</div>
         </div>
         <div class="detail-spec-card">
-          <div class="detail-spec-label">📦 الكمية / المتوفر</div>
-          <div class="detail-spec-val">${item.qty || "متاح"}</div>
+          <div class="detail-spec-label">📦 الكمية / الوحدة</div>
+          <div class="detail-spec-val">${item.unitInfo ? `${item.unitInfo} (${item.qty || ""})` : (item.qty || "متاح")}</div>
         </div>
         <div class="detail-spec-card">
           <div class="detail-spec-label">🗂️ التصنيف الفرعي</div>
-          <div class="detail-spec-val">${item.chip || categoryNamesAr[item.category] || "عام"}</div>
+          <div class="detail-spec-val">${Array.isArray(item.subchips) && item.subchips.length ? item.subchips.join("، ") : (item.chip || categoryNamesAr[item.category] || "عام")}</div>
         </div>
         <div class="detail-spec-card">
           <div class="detail-spec-label">🛡️ حماية الدفع</div>
@@ -3831,6 +5711,7 @@
     document.getElementById("buySummary").innerHTML = `
       <div><strong>المنتج:</strong> ${currentBuyingItem.name}</div>
       <div><strong>سعر الوحدة:</strong> ${currentBuyingItem.priceText}</div>
+      ${currentBuyingItem.unitInfo ? `<div><strong>الوحدة / الوزن:</strong> ${currentBuyingItem.unitInfo}</div>` : ""}
       <div><strong>الموقع:</strong> ${currentBuyingItem.location || "غير محدد"}</div>
       <div style="font-size:11px;color:var(--primary);margin-top:3px;"><strong>الشبكة والحماية:</strong> Pi Testnet + Escrow حتى مطابقة كود التسليم</div>
     `;
@@ -3878,6 +5759,8 @@
         txId: txHashOrId,
         productId: currentBuyingItem.id,
         productName: currentBuyingItem.name,
+        category: currentBuyingItem.category || "plants",
+        unitInfo: currentBuyingItem.unitInfo || "",
         qty,
         address,
         totalNum,
@@ -3938,7 +5821,7 @@
     persistAppState();
     updateEscrowSummaryStats();
     renderOrdersModalContent();
-    if (activeMerchantTab === "incoming") {
+    if (activeMerchantSubroute === "orders") {
       renderIncomingMerchantOrders();
     }
     if (currentDetailItem && document.getElementById("productModal").classList.contains("open")) {
@@ -3961,7 +5844,7 @@
     persistAppState();
     updateEscrowSummaryStats();
     renderOrdersModalContent();
-    if (activeMerchantTab === "incoming") {
+    if (activeMerchantSubroute === "orders") {
       renderIncomingMerchantOrders();
     }
     writeLog(`Escrow DISPUTED for ${order.id}: ${order.disputeReason}`);
@@ -4018,7 +5901,7 @@
             ${badgeHTML}
             <span style="font-size:10.5px;color:var(--text-muted);">🚚 ${shippingStatusLabel[shipStatus]}</span>
           </div>
-          <div style="color:var(--text-muted);margin-top:5px;">الكمية: ${o.qty} | العنوان: ${o.address}</div>
+          <div style="color:var(--text-muted);margin-top:5px;">الكمية: ${o.qty} ${o.unitInfo ? `(${o.unitInfo})` : ''} | العنوان: ${o.address}</div>
           <div class="escrow-code-box">
             <span>كود التسليم: <strong>${o.deliveryCode}</strong></span>
             <span>${o.id} • ${o.time}</span>
@@ -4050,20 +5933,11 @@
     }
   }
 
-  // لوحة التاجر
-  const MAX_IMAGES = 10;
-  const MAX_VIDEO_SECONDS = 30;
+  // ==================== رفع الصور (حتى 5) والفيديو (حتى 60 ثانية) والنشر ====================
+  const MAX_IMAGES = 5;
+  const MAX_VIDEO_SECONDS = 60;
   let compressedImages = [];
   let selectedVideo = null;
-  let merchantUploadedCount = 0;
-
-  function updateSubchipOptions() {
-    const cat = document.getElementById("prodCategory").value;
-    const subSelect = document.getElementById("prodSubchip");
-    const chips = subpagesChips[cat] || [];
-    subSelect.innerHTML = `<option value="">اختر القسم الفرعي</option>` +
-      chips.map(c => `<option value="${c}">${c}</option>`).join("");
-  }
 
   function compressImageFile(file, maxWidth = 1000, quality = 0.72) {
     return new Promise((resolve, reject) => {
@@ -4109,7 +5983,7 @@
 
     const toProcess = files.slice(0, availableSlots);
     if (files.length > availableSlots) {
-      errorEl.textContent = `تمت إضافة ${availableSlots} صور فقط (الحد الأقصى 10 صور).`;
+      errorEl.textContent = `تمت إضافة ${availableSlots} صور فقط (الحد الأقصى 5 صور).`;
     }
 
     for (const file of toProcess) {
@@ -4123,6 +5997,13 @@
     event.target.value = "";
   }
 
+  function moveImageToFirst(idx) {
+    if (idx <= 0 || idx >= compressedImages.length) return;
+    const [picked] = compressedImages.splice(idx, 1);
+    compressedImages.unshift(picked);
+    renderImagesPreview();
+  }
+
   function removeImage(idx) {
     compressedImages.splice(idx, 1);
     document.getElementById("imgError").textContent = "";
@@ -4132,10 +6013,10 @@
   function renderImagesPreview() {
     document.getElementById("imgCounter").textContent = `${compressedImages.length} / ${MAX_IMAGES}`;
     document.getElementById("imagesPreview").innerHTML = compressedImages.map((img, idx) => `
-      <div class="img-thumb">
-        <img src="${img.dataUrl}" alt="صورة ${idx + 1}">
+      <div class="img-thumb" title="${idx === 0 ? 'الصورة الرئيسية' : 'انقر لجعلها رئيسية'}">
+        <img src="${img.dataUrl}" alt="صورة ${idx + 1}" onclick="moveImageToFirst(${idx})" style="cursor:pointer;">
         <button type="button" class="img-remove" onclick="removeImage(${idx})">×</button>
-        <div class="img-badge">${img.kbSize} KB</div>
+        <div class="img-badge">${idx === 0 ? '★ رئيسية' : `${img.kbSize} KB`}</div>
       </div>
     `).join("");
   }
@@ -4157,7 +6038,7 @@
         URL.revokeObjectURL(tempUrl);
         selectedVideo = null;
         document.getElementById("videoPreviewBox").style.display = "none";
-        errorEl.textContent = `مدة الفيديو (${duration} ثانية) تتجاوز الحد المسموح (30 ثانية).`;
+        errorEl.textContent = `مدة الفيديو (${duration} ثانية) تتجاوز الحد المسموح (60 ثانية).`;
         event.target.value = "";
         return;
       }
@@ -4186,27 +6067,68 @@
 
   function handlePublish(event) {
     event.preventDefault();
+    validateFormRealtime();
 
     const name = document.getElementById("prodName").value.trim();
     const category = document.getElementById("prodCategory").value;
-    const chip = document.getElementById("prodSubchip").value;
-    const qty = document.getElementById("prodQty").value;
+    const chip = selectedSubchips[0] || (subpagesChips[category] && subpagesChips[category][0]) || "عام";
+    const isUnlimited = !!document.getElementById("prodUnlimitedStock").checked;
+    const qtyRaw = document.getElementById("prodQty").value;
+    const stockCount = isUnlimited ? 999 : Math.max(0, parseInt(qtyRaw || "0", 10));
     const priceNum = parseFloat(document.getElementById("prodPrice").value);
+    const comparePrice = parseFloat(document.getElementById("prodComparePrice").value || "0");
+    const unitCode = document.getElementById("prodUnitCode")?.value || "";
+    const wVal = parseFloat(document.getElementById("prodWeightValue")?.value || "0");
+    const secVal = parseFloat(document.getElementById("prodSecondaryWeight")?.value || "0");
+    const mType = document.getElementById("prodMeasureType")?.value || "";
     const location = document.getElementById("prodLocation").value.trim();
     const desc = document.getElementById("prodDesc").value.trim();
 
-    if (!name || !category || !chip || !qty || isNaN(priceNum) || !location || !desc) return;
+    if (!name || !category || selectedSubchips.length === 0 || isNaN(priceNum) || priceNum <= 0 || !location || !desc) {
+      return;
+    }
+    if (isNaN(wVal) || wVal <= 0) {
+      document.getElementById("errUnitWeight").textContent = "يرجى إدخال وزن أو قيمة قياس صحيحة.";
+      return;
+    }
+    if ((mType === "live_animal" || mType === "auction_lot") && (isNaN(secVal) || secVal <= 0)) {
+      document.getElementById("errUnitWeight").textContent = "يرجى إدخال الوزن بالكيلوغرام أو إجمالي اللوت/العدد.";
+      return;
+    }
+
+    let unitInfo = `${wVal} ${unitCode}`;
+    if (mType === "live_animal" && secVal > 0) unitInfo = `${wVal} ${unitCode} • ${secVal} kg`;
+    else if (mType === "auction_lot" && secVal > 0) unitInfo = `${wVal} ${unitCode} • إجمالي ${secVal}`;
+    else if (secVal > 0) unitInfo = `${wVal} ${unitCode} (${secVal})`;
+
+    const extraDims = document.getElementById("extraDimensions")?.value.trim() || unitInfo;
+    const extraDeliv = document.getElementById("extraDelivery")?.value.trim() || "";
+    const extraRet = document.getElementById("extraReturnPolicy")?.value.trim() || "";
+    const extraIng = document.getElementById("extraIngredients")?.value.trim() || "";
+
+    const fullDescParts = [desc];
+    if (extraDeliv) fullDescParts.push(`مدة التوصيل: ${extraDeliv}`);
+    if (extraRet) fullDescParts.push(`سياسة الإرجاع: ${extraRet}`);
+    if (extraIng) fullDescParts.push(`المكونات: ${extraIng}`);
+    if (extraDims) fullDescParts.push(`الأبعاد/الوزن: ${extraDims}`);
+
+    const priceText = comparePrice > priceNum
+      ? `${priceNum} Test π (بدلاً من ${comparePrice} π)`
+      : `${priceNum} Test π`;
 
     const newItem = {
       id: Date.now(),
       name,
       category,
       chip,
-      qty: `${qty} وحدة`,
+      subchips: [...selectedSubchips],
+      unitInfo,
+      stockCount,
+      qty: isUnlimited ? "غير محدود" : `${stockCount} وحدة`,
       priceNum,
-      priceText: `${priceNum} Test π`,
+      priceText,
       location,
-      desc,
+      desc: fullDescParts.join(" — "),
       icon: getCategoryIcon(category),
       images: [...compressedImages],
       video: selectedVideo ? { ...selectedVideo } : null,
@@ -4214,12 +6136,25 @@
     };
 
     catalogItems.unshift(newItem);
-    merchantUploadedCount += 1;
-    document.getElementById("merchantCount").textContent = merchantUploadedCount;
-    activeChipByPage[category] = chip;
+    clearSavedDraft();
+
+    const toast = document.getElementById("publishSuccessToast");
+    if (toast) {
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3500);
+    }
 
     event.target.reset();
-    document.getElementById("prodSubchip").innerHTML = `<option value="">اختر القسم الفرعي</option>`;
+    selectedSubchips = [];
+    renderSubchipMultiBox("");
+    document.getElementById("prodMeasureType").innerHTML = `<option value="">اختر الفئة أولاً</option>`;
+    document.getElementById("prodUnitCode").innerHTML = `<option value="">اختر الوحدة</option>`;
+    document.getElementById("auctionExtraFields").style.display = "none";
+    document.getElementById("extraWeightGroup").style.display = "none";
+    document.getElementById("unitSummaryBanner").textContent = "الوحدة المختارة ستظهر هنا لتوضيح السعر والمخزون.";
+    document.getElementById("lowStockHint").textContent = "";
+    updateNameCounter();
+    calcDiscountPercent();
     compressedImages = [];
     renderImagesPreview();
     selectedVideo = null;
@@ -4228,8 +6163,8 @@
     document.getElementById("videoPreviewBox").style.display = "none";
 
     applyFilters();
-    alert("تم نشر المنتج بنجاح وسيظهر في الصفحة الرئيسية وفي صفحته الفرعية وفي البحث والتصفية!");
-    navigateTo("home");
+    refreshMerchantDashboardAll();
+    switchMerchantSubroute("products");
   }
 
   function navigateTo(pageKey) {
@@ -4243,11 +6178,14 @@
     const activeNav = document.getElementById(`nav-${pageKey}`);
     if (activeNav) activeNav.classList.add("active");
 
+    updateHeaderRouteBadge();
+
     if (pageKey === "home") {
       applyFilters();
     } else if (pageKey === "merchant") {
+      syncMerchantProfileUI();
       updateEscrowSummaryStats();
-      switchMerchantTab(activeMerchantTab);
+      switchMerchantSubroute(activeMerchantSubroute);
     } else {
       initSubpage(pageKey);
     }
@@ -4255,6 +6193,8 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  syncMerchantProfileUI();
+  updateHeaderRouteBadge();
   applyFilters();
   updateCartBadge();
   updateEscrowSummaryStats();
