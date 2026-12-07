@@ -622,6 +622,129 @@
       border: 1px solid #ececec;
     }
 
+    /* التقييمات والمراجعات */
+    .reviews-section {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .reviews-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .reviews-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .reviews-summary-pill {
+      background: #fef9e7;
+      color: #9a7d0a;
+      border: 1px solid #f7dc6f;
+      border-radius: 12px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .reviews-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .review-item {
+      background: #f8f9fa;
+      border: 1px solid #ececec;
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .review-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .reviewer-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .review-stars {
+      color: #f39c12;
+      font-size: 12.5px;
+      letter-spacing: 1px;
+    }
+
+    .review-comment {
+      font-size: 12px;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .review-time {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .review-form {
+      background: #faf7fc;
+      border: 1px solid #e6d8f0;
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .review-form-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .rating-selector {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 9px;
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: #d5dbdb;
+      cursor: pointer;
+      line-height: 1;
+      padding: 2px;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .star-btn.active {
+      color: #f39c12;
+    }
+
+    .star-btn:active {
+      transform: scale(0.9);
+    }
+
+    .selected-rating-text {
+      margin-right: auto;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
     /* شريط الشيبس */
     .chips-bar {
       display: flex;
@@ -1602,6 +1725,105 @@
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
 
+  // ==================== نظام التقييمات والمراجعات ====================
+  let activeReviewProductId = null;
+  let selectedRatingValue = 5;
+  let productReviewsMap = {
+    101: [
+      {
+        id: "REV-1",
+        author: "مزرعة الواحة",
+        rating: 5,
+        comment: "فرز ممتاز ونقاوة عالية جداً، والتعبئة جاهزة للشحن.",
+        time: "اليوم"
+      }
+    ]
+  };
+
+  function setReviewRating(rating) {
+    selectedRatingValue = Math.min(5, Math.max(1, parseInt(rating, 10) || 5));
+    const textEl = document.getElementById("selectedRatingText");
+    if (textEl) {
+      textEl.textContent = `${selectedRatingValue} / 5`;
+    }
+    document.querySelectorAll("#reviewForm .star-btn").forEach(btn => {
+      const btnVal = parseInt(btn.getAttribute("data-rating"), 10);
+      btn.classList.toggle("active", btnVal <= selectedRatingValue);
+    });
+  }
+
+  function renderProductReviews(productId) {
+    activeReviewProductId = productId;
+    const reviews = productReviewsMap[productId] || [];
+    const listEl = document.getElementById("reviewsList");
+    const pillEl = document.getElementById("reviewsSummaryPill");
+
+    const avg = reviews.length
+      ? (reviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / reviews.length).toFixed(1)
+      : "0.0";
+
+    if (pillEl) {
+      pillEl.textContent = `${avg} ★ (${reviews.length})`;
+    }
+
+    if (!listEl) return;
+
+    if (!reviews.length) {
+      listEl.innerHTML = `<div style="font-size:12px;color:var(--text-muted);padding:8px 0;">لا توجد تقييمات لهذا المنتج بعد. كن أول من يقيّمه.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = reviews.map(rev => {
+      const filledStars = "★".repeat(rev.rating) + "☆".repeat(5 - rev.rating);
+      return `
+        <div class="review-item">
+          <div class="review-item-top">
+            <span class="reviewer-name">${rev.author}</span>
+            <span class="review-stars">${filledStars}</span>
+          </div>
+          <div class="review-comment">${rev.comment}</div>
+          <div class="review-time">${rev.time}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function submitProductReview(event) {
+    event.preventDefault();
+    if (!activeReviewProductId) return;
+
+    const authorInput = document.getElementById("reviewerName");
+    const commentInput = document.getElementById("reviewComment");
+    const author = authorInput.value.trim();
+    const comment = commentInput.value.trim();
+
+    if (!author || !comment) return;
+
+    if (!productReviewsMap[activeReviewProductId]) {
+      productReviewsMap[activeReviewProductId] = [];
+    }
+
+    productReviewsMap[activeReviewProductId].unshift({
+      id: "REV-" + String(Date.now()).slice(-5),
+      author,
+      rating: selectedRatingValue,
+      comment,
+      time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+    });
+
+    authorInput.value = "";
+    commentInput.value = "";
+    setReviewRating(5);
+    renderProductReviews(activeReviewProductId);
+
+    pushAlert({
+      title: "تقييم جديد أُضيف",
+      body: `قام "${author}" بإضافة تقييم (${selectedRatingValue}/5).`,
+      target: "home",
+      forMerchant: true
+    });
+  }
+
   // ==================== نظام التنبيهات الفورية وسجل التنبيهات ====================
   let alertsHistory = [
     {
@@ -1989,6 +2211,30 @@
       ? `<button type="button" class="btn-buy" style="width:100%;padding:11px;margin-top:14px;font-size:13.5px;" onclick="openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛒 ${buyLabel} (${item.priceText})</button>`
       : "";
 
+    const reviewsHTML = `
+      <div class="reviews-section" id="productReviewsSection">
+        <div class="reviews-header">
+          <div class="reviews-title">⭐ التقييمات والمراجعات</div>
+          <div class="reviews-summary-pill" id="reviewsSummaryPill">0.0 ★ (0)</div>
+        </div>
+        <div id="reviewsList" class="reviews-list"></div>
+        <form class="review-form" id="reviewForm" onsubmit="submitProductReview(event)">
+          <div class="review-form-label">أضف تقييمك للمنتج أو البائع</div>
+          <div class="rating-selector" role="radiogroup" aria-label="اختر التقييم من 1 إلى 5 نجوم">
+            <button type="button" class="star-btn active" data-rating="5" onclick="setReviewRating(5)">★</button>
+            <button type="button" class="star-btn active" data-rating="4" onclick="setReviewRating(4)">★</button>
+            <button type="button" class="star-btn active" data-rating="3" onclick="setReviewRating(3)">★</button>
+            <button type="button" class="star-btn active" data-rating="2" onclick="setReviewRating(2)">★</button>
+            <button type="button" class="star-btn active" data-rating="1" onclick="setReviewRating(1)">★</button>
+            <span id="selectedRatingText" class="selected-rating-text">5 / 5</span>
+          </div>
+          <input type="text" id="reviewerName" class="form-control" placeholder="اسمك أو اسم المزرعة (مثال: مزرعة أكتوبر)" style="margin-bottom:8px;" required>
+          <textarea id="reviewComment" class="form-control" placeholder="اكتب رأيك في الجودة، التغليف، أو سرعة التسليم..." style="margin-bottom:10px;min-height:62px;" required></textarea>
+          <button type="submit" class="btn-submit" style="padding:9px;font-size:13px;">إرسال التقييم</button>
+        </form>
+      </div>
+    `;
+
     document.getElementById("productDetailsBody").innerHTML = `
       ${galleryHTML}
       <div class="details-meta-row"><strong>السعر:</strong> <span style="color:var(--secondary);font-weight:800;">${item.priceText}</span></div>
@@ -1999,8 +2245,11 @@
       <div class="details-desc-box">${item.desc || "تفاصيل متوفرة لدى البائع."}</div>
       ${videoHTML}
       ${buyBtnHTML}
+      ${reviewsHTML}
     `;
 
+    selectedRatingValue = 5;
+    renderProductReviews(item.id);
     navigateTo("product-details");
   }
 
