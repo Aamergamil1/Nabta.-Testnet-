@@ -533,7 +533,7 @@
       opacity: 0.9;
     }
 
-    /* الصفحات الفرعية */
+    /* الصفحات الفرعية وصفحة تفاصيل المنتج */
     .page {
       display: none;
       animation: fadeIn 0.25s ease;
@@ -562,6 +562,64 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .details-card {
+      background: var(--card-bg);
+      margin: 10px 16px 20px;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+      font-size: 13px;
+      color: var(--text-main);
+      line-height: 1.65;
+    }
+
+    .details-hero-img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 14px;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .details-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .details-gallery-grid img {
+      width: 100%;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .details-icon-box {
+      font-size: 52px;
+      text-align: center;
+      padding: 18px;
+      background: #f8f9fa;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+
+    .details-meta-row {
+      margin-bottom: 7px;
+      font-size: 13px;
+    }
+
+    .details-desc-box {
+      margin-top: 10px;
+      padding: 11px 12px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      border: 1px solid #ececec;
     }
 
     /* شريط الشيبس */
@@ -1029,7 +1087,7 @@
 
   <!-- 1. الهيكل العلوي الثابت -->
   <header class="top-header">
-    <button class="back-btn" id="backBtn" onclick="navigateTo('home')">← عودة</button>
+    <button class="back-btn" id="backBtn" onclick="goBackFromPage()">← عودة</button>
     <div class="logo">
       <span>Nabta Afro</span>
       <span id="headerAlertsBadge" class="alert-pill-badge" style="display:none;">0</span>
@@ -1141,6 +1199,15 @@
     <!-- عرض المنتجات في صفين -->
     <div class="products-two-col-grid" id="homeProductsGrid"></div>
   </main>
+
+  <!-- ==================== صفحة تفاصيل المنتج ==================== -->
+  <section id="page-product-details" class="page">
+    <div class="subpage-header">
+      <h2 class="subpage-title" id="detailsPageTitle">تفاصيل المنتج</h2>
+      <button type="button" class="btn-reset-filter" onclick="goBackFromPage()">رجوع</button>
+    </div>
+    <div class="details-card" id="productDetailsBody"></div>
+  </section>
 
   <!-- ==================== الصفحات الفرعية ==================== -->
   <section id="page-plants" class="page">
@@ -1325,17 +1392,6 @@
       </div>
     </div>
     <div id="alertsHistoryList"></div>
-  </div>
-</div>
-
-<!-- نافذة عرض تفاصيل المنتج -->
-<div class="modal-backdrop" id="productModal" onclick="closeModalById('productModal', event)">
-  <div class="modal-card" onclick="event.stopPropagation()">
-    <div class="modal-header">
-      <h3 id="modalTitle" style="font-size: 16px; font-weight: 800; color: var(--primary);"></h3>
-      <button class="modal-close" onclick="closeModalById('productModal')">✕</button>
-    </div>
-    <div id="modalBody" style="font-size: 13px; color: var(--text-main); line-height: 1.6;"></div>
   </div>
 </div>
 
@@ -1539,6 +1595,7 @@
   };
 
   let activePage = "home";
+  let previousPage = "home";
   let activeChipByPage = {};
   let currentBuyingItem = null;
   let userOrders = [];
@@ -1782,7 +1839,7 @@
           <div class="${item.isCommunity ? 'community-meta' : 'product-price'}">${item.priceText}</div>
           <div class="card-actions">
             ${canBuy ? `<button class="btn-buy" onclick="openBuyModal('${encoded}')">🛒 ${buyLabel}</button>` : ''}
-            <button class="btn-details" onclick="openProductModal('${encoded}')">
+            <button class="btn-details" onclick="openProductDetailsPage('${encoded}')">
               ${item.isCommunity ? 'اقرأ الموضوع' : 'عرض التفاصيل'}
             </button>
           </div>
@@ -1909,38 +1966,42 @@
     grid.innerHTML = items.map(item => buildProductCardHTML(item)).join("");
   }
 
-  function openProductModal(encodedItem) {
+  // ==================== صفحة تفاصيل المنتج ====================
+  function openProductDetailsPage(encodedItem) {
     const item = JSON.parse(decodeURIComponent(encodedItem));
-    document.getElementById("modalTitle").textContent = item.name;
+    document.getElementById("detailsPageTitle").textContent = item.name;
 
     let galleryHTML = "";
     if (item.images && item.images.length) {
-      galleryHTML = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">${item.images.map(im => `<img src="${im.dataUrl}" style="width:100%;height:75px;object-fit:cover;border-radius:8px;">`).join("")}</div>`;
+      galleryHTML = `<div class="details-gallery-grid">${item.images.map(im => `<img src="${im.dataUrl}" alt="${item.name}">`).join("")}</div>`;
     } else if (item.photo) {
-      galleryHTML = `<div style="margin-bottom:10px;border-radius:12px;overflow:hidden;"><img src="${item.photo}" alt="${item.name}" style="width:100%;height:170px;object-fit:cover;display:block;"></div>`;
+      galleryHTML = `<img src="${item.photo}" alt="${item.name}" class="details-hero-img" onerror="this.outerHTML='<div class=\\'details-icon-box\\'>${item.icon || getCategoryIcon(item.category)}</div>'">`;
     } else {
-      galleryHTML = `<div style="font-size:48px;text-align:center;padding:10px;background:#f8f9fa;border-radius:12px;margin-bottom:10px;">${item.icon || getCategoryIcon(item.category)}</div>`;
+      galleryHTML = `<div class="details-icon-box">${item.icon || getCategoryIcon(item.category)}</div>`;
     }
 
     const videoHTML = item.video
-      ? `<div style="margin-top:10px;"><div style="font-weight:700;margin-bottom:4px;">🎬 فيديو المنتج (${item.video.duration} ثانية):</div><video src="${item.video.url}" controls playsinline style="width:100%;border-radius:10px;max-height:200px;background:#000;"></video></div>`
+      ? `<div style="margin-top:12px;"><div style="font-weight:700;margin-bottom:6px;">🎬 فيديو المنتج (${item.video.duration} ثانية):</div><video src="${item.video.url}" controls playsinline style="width:100%;border-radius:12px;max-height:220px;background:#000;"></video></div>`
       : "";
 
+    const buyLabel = item.isAuction ? "زايد بـ π" : "شراء بـ π";
     const buyBtnHTML = !item.isCommunity
-      ? `<button class="btn-buy" style="width:100%;padding:10px;margin-top:12px;font-size:13px;" onclick="closeModalById('productModal'); openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛒 شراء بـ π (${item.priceText})</button>`
+      ? `<button type="button" class="btn-buy" style="width:100%;padding:11px;margin-top:14px;font-size:13.5px;" onclick="openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛒 ${buyLabel} (${item.priceText})</button>`
       : "";
 
-    document.getElementById("modalBody").innerHTML = `
+    document.getElementById("productDetailsBody").innerHTML = `
       ${galleryHTML}
-      <p style="margin-bottom:6px;"><strong>السعر:</strong> <span style="color:var(--secondary);font-weight:800;">${item.priceText}</span></p>
-      ${item.qty ? `<p style="margin-bottom:6px;"><strong>المتوفر:</strong> ${item.qty}</p>` : ""}
-      ${item.location ? `<p style="margin-bottom:6px;"><strong>الموقع الجغرافي:</strong> ${item.location}</p>` : ""}
-      ${item.chip ? `<p style="margin-bottom:6px;"><strong>القسم الفرعي:</strong> ${item.chip}</p>` : ""}
-      <p style="margin-top:8px;padding:10px;background:#f8f9fa;border-radius:10px;">${item.desc || "تفاصيل متوفرة لدى البائع."}</p>
+      <div class="details-meta-row"><strong>السعر:</strong> <span style="color:var(--secondary);font-weight:800;">${item.priceText}</span></div>
+      ${item.qty ? `<div class="details-meta-row"><strong>المتوفر:</strong> ${item.qty}</div>` : ""}
+      ${item.location ? `<div class="details-meta-row"><strong>الموقع الجغرافي:</strong> ${item.location}</div>` : ""}
+      ${item.chip ? `<div class="details-meta-row"><strong>القسم الفرعي:</strong> ${item.chip}</div>` : ""}
+      ${item.isAuction && item.timer ? `<div class="details-meta-row"><span class="auction-timer">⏳ ${item.timer}</span></div>` : ""}
+      <div class="details-desc-box">${item.desc || "تفاصيل متوفرة لدى البائع."}</div>
       ${videoHTML}
       ${buyBtnHTML}
     `;
-    document.getElementById("productModal").classList.add("open");
+
+    navigateTo("product-details");
   }
 
   function openBuyModal(encodedItem) {
@@ -2282,6 +2343,9 @@
   }
 
   function navigateTo(pageKey) {
+    if (pageKey !== activePage) {
+      previousPage = activePage;
+    }
     activePage = pageKey;
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
     document.getElementById(`page-${pageKey}`).classList.add("active");
@@ -2293,10 +2357,18 @@
 
     if (pageKey === "home") {
       applyFilters();
-    } else if (pageKey !== "merchant") {
+    } else if (pageKey !== "merchant" && pageKey !== "product-details") {
       initSubpage(pageKey);
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function goBackFromPage() {
+    if (activePage === "product-details" && previousPage && previousPage !== "product-details") {
+      navigateTo(previousPage);
+    } else {
+      navigateTo("home");
+    }
   }
 
   updateAlertsBadges();
