@@ -1289,7 +1289,7 @@
       <button class="modal-close" onclick="closeModalById('buyModal')">✕</button>
     </div>
     <div class="escrow-banner">
-      يُحفظ المبلغ في ضمان Escrow بعد تأكيد الدفع، ولا يُحرَّر للتاجر إلا بعد تأكيد استلامك للطلب من «طلباتي».
+      يُحفظ المبلغ في ضمان Escrow بعد تأكيد الدفع، ولا يُحرَّر للتاجر إلا بعد مطابقة كود التسليم عند الاستلام.
     </div>
     <form id="buyForm" onsubmit="confirmPurchaseWithPi(event)">
       <div class="order-summary-box" id="buySummary"></div>
@@ -1320,6 +1320,29 @@
       <button class="modal-close" onclick="closeModalById('ordersModal')">✕</button>
     </div>
     <div id="ordersListBody" style="font-size: 12.5px; color: var(--text-main);"></div>
+  </div>
+</div>
+
+<!-- نافذة التحقق من كود التسليم قبل تحرير Escrow -->
+<div class="modal-backdrop" id="deliveryVerifyModal" onclick="closeModalById('deliveryVerifyModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 style="font-size: 15.5px; font-weight: 800; color: var(--secondary-dark);">🔐 تأكيد الاستلام بكود التسليم</h3>
+      <button class="modal-close" onclick="closeModalById('deliveryVerifyModal')">✕</button>
+    </div>
+    <div class="escrow-banner" id="deliveryVerifyInfo">
+      أدخل كود التسليم الخاص بالطلب لمطابقته قبل تحرير المبلغ من Escrow.
+    </div>
+    <form id="deliveryVerifyForm" onsubmit="submitDeliveryCodeVerification(event)">
+      <div class="form-group">
+        <label class="form-label" for="deliveryCodeInput"><span>كود التسليم *</span></label>
+        <input type="text" id="deliveryCodeInput" class="form-control" placeholder="مثال: RCV-123456" style="direction:ltr;text-align:center;font-weight:800;letter-spacing:1px;" required>
+        <div class="error-msg" id="deliveryCodeError"></div>
+      </div>
+      <button type="submit" class="btn-submit" style="padding:10px;font-size:13.5px;">
+        ✅ مطابقة الكود وتحرير Escrow
+      </button>
+    </form>
   </div>
 </div>
 
@@ -1486,6 +1509,7 @@
   let activePage = "home";
   let activeChipByPage = {};
   let currentBuyingItem = null;
+  let pendingDeliveryOrderId = null;
   let userOrders = [];
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
@@ -1888,7 +1912,7 @@
       <div><strong>المنتج:</strong> ${currentBuyingItem.name}</div>
       <div><strong>سعر الوحدة:</strong> ${currentBuyingItem.priceText}</div>
       <div><strong>الموقع:</strong> ${currentBuyingItem.location || "غير محدد"}</div>
-      <div style="font-size:11px;color:var(--primary);margin-top:3px;"><strong>الشبكة والحماية:</strong> Pi Testnet + Escrow حتى تأكيد الاستلام</div>
+      <div style="font-size:11px;color:var(--primary);margin-top:3px;"><strong>الشبكة والحماية:</strong> Pi Testnet + Escrow حتى مطابقة كود التسليم</div>
     `;
     updateBuyTotal();
     document.getElementById("buyModal").classList.add("open");
@@ -1930,7 +1954,7 @@
         }
       });
 
-      const { orderId } = recordEscrowOrder({
+      const { orderId, deliveryCode } = recordEscrowOrder({
         txId: txHashOrId,
         productName: currentBuyingItem.name,
         qty,
@@ -1941,7 +1965,7 @@
 
       document.getElementById("buyForm").reset();
       closeModalById("buyModal");
-      alert(`تم حجز (${totalLabel}) بنظام Escrow للطلب (${orderId})! يمكنك تأكيد الاستلام من «طلباتي».`);
+      alert(`تم حجز (${totalLabel}) بنظام Escrow للطلب (${orderId}). كود التسليم: ${deliveryCode}`);
     } catch (err) {
       if (err?.message !== "CANCELLED") {
         alert(err?.message || "تعذر إتمام الدفع أو تأكيد السيرفر في Pi Testnet.");
@@ -1952,16 +1976,48 @@
     }
   }
 
-  function confirmOrderDelivery(orderId) {
+  function openDeliveryVerifyModal(orderId) {
     const order = userOrders.find(o => o.id === orderId);
     if (!order || order.escrowStatus === "RELEASED") return;
 
+    pendingDeliveryOrderId = orderId;
+    document.getElementById("deliveryCodeInput").value = "";
+    document.getElementById("deliveryCodeError").textContent = "";
+    document.getElementById("deliveryVerifyInfo").innerHTML =
+      `الطلب <strong>${order.id}</strong> (${order.productName}) بقيمة <strong>${order.totalText}</strong>. أدخل كود التسليم الصحيح لتحرير المبلغ من Escrow.`;
+    document.getElementById("deliveryVerifyModal").classList.add("open");
+    setTimeout(() => document.getElementById("deliveryCodeInput").focus(), 50);
+  }
+
+  function submitDeliveryCodeVerification(event) {
+    event.preventDefault();
+    if (!pendingDeliveryOrderId) return;
+
+    const order = userOrders.find(o => o.id === pendingDeliveryOrderId);
+    const errorEl = document.getElementById("deliveryCodeError");
+    const enteredCode = document.getElementById("deliveryCodeInput").value.trim().toUpperCase();
+
+    if (!order || order.escrowStatus === "RELEASED") {
+      closeModalById("deliveryVerifyModal");
+      return;
+    }
+
+    if (enteredCode !== String(order.deliveryCode).toUpperCase()) {
+      errorEl.textContent = "كود التسليم غير مطابق! لن يتم تحرير Escrow قبل مطابقة الكود الصحيح.";
+      writeLog(`Delivery code mismatch for ${order.id} (entered: ${enteredCode || "empty"})`);
+      return;
+    }
+
     order.escrowStatus = "RELEASED";
     order.releasedAt = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+    order.verifiedCode = enteredCode;
+    pendingDeliveryOrderId = null;
+
     updateEscrowSummaryStats();
     renderOrdersModalContent();
-    writeLog(`Escrow RELEASED for ${order.id} | amount: ${order.totalText}`);
-    alert(`تم تأكيد استلام الطلب (${order.id}) وتحرير (${order.totalText}) من Escrow للتاجر.`);
+    closeModalById("deliveryVerifyModal");
+    writeLog(`Escrow RELEASED after code match (${enteredCode}) for ${order.id}`);
+    alert(`تمت مطابقة كود التسليم بنجاح وتحرير (${order.totalText}) من Escrow للطلب (${order.id}).`);
   }
 
   function openOrderDispute(orderId) {
@@ -1996,15 +2052,15 @@
       const actionsHTML = o.escrowStatus !== "RELEASED"
         ? `
           <div class="order-actions-row">
-            <button type="button" class="btn-confirm-delivery" onclick="confirmOrderDelivery('${o.id}')">
-              ✅ تأكيد الاستلام وتحرير Escrow
+            <button type="button" class="btn-confirm-delivery" onclick="openDeliveryVerifyModal('${o.id}')">
+              🔐 تأكيد الاستلام بكود التسليم
             </button>
             <button type="button" class="btn-dispute" onclick="openOrderDispute('${o.id}')">
               ⚠️ نزاع
             </button>
           </div>
         `
-        : `<div style="font-size:10.5px;color:var(--secondary-dark);font-weight:700;margin-top:6px;">تم التحرير الساعة ${o.releasedAt || o.time}</div>`;
+        : `<div style="font-size:10.5px;color:var(--secondary-dark);font-weight:700;margin-top:6px;">تم التحرير بالكود ${o.verifiedCode || o.deliveryCode} الساعة ${o.releasedAt || o.time}</div>`;
 
       return `
         <div class="order-item-row">
@@ -2036,6 +2092,9 @@
   function closeModalById(modalId, event) {
     if (!event || event.target.id === modalId) {
       document.getElementById(modalId).classList.remove("open");
+      if (modalId === "deliveryVerifyModal") {
+        pendingDeliveryOrderId = null;
+      }
     }
   }
 
