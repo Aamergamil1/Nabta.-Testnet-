@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nabta Afro - سوق زراعي متكامل (Testnet + Escrow)</title>
+  <title>Nabta Afro - سوق زراعي متكامل (Testnet + Escrow + Clear Read Alerts)</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <!-- Pi Network SDK (Testnet Sandbox) -->
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
@@ -46,6 +46,79 @@
       padding-bottom: 84px;
       box-shadow: 0 0 25px rgba(0, 0, 0, 0.12);
       overflow-x: hidden;
+    }
+
+    /* بانر التنبيه الفوري للشحن والرسائل */
+    .live-alert-toast {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-140%);
+      width: calc(100% - 24px);
+      max-width: 416px;
+      background: #1e1028;
+      color: #ffffff;
+      border: 1.5px solid #b57edc;
+      border-radius: 14px;
+      padding: 10px 12px;
+      z-index: 350;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .live-alert-toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .live-alert-text {
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    .live-alert-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .live-alert-open-btn {
+      background: var(--secondary);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 4px 9px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .live-alert-dismiss {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      width: 24px;
+      height: 24px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .alert-pill-badge {
+      background: #e74c3c;
+      color: #fff;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      margin-right: 4px;
     }
 
     /* 1. الهيكل العلوي */
@@ -115,6 +188,21 @@
       align-items: center;
     }
 
+    .alerts-history-btn {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: 1px solid #cfaee6;
+      border-radius: 12px;
+      padding: 4px 9px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
     .pi-connect-btn {
       background: var(--primary);
       color: #fff;
@@ -137,6 +225,96 @@
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    /* سجل التنبيهات داخل النافذة */
+    .alerts-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .alerts-toolbar-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-mark-all-read {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 5px 9px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-mark-all-read:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-clear-read {
+      background: #fff;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      border-radius: 9px;
+      padding: 5px 9px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-clear-read:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .alert-history-item {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .alert-history-item.unread {
+      background: #fdf8ff;
+      border-color: #cfaee6;
+    }
+
+    .alert-history-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+
+    .alert-history-meta {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .unread-dot-tag {
+      background: #e74c3c;
+      color: #fff;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 9.5px;
+      font-weight: 800;
     }
 
     /* صندوق اللوج المباشر للاختبار */
@@ -965,6 +1143,11 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.03);
     }
 
+    .order-item-row.has-alert {
+      border-color: #e67e22;
+      box-shadow: 0 0 0 2px rgba(230, 126, 34, 0.16);
+    }
+
     .escrow-status {
       display: inline-block;
       padding: 2px 8px;
@@ -1010,6 +1193,18 @@
       display: flex;
       gap: 6px;
       margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-chat-order {
+      background: #f3eaf8;
+      color: var(--primary-dark);
+      border: 1px solid #cfaee6;
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .btn-confirm-delivery {
@@ -1033,6 +1228,95 @@
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
+    }
+
+    /* نافذة المحادثة المباشرة حول الطلب والشحن */
+    .chat-messages-box {
+      background: #f8f9fa;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px;
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .chat-bubble {
+      max-width: 86%;
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      border: 1px solid #e5e7eb;
+    }
+
+    .chat-bubble.buyer {
+      align-self: flex-start;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .chat-bubble.merchant {
+      align-self: flex-end;
+      background: #f3eaf8;
+      color: var(--primary-dark);
+      border-color: #dcc4ec;
+    }
+
+    .chat-meta {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quick-replies-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .quick-replies-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .quick-reply-chip {
+      flex: 0 0 auto;
+      background: #f1f3f5;
+      color: var(--text-main);
+      border: 1px solid #dfe3e8;
+      border-radius: 14px;
+      padding: 4px 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-send-chat {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     /* شريط التنقل السفلي الثابت */
@@ -1073,18 +1357,32 @@
 </head>
 <body>
 
+<!-- بانر التنبيه الفوري عند تغيير حالة الشحن أو وصول رسالة جديدة -->
+<div id="liveAlertToast" class="live-alert-toast" role="status" aria-live="polite">
+  <div id="liveAlertText" class="live-alert-text"></div>
+  <div class="live-alert-actions">
+    <button type="button" id="liveAlertOpenBtn" class="live-alert-open-btn">عرض</button>
+    <button type="button" class="live-alert-dismiss" onclick="dismissLiveAlert()" aria-label="إغلاق التنبيه">✕</button>
+  </div>
+</div>
+
 <div class="app-container">
   <!-- 1. الهيكل العلوي الثابت -->
   <header class="top-header">
     <button class="back-btn" id="backBtn" onclick="navigateTo('home')">← عودة</button>
     <div class="logo">Nabta Afro</div>
-    <button class="orders-badge" id="ordersBadgeBtn" onclick="openOrdersModal()">🛡️ طلباتي (<span id="ordersCount">0</span>)</button>
+    <button class="orders-badge" id="ordersBadgeBtn" onclick="openOrdersModal()">
+      🛡️ طلباتي (<span id="ordersCount">0</span>)<span id="headerAlertsBadge" class="alert-pill-badge" style="display:none;">0</span>
+    </button>
   </header>
 
   <!-- شريط حالة محفظة Pi Testnet واختبار الدفع السريع -->
   <div class="pi-wallet-bar">
     <span id="piWalletStatus">🧪 Testnet: غير متصل</span>
     <div class="pi-bar-actions">
+      <button type="button" class="alerts-history-btn" id="alertsHistoryBtn" onclick="openAlertsHistoryModal()">
+        🔔 التنبيهات<span id="barAlertsBadge" class="alert-pill-badge" style="display:none;">0</span>
+      </button>
       <button type="button" class="pi-quick-test-btn" id="quickTestBtn" onclick="runQuickTestPayment()">⚡ 0.01 Pi</button>
       <button type="button" class="pi-connect-btn" id="piConnectBtn" onclick="connectPiTestnet()">ربط Pi</button>
     </div>
@@ -1264,6 +1562,7 @@
       <button type="button" class="merchant-tab-btn" id="tabBtnIncoming" onclick="switchMerchantTab('incoming')">
         <span>📦 الطلبات الواردة</span>
         <span class="merchant-tab-count" id="incomingOrdersCount">0</span>
+        <span id="merchantAlertsBadge" class="alert-pill-badge" style="display:none;">0</span>
       </button>
     </div>
 
@@ -1365,7 +1664,7 @@
     <div id="merchantTabIncoming" class="merchant-panel">
       <div class="incoming-orders-list">
         <div class="escrow-banner">
-          حدّث حالة الشحن والتسليم لكل طلب وارد. يُحرَّر مبلغ Escrow نهائياً عندما يؤكد المشتري الاستلام بكود التسليم.
+          حدّث حالة الشحن وتواصل مباشرة مع المشتري حول الطلب والتسليم. يُحرَّر Escrow بعد مطابقة كود التسليم.
         </div>
         <div id="incomingOrdersBody"></div>
       </div>
@@ -1392,6 +1691,28 @@
   </nav>
 </div>
 
+<!-- نافذة سجل التنبيهات السابقة -->
+<div class="modal-backdrop" id="alertsHistoryModal" onclick="closeModalById('alertsHistoryModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 style="font-size: 16px; font-weight: 800; color: var(--primary);">🔔 سجل التنبيهات</h3>
+      <button class="modal-close" onclick="closeModalById('alertsHistoryModal')">✕</button>
+    </div>
+    <div class="alerts-toolbar">
+      <span id="alertsUnreadSummary" style="font-size: 11px; font-weight: 700; color: var(--text-muted);">غير مقروء: 0</span>
+      <div class="alerts-toolbar-actions">
+        <button type="button" class="btn-mark-all-read" id="markAllReadBtn" onclick="markAllAlertsAsRead()">
+          ✓ تعليم الكل كمقروء
+        </button>
+        <button type="button" class="btn-clear-read" id="clearReadBtn" onclick="clearReadAlerts()">
+          🗑️ مسح المقروءة
+        </button>
+      </div>
+    </div>
+    <div id="alertsHistoryList"></div>
+  </div>
+</div>
+
 <!-- نافذة عرض تفاصيل المنتج -->
 <div class="modal-backdrop" id="productModal" onclick="closeModalById('productModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
@@ -1407,4 +1728,1501 @@
 <div class="modal-backdrop" id="buyModal" onclick="closeModalById('buyModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
-      <h3 style="font-size: 15
+      <h3 style="font-size: 15.5px; font-weight: 800; color: var(--secondary);">🛡️ الدفع عبر Escrow (Pi Testnet)</h3>
+      <button class="modal-close" onclick="closeModalById('buyModal')">✕</button>
+    </div>
+    <div class="escrow-banner">
+      يُحفظ المبلغ في ضمان Escrow بعد تأكيد الدفع، ولا يُحرَّر للتاجر إلا بعد مطابقة كود التسليم عند الاستلام.
+    </div>
+    <form id="buyForm" onsubmit="confirmPurchaseWithPi(event)">
+      <div class="order-summary-box" id="buySummary"></div>
+      <div class="form-group">
+        <label class="form-label" for="buyQty"><span>الكمية المطلوبة *</span></label>
+        <input type="number" id="buyQty" class="form-control" min="1" value="1" oninput="updateBuyTotal()" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="buyAddress"><span>عنوان التسليم *</span></label>
+        <input type="text" id="buyAddress" class="form-control" placeholder="مثال: مساكن دهشور، حدائق أكتوبر" required>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;margin-bottom:12px;">
+        <span>الإجمالي المستحق (Testnet):</span>
+        <span style="color:var(--secondary);" id="buyTotalPrice">0 Test π</span>
+      </div>
+      <button type="submit" id="piPaySubmitBtn" class="btn-buy" style="width:100%;padding:10px;font-size:13px;">
+        🛡️ دفع وحجز في Escrow (Pi Testnet)
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- نافذة سجل الطلبات وإدارة Escrow -->
+<div class="modal-backdrop" id="ordersModal" onclick="closeModalById('ordersModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 style="font-size: 16px; font-weight: 800; color: var(--primary);">🛡️ مشتريات Testnet ونظام Escrow</h3>
+      <button class="modal-close" onclick="closeModalById('ordersModal')">✕</button>
+    </div>
+    <div id="ordersListBody" style="font-size: 12.5px; color: var(--text-main);"></div>
+  </div>
+</div>
+
+<!-- نافذة التحقق من كود التسليم قبل تحرير Escrow -->
+<div class="modal-backdrop" id="deliveryVerifyModal" onclick="closeModalById('deliveryVerifyModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 style="font-size: 15.5px; font-weight: 800; color: var(--secondary-dark);">🔐 تأكيد الاستلام بكود التسليم</h3>
+      <button class="modal-close" onclick="closeModalById('deliveryVerifyModal')">✕</button>
+    </div>
+    <div class="escrow-banner" id="deliveryVerifyInfo">
+      أدخل كود التسليم الخاص بالطلب لمطابقته قبل تحرير المبلغ من Escrow.
+    </div>
+    <form id="deliveryVerifyForm" onsubmit="submitDeliveryCodeVerification(event)">
+      <div class="form-group">
+        <label class="form-label" for="deliveryCodeInput"><span>كود التسليم *</span></label>
+        <input type="text" id="deliveryCodeInput" class="form-control" placeholder="مثال: RCV-123456" style="direction:ltr;text-align:center;font-weight:800;letter-spacing:1px;" required>
+        <div class="error-msg" id="deliveryCodeError"></div>
+      </div>
+      <button type="submit" class="btn-submit" style="padding:10px;font-size:13.5px;">
+        ✅ مطابقة الكود وتحرير Escrow
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- نافذة المحادثة المباشرة بين المشتري والتاجر حول الطلب والشحن -->
+<div class="modal-backdrop" id="orderChatModal" onclick="closeModalById('orderChatModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="chatModalTitle" style="font-size: 15px; font-weight: 800; color: var(--primary);">💬 محادثة الطلب والشحن</h3>
+      <button class="modal-close" onclick="closeModalById('orderChatModal')">✕</button>
+    </div>
+    <div class="escrow-banner" id="chatOrderContext" style="margin-bottom:8px;"></div>
+
+    <div class="form-group" style="margin-bottom:8px;">
+      <label class="form-label" for="chatSenderRole"><span>الإرسال بصفتك:</span></label>
+      <select id="chatSenderRole" class="form-control" style="padding:6px 10px;font-size:12px;" onchange="renderQuickReplies()">
+        <option value="buyer">🛒 المشتري</option>
+        <option value="merchant">🏪 التاجر</option>
+      </select>
+    </div>
+
+    <div class="quick-replies-row" id="quickRepliesRow"></div>
+    <div class="chat-messages-box" id="chatMessagesBox"></div>
+
+    <form class="chat-input-row" onsubmit="handleSendOrderMessage(event)">
+      <input type="text" id="chatMessageInput" class="form-control" placeholder="اكتب رسالتك حول الشحن أو التسليم..." required>
+      <button type="submit" class="btn-send-chat">إرسال</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  let catalogItems = [
+    {
+      id: 101,
+      name: "فول سوداني نقاوة محمص",
+      priceNum: 12.5,
+      priceText: "12.5 Test π",
+      category: "plants",
+      chip: "البذور والحبوب",
+      qty: "100 كجم",
+      location: "حدائق أكتوبر",
+      desc: "فول سوداني نقاوة ممتازة مفروز بعناية وجاهز للشحن.",
+      photo: "https://images.unsplash.com/photo-1589927986089-35812388d1f4?auto=format&fit=crop&w=600&q=75",
+      images: [],
+      video: null
+    },
+    {
+      id: 102,
+      name: "طماطم مزرعة طازجة",
+      priceNum: 4.5,
+      priceText: "4.5 Test π",
+      category: "plants",
+      chip: "الفواكه والخضروات",
+      qty: "50 كجم",
+      location: "الفيوم",
+      desc: "محصول طماطم مزرعة طازج عالي الجودة.",
+      photo: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=600&q=75",
+      images: [],
+      video: null
+    },
+    {
+      id: 201,
+      name: "أبقار ومواشي مرعى طبيعي",
+      priceNum: 450,
+      priceText: "450 Test π",
+      category: "animals",
+      chip: "الماشية (أبقار، أغنام)",
+      qty: "3 رؤوس",
+      location: "الجيزة",
+      desc: "مواشي بصحة ممتازة وتغذية طبيعية من المزرعة.",
+      photo: "https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=600&q=75",
+      images: [],
+      video: null
+    },
+    {
+      id: 202,
+      name: "عسل نحل طبيعي من المزرعة",
+      priceNum: 18,
+      priceText: "18 Test π",
+      category: "animals",
+      chip: "المنتجات الحيوانية",
+      qty: "20 عبوة",
+      location: "حدائق أكتوبر",
+      desc: "عسل طبيعي نقي معبأ حديثاً من المناحل.",
+      photo: "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=600&q=75",
+      images: [],
+      video: null
+    },
+    {
+      id: 301,
+      name: "منظومة ري بالتنقيط للمزارع",
+      priceNum: 35,
+      priceText: "35 Test π",
+      category: "inputs",
+      chip: "معدات الري",
+      qty: "12 طقم",
+      location: "النوبارية",
+      desc: "معدات ري موفرة للمياه لتوزيع منتظم على المحاصيل.",
+      photo: "https://images.unsplash.com/photo-1563514227147-6d2ff665a6a0?auto=format&fit=crop&w=600&q=75",
+      images: [],
+      video: null
+    },
+    {
+      id: 302,
+      name: "تربة زراعية وأسمدة عضوية",
+      priceNum: 9.5,
+      priceText: "9.5 Test π",
+      category: "inputs",
+      chip: "الأسمدة والمبيدات",
+      qty: "30 كيس",
+      location: "حدائق أكتوبر",
+      desc: "تربة غنية بالمواد العضوية لتعزيز نمو الجذور.",
+      photo: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=600&q=75",
+      images: [],
+      video: null
+    },
+    {
+      id: 401,
+      name: "مزاد محصول حبوب موسمي",
+      priceNum: 850,
+      priceText: "850 Test π",
+      category: "auctions",
+      chip: "المزادات الحية النشطة",
+      timer: "متبقي: 01:40:15",
+      qty: "2 طن",
+      location: "الخرطوم",
+      desc: "مزاد مباشر على محصول حبوب مفروز وجاهز للتسليم.",
+      photo: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=600&q=75",
+      isAuction: true
+    },
+    {
+      id: 501,
+      name: "تأجير جرار ومعدات حرث زراعي",
+      priceNum: 40,
+      priceText: "40 Test π / يوم",
+      category: "services",
+      chip: "تأجير المعدات",
+      qty: "متاح يومياً",
+      location: "الجيزة",
+      desc: "خدمة حرث وتجهيز الأراضي الزراعية بمعدات حديثة.",
+      photo: "https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?auto=format&fit=crop&w=600&q=75",
+      images: [],
+      video: null
+    },
+    {
+      id: 502,
+      name: "نقل وشحن محاصيل زراعية",
+      priceNum: 55,
+      priceText: "55 Test π / رحلة",
+      category: "services",
+      chip: "النقل والشحن الزراعي",
+      qty: "متاح",
+      location: "حدائق أكتوبر",
+      desc: "نقل آمن وسريع للمنتجات الزراعية إلى الأسواق.",
+      photo: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=75",
+      images: [],
+      video: null
+    },
+    {
+      id: 601,
+      name: "أفضل موعد لزراعة القمح هذا الموسم؟",
+      priceNum: 0,
+      priceText: "34 مشاركة",
+      category: "community",
+      chip: "مناقشات المزارعين",
+      location: "مجتمع Nabta Afro",
+      desc: "شاركونا تجاربكم حول مواعيد الزراعة والري.",
+      icon: "💬",
+      isCommunity: true
+    }
+  ];
+
+  const subpagesChips = {
+    plants: ["البذور والحبوب", "الفواكه والخضروات", "النباتات الطبية", "مشاتل وأشجار"],
+    animals: ["الماشية (أبقار، أغنام)", "الدواجن", "المنتجات الحيوانية", "خدمات بيطرية"],
+    inputs: ["الأسمدة والمبيدات", "معدات الري", "الأدوات الزراعية", "تقنيات الزراعة"],
+    auctions: ["المزادات الحية النشطة", "المزادات القادمة", "المزادات المنتهية"],
+    services: ["النقل والشحن الزراعي", "الاستشارات والمهندسين", "تأجير المعدات", "التخزين والتبريد"],
+    community: ["مناقشات المزارعين", "تجارب وقصص نجاح", "أسعار السوق اليوم", "التعاونيات والمبادرات"]
+  };
+
+  const categoryNamesAr = {
+    all: "كل المنتجات",
+    plants: "النباتات 🌱",
+    animals: "الحيوانات 🐄",
+    inputs: "المدخلات 💧",
+    auctions: "المزادات 📣",
+    services: "الخدمات 🛠️"
+  };
+
+  const shippingStatusLabel = {
+    PREPARING: "قيد التجهيز",
+    SHIPPING: "جاري الشحن",
+    DELIVERED: "تم التسليم للمشتري"
+  };
+
+  const quickRepliesByRole = {
+    buyer: [
+      "متى موعد شحن الطلب؟",
+      "وصلت الشحنة وسأطابق كود التسليم",
+      "هل يمكن تأكيد العنوان مع المندوب؟"
+    ],
+    merchant: [
+      "تم تجهيز الطلب وجاهز للشحن",
+      "الشحنة خرجت وفي طريقها إليك",
+      "يرجى مراجعة كود التسليم عند الاستلام"
+    ]
+  };
+
+  let activePage = "home";
+  let activeChipByPage = {};
+  let activeMerchantTab = "publish";
+  let currentBuyingItem = null;
+  let pendingDeliveryOrderId = null;
+  let activeChatOrderId = null;
+  let alertHideTimer = null;
+  let userOrders = [];
+  let alertsHistory = [];
+  let piAuthenticatedUser = null;
+  let piHasPaymentsScope = false;
+
+  const logBox = document.getElementById("logBox");
+
+  function writeLog(msg) {
+    if (!logBox) return;
+    logBox.textContent += "\n" + msg;
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+
+  function clearTestLog() {
+    if (logBox) {
+      logBox.textContent = "Log cleared. Ready for Pi Testnet + Escrow...";
+    }
+  }
+
+  function getNowTimeAr() {
+    return new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function triggerOrderAlert({ orderId, text, actionType = "chat", role = "buyer" }) {
+    const order = userOrders.find(o => o.id === orderId);
+    if (order) {
+      order.unreadAlerts = (order.unreadAlerts || 0) + 1;
+      order.lastAlertText = text;
+    }
+
+    const alertEntry = {
+      id: "ALR-" + String(Date.now()) + "-" + Math.floor(Math.random() * 100),
+      orderId,
+      text,
+      time: getNowTimeAr(),
+      read: false,
+      actionType,
+      role
+    };
+    alertsHistory.unshift(alertEntry);
+
+    updateAlertBadges();
+    if (document.getElementById("alertsHistoryModal").classList.contains("open")) {
+      renderAlertsHistoryModal();
+    }
+
+    const toast = document.getElementById("liveAlertToast");
+    const textEl = document.getElementById("liveAlertText");
+    const openBtn = document.getElementById("liveAlertOpenBtn");
+
+    textEl.textContent = text;
+    openBtn.onclick = () => {
+      dismissLiveAlert();
+      alertEntry.read = true;
+      if (order) {
+        order.unreadAlerts = 0;
+      }
+      updateAlertBadges();
+      if (actionType === "chat") {
+        openOrderChat(orderId, role);
+      } else if (actionType === "merchant") {
+        navigateTo("merchant");
+        switchMerchantTab("incoming");
+      } else {
+        openOrdersModal();
+      }
+    };
+
+    toast.classList.add("show");
+    if (alertHideTimer) clearTimeout(alertHideTimer);
+    alertHideTimer = setTimeout(() => {
+      dismissLiveAlert();
+    }, 5500);
+  }
+
+  function dismissLiveAlert() {
+    const toast = document.getElementById("liveAlertToast");
+    if (toast) toast.classList.remove("show");
+  }
+
+  function clearOrderAlerts(orderId) {
+    const order = userOrders.find(o => o.id === orderId);
+    if (order) {
+      order.unreadAlerts = 0;
+    }
+    alertsHistory.forEach(a => {
+      if (a.orderId === orderId) a.read = true;
+    });
+    updateAlertBadges();
+  }
+
+  function markAllAlertsAsRead() {
+    alertsHistory.forEach(a => { a.read = true; });
+    userOrders.forEach(o => { o.unreadAlerts = 0; });
+    updateAlertBadges();
+    renderAlertsHistoryModal();
+    if (document.getElementById("ordersModal").classList.contains("open")) {
+      renderOrdersModalContent();
+    }
+    if (activeMerchantTab === "incoming") {
+      renderIncomingMerchantOrders();
+    }
+  }
+
+  function clearReadAlerts() {
+    const beforeLen = alertsHistory.length;
+    alertsHistory = alertsHistory.filter(a => !a.read);
+    const removedCount = beforeLen - alertsHistory.length;
+    if (removedCount <= 0) return;
+
+    updateAlertBadges();
+    renderAlertsHistoryModal();
+    writeLog(`Cleared ${removedCount} read alert(s) from history.`);
+  }
+
+  function updateAlertBadges() {
+    const unreadAlerts = alertsHistory.filter(a => !a.read).length;
+    const headerBadge = document.getElementById("headerAlertsBadge");
+    const merchantBadge = document.getElementById("merchantAlertsBadge");
+    const barBadge = document.getElementById("barAlertsBadge");
+
+    if (unreadAlerts > 0) {
+      headerBadge.textContent = unreadAlerts;
+      headerBadge.style.display = "inline-block";
+      merchantBadge.textContent = unreadAlerts;
+      merchantBadge.style.display = "inline-block";
+      barBadge.textContent = unreadAlerts;
+      barBadge.style.display = "inline-block";
+    } else {
+      headerBadge.style.display = "none";
+      merchantBadge.style.display = "none";
+      barBadge.style.display = "none";
+    }
+  }
+
+  function openAlertsHistoryModal() {
+    renderAlertsHistoryModal();
+    document.getElementById("alertsHistoryModal").classList.add("open");
+  }
+
+  function openAlertTarget(alertId) {
+    const entry = alertsHistory.find(a => a.id === alertId);
+    if (!entry) return;
+    entry.read = true;
+    const order = userOrders.find(o => o.id === entry.orderId);
+    if (order) {
+      order.unreadAlerts = Math.max(0, (order.unreadAlerts || 0) - 1);
+    }
+    updateAlertBadges();
+    closeModalById("alertsHistoryModal");
+
+    if (entry.actionType === "chat") {
+      openOrderChat(entry.orderId, entry.role || "buyer");
+    } else if (entry.actionType === "merchant") {
+      navigateTo("merchant");
+      switchMerchantTab("incoming");
+    } else {
+      openOrdersModal();
+    }
+  }
+
+  function renderAlertsHistoryModal() {
+    const listEl = document.getElementById("alertsHistoryList");
+    const summaryEl = document.getElementById("alertsUnreadSummary");
+    const markAllBtn = document.getElementById("markAllReadBtn");
+    const clearReadBtn = document.getElementById("clearReadBtn");
+    const unreadCount = alertsHistory.filter(a => !a.read).length;
+    const readCount = alertsHistory.filter(a => a.read).length;
+
+    summaryEl.textContent = `غير مقروء: ${unreadCount} من ${alertsHistory.length}`;
+    markAllBtn.disabled = unreadCount === 0;
+    clearReadBtn.disabled = readCount === 0;
+
+    if (!alertsHistory.length) {
+      listEl.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:12.5px;">لا توجد تنبيهات مسجلة حالياً. ستظهر هنا تنبيهات تحديث الشحن والرسائل الجديدة.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = alertsHistory.map(a => `
+      <div class="alert-history-item ${a.read ? '' : 'unread'}">
+        <div style="flex:1;">
+          <div class="alert-history-text">${a.text}</div>
+          <div class="alert-history-meta">
+            <span>${a.orderId} • ${a.time}</span>
+            ${a.read ? '' : `<span class="unread-dot-tag">جديد</span>`}
+          </div>
+        </div>
+        <button type="button" class="live-alert-open-btn" onclick="openAlertTarget('${a.id}')">فتح</button>
+      </div>
+    `).join("");
+  }
+
+  function openOrderChat(orderId, defaultRole = "buyer") {
+    const order = userOrders.find(o => o.id === orderId);
+    if (!order) return;
+
+    if (!Array.isArray(order.messages)) {
+      order.messages = [];
+    }
+
+    clearOrderAlerts(orderId);
+    activeChatOrderId = orderId;
+    document.getElementById("chatModalTitle").textContent = `💬 محادثة الطلب ${order.id}`;
+    document.getElementById("chatOrderContext").innerHTML =
+      `<strong>${order.productName}</strong> • الحالة: <strong>${shippingStatusLabel[order.shippingStatus || "PREPARING"]}</strong> • العنوان: ${order.address}`;
+
+    const roleSelect = document.getElementById("chatSenderRole");
+    roleSelect.value = defaultRole;
+    renderQuickReplies();
+    renderChatMessages(order);
+
+    if (document.getElementById("ordersModal").classList.contains("open")) {
+      renderOrdersModalContent();
+    }
+    if (activeMerchantTab === "incoming") {
+      renderIncomingMerchantOrders();
+    }
+
+    document.getElementById("orderChatModal").classList.add("open");
+    setTimeout(() => document.getElementById("chatMessageInput").focus(), 50);
+  }
+
+  function renderQuickReplies() {
+    const role = document.getElementById("chatSenderRole").value || "buyer";
+    const replies = quickRepliesByRole[role] || [];
+    const row = document.getElementById("quickRepliesRow");
+    row.innerHTML = replies.map(txt => `
+      <button type="button" class="quick-reply-chip" onclick="sendChatText(${JSON.stringify(txt)})">${txt}</button>
+    `).join("");
+  }
+
+  function renderChatMessages(order) {
+    const box = document.getElementById("chatMessagesBox");
+    const msgs = order.messages || [];
+
+    if (!msgs.length) {
+      box.innerHTML = `<div style="text-align:center;padding:16px;font-size:11.5px;color:var(--text-muted);">ابدأ المحادثة مع الطرف الآخر حول الشحن أو الاستلام.</div>`;
+      return;
+    }
+
+    box.innerHTML = msgs.map(m => {
+      const roleClass = m.role === "merchant" ? "merchant" : "buyer";
+      const senderLabel = m.role === "merchant" ? "🏪 التاجر" : "🛒 المشتري";
+      return `
+        <div class="chat-bubble ${roleClass}">
+          <div class="chat-meta">
+            <span>${senderLabel}</span>
+            <span>${m.time}</span>
+          </div>
+          <div>${m.text}</div>
+        </div>
+      `;
+    }).join("");
+
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function sendChatText(rawText) {
+    if (!activeChatOrderId) return;
+    const text = String(rawText || "").trim();
+    if (!text) return;
+
+    const order = userOrders.find(o => o.id === activeChatOrderId);
+    if (!order) return;
+
+    const role = document.getElementById("chatSenderRole").value || "buyer";
+    const nowTime = getNowTimeAr();
+    order.messages = order.messages || [];
+    order.messages.push({
+      id: "MSG-" + String(Date.now()).slice(-6),
+      role,
+      text,
+      time: nowTime
+    });
+
+    renderChatMessages(order);
+    renderOrdersModalContent();
+    if (activeMerchantTab === "incoming") {
+      renderIncomingMerchantOrders();
+    }
+
+    const senderName = role === "merchant" ? "التاجر" : "المشتري";
+    const oppositeRole = role === "merchant" ? "buyer" : "merchant";
+    triggerOrderAlert({
+      orderId: order.id,
+      text: `💬 رسالة جديدة من ${senderName} في الطلب ${order.id}: "${text}"`,
+      actionType: "chat",
+      role: oppositeRole
+    });
+    writeLog(`Chat [${order.id}] (${role}): ${text}`);
+  }
+
+  function handleSendOrderMessage(event) {
+    event.preventDefault();
+    const input = document.getElementById("chatMessageInput");
+    const text = input.value.trim();
+    if (!text) return;
+    sendChatText(text);
+    input.value = "";
+  }
+
+  function switchMerchantTab(tabKey) {
+    activeMerchantTab = tabKey;
+    document.getElementById("tabBtnPublish").classList.toggle("active", tabKey === "publish");
+    document.getElementById("tabBtnIncoming").classList.toggle("active", tabKey === "incoming");
+    document.getElementById("merchantTabPublish").classList.toggle("active", tabKey === "publish");
+    document.getElementById("merchantTabIncoming").classList.toggle("active", tabKey === "incoming");
+
+    if (tabKey === "incoming") {
+      renderIncomingMerchantOrders();
+    }
+  }
+
+  function updateMerchantShippingStatus(orderId, newStatus) {
+    const order = userOrders.find(o => o.id === orderId);
+    if (!order || !shippingStatusLabel[newStatus]) return;
+
+    const statusLabel = shippingStatusLabel[newStatus];
+    const nowTime = getNowTimeAr();
+    order.shippingStatus = newStatus;
+    order.updatedAt = nowTime;
+    order.messages = order.messages || [];
+    order.messages.push({
+      id: "MSG-" + String(Date.now()).slice(-6),
+      role: "merchant",
+      text: `🚚 تحديث حالة الشحن للطلب ${order.id}: ${statusLabel}`,
+      time: nowTime
+    });
+
+    renderIncomingMerchantOrders();
+    renderOrdersModalContent();
+    triggerOrderAlert({
+      orderId: order.id,
+      text: `🚚 تم تحديث حالة شحن الطلب ${order.id} إلى: ${statusLabel}`,
+      actionType: "orders"
+    });
+    writeLog(`Merchant shipping status for ${order.id} -> ${newStatus}`);
+  }
+
+  function renderIncomingMerchantOrders() {
+    const body = document.getElementById("incomingOrdersBody");
+    document.getElementById("incomingOrdersCount").textContent = userOrders.length;
+
+    if (!userOrders.length) {
+      body.innerHTML = `<div style="text-align:center;padding:24px;color:var(--text-muted);background:#fff;border-radius:14px;border:1px solid var(--border-color);">لا توجد طلبات واردة حالياً. عند إتمام أي طلب شراء ستظهر تفاصيله هنا لمتابعة الشحن والتسليم.</div>`;
+      return;
+    }
+
+    body.innerHTML = userOrders.map(o => {
+      const shipStatus = o.shippingStatus || "PREPARING";
+      const msgCount = Array.isArray(o.messages) ? o.messages.length : 0;
+      const unread = o.unreadAlerts || 0;
+      const shipBadgeClass = shipStatus === "DELIVERED"
+        ? "shipping-badge delivered"
+        : shipStatus === "SHIPPING"
+          ? "shipping-badge shipping"
+          : "shipping-badge";
+
+      let escrowBadgeHTML = `<span class="escrow-status escrow-held">🔒 محجوز Escrow</span>`;
+      if (o.escrowStatus === "RELEASED") {
+        escrowBadgeHTML = `<span class="escrow-status escrow-released">✅ محرّر للتاجر</span>`;
+      } else if (o.escrowStatus === "DISPUTED") {
+        escrowBadgeHTML = `<span class="escrow-status escrow-dispute">⚠️ نزاع (مجمّد)</span>`;
+      }
+
+      return `
+        <div class="order-item-row ${unread > 0 ? 'has-alert' : ''}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span style="font-weight:800;color:var(--primary);">${o.productName}</span>
+            <span style="font-weight:800;color:var(--secondary);">${o.totalText}</span>
+          </div>
+          <div style="margin-top:5px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+            <span class="${shipBadgeClass}">🚚 ${shippingStatusLabel[shipStatus]}</span>
+            ${escrowBadgeHTML}
+          </div>
+          <div style="color:var(--text-muted);margin-top:5px;">
+            الكمية: <strong>${o.qty}</strong> | المشتري: @${o.buyerUsername || "مشتري"}
+          </div>
+          <div style="color:var(--text-muted);margin-top:2px;">📍 عنوان التسليم: ${o.address}</div>
+          <div class="escrow-code-box">
+            <span>كود التسليم: <strong>${o.deliveryCode}</strong></span>
+            <span>${o.id} • ${o.time}</span>
+          </div>
+          <div class="shipping-controls">
+            <button type="button" class="ship-step-btn ${shipStatus === 'PREPARING' ? 'active-step' : ''}" onclick="updateMerchantShippingStatus('${o.id}', 'PREPARING')">
+              قيد التجهيز
+            </button>
+            <button type="button" class="ship-step-btn ${shipStatus === 'SHIPPING' ? 'active-step' : ''}" onclick="updateMerchantShippingStatus('${o.id}', 'SHIPPING')">
+              جاري الشحن
+            </button>
+            <button type="button" class="ship-step-btn ${shipStatus === 'DELIVERED' ? 'active-step' : ''}" onclick="updateMerchantShippingStatus('${o.id}', 'DELIVERED')">
+              تم التسليم
+            </button>
+          </div>
+          <div class="order-actions-row">
+            <button type="button" class="btn-chat-order" style="flex:1;" onclick="openOrderChat('${o.id}', 'merchant')">
+              💬 محادثة المشتري (${msgCount}) ${unread > 0 ? `<span class="alert-pill-badge">${unread}</span>` : ''}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function updateEscrowSummaryStats() {
+    const heldSum = userOrders
+      .filter(o => o.escrowStatus === "HELD")
+      .reduce((acc, o) => acc + (o.totalNum || 0), 0);
+    const releasedSum = userOrders
+      .filter(o => o.escrowStatus === "RELEASED")
+      .reduce((acc, o) => acc + (o.totalNum || 0), 0);
+
+    document.getElementById("escrowHeldSummary").textContent = `${Number(heldSum.toFixed(2))} Test π`;
+    document.getElementById("escrowReleasedSummary").textContent = `${Number(releasedSum.toFixed(2))} Test π`;
+    document.getElementById("ordersCount").textContent = userOrders.length;
+    document.getElementById("incomingOrdersCount").textContent = userOrders.length;
+    updateAlertBadges();
+  }
+
+  function recordEscrowOrder({ txId, productName, qty, address, totalNum, totalLabel }) {
+    const orderId = "ORD-" + String(Date.now()).slice(-5);
+    const deliveryCode = "RCV-" + Math.floor(100000 + Math.random() * 900000);
+    const createdAt = getNowTimeAr();
+
+    userOrders.unshift({
+      id: orderId,
+      txId,
+      deliveryCode,
+      productName,
+      qty,
+      address,
+      buyerUsername: piAuthenticatedUser || "TestnetBuyer",
+      totalNum,
+      totalText: totalLabel,
+      shippingStatus: "PREPARING", // PREPARING | SHIPPING | DELIVERED
+      escrowStatus: "HELD", // HELD | RELEASED | DISPUTED
+      unreadAlerts: 0,
+      time: createdAt,
+      releasedAt: null,
+      messages: [
+        {
+          id: "MSG-" + String(Date.now()).slice(-6),
+          role: "merchant",
+          text: `تم استلام طلبك (${orderId}) وحجز المبلغ في Escrow. سنوافيك بتحديثات الشحن والتسليم.`,
+          time: createdAt
+        }
+      ]
+    });
+
+    updateEscrowSummaryStats();
+    if (activeMerchantTab === "incoming") {
+      renderIncomingMerchantOrders();
+    }
+    writeLog(`Escrow HELD for ${orderId} | code: ${deliveryCode} | amount: ${totalLabel}`);
+    return { orderId, deliveryCode };
+  }
+
+  (function initPiSDK() {
+    if (window.Pi && typeof window.Pi.init === "function") {
+      try {
+        window.Pi.init({ version: "2.0", sandbox: true });
+        writeLog("Pi SDK initialized (v2.0, sandbox: true).");
+      } catch (e) {
+        writeLog("Pi init warning: " + (e && e.message ? e.message : String(e)));
+      }
+    } else {
+      writeLog("Warning: Pi SDK not detected. Open inside Pi Browser for real wallet.");
+    }
+  })();
+
+  function handleIncompletePayment(payment) {
+    const id = payment && payment.identifier ? payment.identifier : JSON.stringify(payment);
+    writeLog("Incomplete payment found: " + id);
+  }
+
+  async function ensurePiPaymentsAuth() {
+    if (!window.Pi || typeof window.Pi.authenticate !== "function") {
+      piAuthenticatedUser = piAuthenticatedUser || "Testnet_Demo_Wallet";
+      piHasPaymentsScope = true;
+      writeLog("Fallback mode: Pi SDK not available, using demo session.");
+      return true;
+    }
+
+    if (piAuthenticatedUser && piHasPaymentsScope) {
+      return true;
+    }
+
+    writeLog("Authenticating user (scopes: username, payments)...");
+    const scopes = ["username", "payments"];
+    const auth = await window.Pi.authenticate(scopes, handleIncompletePayment);
+    piAuthenticatedUser = auth?.user?.username || "PiTestUser";
+    piHasPaymentsScope = Array.isArray(auth?.user?.scopes)
+      ? auth.user.scopes.includes("payments")
+      : true;
+    writeLog("Authenticated as @" + piAuthenticatedUser);
+    return piHasPaymentsScope;
+  }
+
+  async function connectPiTestnet() {
+    const statusEl = document.getElementById("piWalletStatus");
+    const btnEl = document.getElementById("piConnectBtn");
+
+    try {
+      await ensurePiPaymentsAuth();
+      statusEl.textContent = `🧪 Testnet: @${piAuthenticatedUser}`;
+      btnEl.textContent = "متصل";
+    } catch (err) {
+      writeLog("Auth error: " + (err && err.message ? err.message : String(err)));
+      statusEl.textContent = "🧪 Testnet: خطأ في الربط";
+      btnEl.textContent = "إعادة الربط";
+    }
+  }
+
+  async function executePiPaymentFlow({ amount, memo, metadata }) {
+    await ensurePiPaymentsAuth();
+    document.getElementById("piWalletStatus").textContent = `🧪 Testnet: @${piAuthenticatedUser}`;
+
+    if (!window.Pi || typeof window.Pi.createPayment !== "function") {
+      writeLog("Simulated Testnet payment (" + amount + " Pi) - no Pi Browser detected.");
+      return "SIM-TX-" + String(Date.now()).slice(-7);
+    }
+
+    writeLog("Creating payment (" + amount + " Pi)...");
+    let finalRef = "TESTNET-" + String(Date.now()).slice(-7);
+
+    await new Promise((resolve, reject) => {
+      window.Pi.createPayment(
+        { amount, memo, metadata },
+        {
+          onReadyForServerApproval: async function (paymentId) {
+            try {
+              writeLog("Approving paymentId: " + paymentId);
+              const res = await fetch("/api/pi/approve", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ paymentId })
+              });
+              const data = await res.json().catch(() => ({}));
+              writeLog("Approve status: " + res.status + " | " + JSON.stringify(data));
+              if (!res.ok) throw new Error("Approve failed (" + res.status + ")");
+              finalRef = paymentId;
+            } catch (e) {
+              reject(e);
+            }
+          },
+          onReadyForServerCompletion: async function (paymentId, txid) {
+            try {
+              writeLog("Completing paymentId: " + paymentId + " | txid: " + txid);
+              const res = await fetch("/api/pi/complete", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ paymentId, txid })
+              });
+              const data = await res.json().catch(() => ({}));
+              writeLog("Complete status: " + res.status + " | " + JSON.stringify(data));
+              if (!res.ok) throw new Error("Complete failed (" + res.status + ")");
+              finalRef = txid || paymentId;
+              resolve();
+            } catch (e) {
+              reject(e);
+            }
+          },
+          onCancel: function (paymentId) {
+            writeLog("Payment cancelled: " + paymentId);
+            reject(new Error("CANCELLED"));
+          },
+          onError: function (error, payment) {
+            const errMsg = error && error.message ? error.message : JSON.stringify(error);
+            writeLog("Payment error: " + errMsg);
+            reject(new Error(errMsg));
+          }
+        }
+      );
+    });
+
+    return finalRef;
+  }
+
+  async function runQuickTestPayment() {
+    const quickBtn = document.getElementById("quickTestBtn");
+    quickBtn.disabled = true;
+    try {
+      const ref = await executePiPaymentFlow({
+        amount: 0.01,
+        memo: "Nabta Testnet Escrow Verification",
+        metadata: { source: "nabta-afro-quick-test", escrow: true }
+      });
+
+      recordEscrowOrder({
+        txId: ref,
+        productName: "اختبار دفع سريع (0.01 Pi)",
+        qty: 1,
+        address: "Testnet Escrow Verification",
+        totalNum: 0.01,
+        totalLabel: "0.01 Test π"
+      });
+    } catch (err) {
+      if (err?.message !== "CANCELLED") {
+        alert(err?.message || "فشل اختبار الدفع السريع.");
+      }
+    } finally {
+      quickBtn.disabled = false;
+    }
+  }
+
+  function getCategoryIcon(cat) {
+    return { plants: "🌱", animals: "🐄", inputs: "💧", services: "🛠️", auctions: "📣", community: "🤝" }[cat] || "🌱";
+  }
+
+  function renderCardMedia(item) {
+    if (item.images && item.images.length > 0) {
+      return `<img src="${item.images[0].dataUrl}" alt="${item.name}">`;
+    }
+    if (item.photo) {
+      return `<img src="${item.photo}" alt="${item.name}" onerror="this.outerHTML='<span>${item.icon || getCategoryIcon(item.category)}</span>'">`;
+    }
+    return `<span>${item.icon || getCategoryIcon(item.category)}</span>`;
+  }
+
+  function buildProductCardHTML(item) {
+    const encoded = encodeURIComponent(JSON.stringify(item));
+    const canBuy = !item.isCommunity;
+    const buyLabel = item.isAuction ? "زايد بـ Escrow" : "شراء عبر Escrow";
+
+    return `
+      <div class="product-card">
+        <div class="product-img">${renderCardMedia(item)}</div>
+        <div class="product-info">
+          <div class="product-name">${item.name}</div>
+          ${item.location ? `<div class="product-meta-line">📍 ${item.location}${item.qty ? ` | ${item.qty}` : ''}</div>` : ''}
+          ${item.isAuction && item.timer ? `<span class="auction-timer">⏳ ${item.timer}</span>` : ''}
+          <div class="${item.isCommunity ? 'community-meta' : 'product-price'}">${item.priceText}</div>
+          <div class="card-actions">
+            ${canBuy ? `<button class="btn-buy" onclick="openBuyModal('${encoded}')">🛡️ ${buyLabel}</button>` : ''}
+            <button class="btn-details" onclick="openProductModal('${encoded}')">
+              ${item.isCommunity ? 'اقرأ الموضوع' : 'عرض التفاصيل'}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function filterHomeByCategory(catKey) {
+    const selectEl = document.getElementById("filterCategory");
+    if (selectEl.value === catKey) {
+      selectEl.value = "all";
+    } else {
+      selectEl.value = catKey;
+    }
+    syncCategoryHighlight();
+    applyFilters();
+  }
+
+  function syncCategoryHighlight() {
+    const selectedCat = document.getElementById("filterCategory").value;
+    document.querySelectorAll(".category-item").forEach(el => el.classList.remove("selected"));
+    if (selectedCat !== "all") {
+      const activeEl = document.getElementById(`cat-btn-${selectedCat}`);
+      if (activeEl) activeEl.classList.add("selected");
+    }
+  }
+
+  function openSelectedSubpage() {
+    const selectedCat = document.getElementById("filterCategory").value;
+    if (selectedCat !== "all" && subpagesChips[selectedCat]) {
+      navigateTo(selectedCat);
+    } else {
+      navigateTo("plants");
+    }
+  }
+
+  function toggleFilterPanel() {
+    document.getElementById("filterPanel").classList.toggle("open");
+  }
+
+  function resetFilters() {
+    document.getElementById("searchInput").value = "";
+    document.getElementById("filterCategory").value = "all";
+    document.getElementById("filterMaxPrice").value = "";
+    document.getElementById("filterLocation").value = "";
+    syncCategoryHighlight();
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const cat = document.getElementById("filterCategory").value;
+    const maxPriceVal = parseFloat(document.getElementById("filterMaxPrice").value);
+    const loc = document.getElementById("filterLocation").value.trim().toLowerCase();
+
+    const titleEl = document.getElementById("homeProductsTitle");
+    const linkEl = document.getElementById("homeSubpageLink");
+
+    if (cat !== "all") {
+      titleEl.textContent = `منتجات ${categoryNamesAr[cat] || ""}`;
+      linkEl.textContent = "فتح القسم الفرعي ←";
+      linkEl.onclick = openSelectedSubpage;
+    } else if (q || !isNaN(maxPriceVal) || loc) {
+      titleEl.textContent = "نتائج البحث والتصفية";
+      linkEl.textContent = "إعادة ضبط";
+      linkEl.onclick = resetFilters;
+    } else {
+      titleEl.textContent = "منتجات السوق";
+      linkEl.textContent = "الأقسام الفرعية";
+      linkEl.onclick = openSelectedSubpage;
+    }
+
+    const filtered = catalogItems.filter(item => {
+      if (item.isCommunity) return false;
+      const matchSearch = !q ||
+        item.name.toLowerCase().includes(q) ||
+        (item.desc && item.desc.toLowerCase().includes(q)) ||
+        (item.location && item.location.toLowerCase().includes(q)) ||
+        (item.chip && item.chip.toLowerCase().includes(q));
+      const matchCat = cat === "all" || item.category === cat;
+      const matchPrice = isNaN(maxPriceVal) || (typeof item.priceNum === "number" && item.priceNum <= maxPriceVal);
+      const matchLoc = !loc || (item.location && item.location.toLowerCase().includes(loc));
+      return matchSearch && matchCat && matchPrice && matchLoc;
+    });
+
+    const grid = document.getElementById("homeProductsGrid");
+    if (!filtered.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:20px;font-size:13px;color:var(--text-muted);">لا توجد منتجات مطابقة للتصفية الحالية.</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(item => buildProductCardHTML(item)).join("");
+  }
+
+  function initSubpage(pageKey) {
+    const chips = subpagesChips[pageKey] || [];
+    const selectedChip = activeChipByPage[pageKey] || chips[0];
+    activeChipByPage[pageKey] = selectedChip;
+
+    const chipsContainer = document.getElementById(`chips-${pageKey}`);
+    chipsContainer.innerHTML = chips.map(chip => `
+      <button class="chip ${chip === selectedChip ? 'active' : ''}" onclick="selectChip('${pageKey}', '${chip}', this)">
+        ${chip}
+      </button>
+    `).join("");
+
+    renderSubpageItems(pageKey, selectedChip);
+  }
+
+  function selectChip(pageKey, chipName, btnElement) {
+    activeChipByPage[pageKey] = chipName;
+    document.querySelectorAll(`#chips-${pageKey} .chip`).forEach(c => c.classList.remove("active"));
+    btnElement.classList.add("active");
+    renderSubpageItems(pageKey, chipName);
+  }
+
+  function renderSubpageItems(pageKey, chipName) {
+    const grid = document.getElementById(`grid-${pageKey}`);
+    const items = catalogItems.filter(item => item.category === pageKey && item.chip === chipName);
+
+    if (!items.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">لا توجد عناصر في هذا القسم حالياً. يمكنك إضافة منتج من لوحة التاجر.</div>`;
+      return;
+    }
+
+    grid.innerHTML = items.map(item => buildProductCardHTML(item)).join("");
+  }
+
+  function openProductModal(encodedItem) {
+    const item = JSON.parse(decodeURIComponent(encodedItem));
+    document.getElementById("modalTitle").textContent = item.name;
+
+    let galleryHTML = "";
+    if (item.images && item.images.length) {
+      galleryHTML = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">${item.images.map(im => `<img src="${im.dataUrl}" style="width:100%;height:75px;object-fit:cover;border-radius:8px;">`).join("")}</div>`;
+    } else if (item.photo) {
+      galleryHTML = `<div style="margin-bottom:10px;border-radius:12px;overflow:hidden;"><img src="${item.photo}" alt="${item.name}" style="width:100%;height:170px;object-fit:cover;display:block;"></div>`;
+    } else {
+      galleryHTML = `<div style="font-size:48px;text-align:center;padding:10px;background:#f8f9fa;border-radius:12px;margin-bottom:10px;">${item.icon || getCategoryIcon(item.category)}</div>`;
+    }
+
+    const videoHTML = item.video
+      ? `<div style="margin-top:10px;"><div style="font-weight:700;margin-bottom:4px;">🎬 فيديو المنتج (${item.video.duration} ثانية):</div><video src="${item.video.url}" controls playsinline style="width:100%;border-radius:10px;max-height:200px;background:#000;"></video></div>`
+      : "";
+
+    const buyBtnHTML = !item.isCommunity
+      ? `<button class="btn-buy" style="width:100%;padding:10px;margin-top:12px;font-size:13px;" onclick="closeModalById('productModal'); openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛡️ شراء عبر Escrow (${item.priceText})</button>`
+      : "";
+
+    document.getElementById("modalBody").innerHTML = `
+      ${galleryHTML}
+      <p style="margin-bottom:6px;"><strong>السعر:</strong> <span style="color:var(--secondary);font-weight:800;">${item.priceText}</span></p>
+      ${item.qty ? `<p style="margin-bottom:6px;"><strong>المتوفر:</strong> ${item.qty}</p>` : ""}
+      ${item.location ? `<p style="margin-bottom:6px;"><strong>الموقع الجغرافي:</strong> ${item.location}</p>` : ""}
+      ${item.chip ? `<p style="margin-bottom:6px;"><strong>القسم الفرعي:</strong> ${item.chip}</p>` : ""}
+      <p style="margin-top:8px;padding:10px;background:#f8f9fa;border-radius:10px;">${item.desc || "تفاصيل متوفرة لدى البائع."}</p>
+      ${videoHTML}
+      ${buyBtnHTML}
+    `;
+    document.getElementById("productModal").classList.add("open");
+  }
+
+  function openBuyModal(encodedItem) {
+    currentBuyingItem = JSON.parse(decodeURIComponent(encodedItem));
+    document.getElementById("buyQty").value = 1;
+    document.getElementById("buySummary").innerHTML = `
+      <div><strong>المنتج:</strong> ${currentBuyingItem.name}</div>
+      <div><strong>سعر الوحدة:</strong> ${currentBuyingItem.priceText}</div>
+      <div><strong>الموقع:</strong> ${currentBuyingItem.location || "غير محدد"}</div>
+      <div style="font-size:11px;color:var(--primary);margin-top:3px;"><strong>الشبكة والحماية:</strong> Pi Testnet + Escrow حتى مطابقة كود التسليم</div>
+    `;
+    updateBuyTotal();
+    document.getElementById("buyModal").classList.add("open");
+  }
+
+  function updateBuyTotal() {
+    if (!currentBuyingItem) return;
+    const qty = Math.max(1, parseInt(document.getElementById("buyQty").value || "1", 10));
+    const unitPrice = parseFloat(currentBuyingItem.priceNum || 0);
+    const total = (qty * unitPrice).toFixed(2).replace(/\.00$/, "");
+    document.getElementById("buyTotalPrice").textContent = `${total} Test π`;
+  }
+
+  async function confirmPurchaseWithPi(event) {
+    event.preventDefault();
+    if (!currentBuyingItem) return;
+
+    const qty = Math.max(1, parseInt(document.getElementById("buyQty").value || "1", 10));
+    const address = document.getElementById("buyAddress").value.trim();
+    const unitPrice = parseFloat(currentBuyingItem.priceNum || 0);
+    const totalNum = parseFloat((qty * unitPrice).toFixed(2));
+    const totalLabel = `${totalNum} Test π`;
+    const payBtn = document.getElementById("piPaySubmitBtn");
+
+    payBtn.disabled = true;
+    payBtn.textContent = "جاري التحقق وحجز Escrow...";
+
+    try {
+      const txHashOrId = await executePiPaymentFlow({
+        amount: totalNum,
+        memo: `Nabta Escrow order: ${currentBuyingItem.name} (x${qty})`,
+        metadata: {
+          source: "nabta-afro-marketplace",
+          productId: currentBuyingItem.id,
+          qty,
+          address,
+          network: "testnet",
+          escrow: true
+        }
+      });
+
+      const { orderId, deliveryCode } = recordEscrowOrder({
+        txId: txHashOrId,
+        productName: currentBuyingItem.name,
+        qty,
+        address,
+        totalNum,
+        totalLabel
+      });
+
+      document.getElementById("buyForm").reset();
+      closeModalById("buyModal");
+      alert(`تم حجز (${totalLabel}) بنظام Escrow للطلب (${orderId}). كود التسليم: ${deliveryCode}`);
+    } catch (err) {
+      if (err?.message !== "CANCELLED") {
+        alert(err?.message || "تعذر إتمام الدفع أو تأكيد السيرفر في Pi Testnet.");
+      }
+    } finally {
+      payBtn.disabled = false;
+      payBtn.textContent = "🛡️ دفع وحجز في Escrow (Pi Testnet)";
+    }
+  }
+
+  function openDeliveryVerifyModal(orderId) {
+    const order = userOrders.find(o => o.id === orderId);
+    if (!order || order.escrowStatus === "RELEASED") return;
+
+    pendingDeliveryOrderId = orderId;
+    document.getElementById("deliveryCodeInput").value = "";
+    document.getElementById("deliveryCodeError").textContent = "";
+    document.getElementById("deliveryVerifyInfo").innerHTML =
+      `الطلب <strong>${order.id}</strong> (${order.productName}) بقيمة <strong>${order.totalText}</strong>. أدخل كود التسليم الصحيح لتحرير المبلغ من Escrow.`;
+    document.getElementById("deliveryVerifyModal").classList.add("open");
+    setTimeout(() => document.getElementById("deliveryCodeInput").focus(), 50);
+  }
+
+  function submitDeliveryCodeVerification(event) {
+    event.preventDefault();
+    if (!pendingDeliveryOrderId) return;
+
+    const order = userOrders.find(o => o.id === pendingDeliveryOrderId);
+    const errorEl = document.getElementById("deliveryCodeError");
+    const enteredCode = document.getElementById("deliveryCodeInput").value.trim().toUpperCase();
+
+    if (!order || order.escrowStatus === "RELEASED") {
+      closeModalById("deliveryVerifyModal");
+      return;
+    }
+
+    if (enteredCode !== String(order.deliveryCode).toUpperCase()) {
+      errorEl.textContent = "كود التسليم غير مطابق! لن يتم تحرير Escrow قبل مطابقة الكود الصحيح.";
+      writeLog(`Delivery code mismatch for ${order.id} (entered: ${enteredCode || "empty"})`);
+      return;
+    }
+
+    order.escrowStatus = "RELEASED";
+    order.shippingStatus = "DELIVERED";
+    order.releasedAt = getNowTimeAr();
+    order.verifiedCode = enteredCode;
+    pendingDeliveryOrderId = null;
+
+    updateEscrowSummaryStats();
+    renderOrdersModalContent();
+    if (activeMerchantTab === "incoming") {
+      renderIncomingMerchantOrders();
+    }
+    closeModalById("deliveryVerifyModal");
+    writeLog(`Escrow RELEASED after code match (${enteredCode}) for ${order.id}`);
+    alert(`تمت مطابقة كود التسليم بنجاح وتحرير (${order.totalText}) من Escrow للطلب (${order.id}).`);
+  }
+
+  function openOrderDispute(orderId) {
+    const order = userOrders.find(o => o.id === orderId);
+    if (!order || order.escrowStatus === "RELEASED") return;
+
+    const reason = prompt("اكتب سبب النزاع أو ملاحظة الاستلام (سيبقى المبلغ مجمّداً في Escrow):");
+    if (reason === null) return;
+
+    order.escrowStatus = "DISPUTED";
+    order.disputeReason = reason.trim() || "ملاحظة على التسليم";
+    updateEscrowSummaryStats();
+    renderOrdersModalContent();
+    if (activeMerchantTab === "incoming") {
+      renderIncomingMerchantOrders();
+    }
+    writeLog(`Escrow DISPUTED for ${order.id}: ${order.disputeReason}`);
+  }
+
+  function renderOrdersModalContent() {
+    const body = document.getElementById("ordersListBody");
+    if (!userOrders.length) {
+      body.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-muted);">لا توجد طلبات مسجلة في نظام Escrow بعد.</div>`;
+      return;
+    }
+
+    body.innerHTML = userOrders.map(o => {
+      const shipStatus = o.shippingStatus || "PREPARING";
+      const msgCount = Array.isArray(o.messages) ? o.messages.length : 0;
+      const unread = o.unreadAlerts || 0;
+      let badgeHTML = `<span class="escrow-status escrow-held">🔒 محجوز في Escrow</span>`;
+      if (o.escrowStatus === "RELEASED") {
+        badgeHTML = `<span class="escrow-status escrow-released">✅ تم الاستلام وتحرير المبلغ</span>`;
+      } else if (o.escrowStatus === "DISPUTED") {
+        badgeHTML = `<span class="escrow-status escrow-dispute">⚠️ قيد النزاع (مجمّد)</span>`;
+      }
+
+      const actionsHTML = o.escrowStatus !== "RELEASED"
+        ? `
+          <div class="order-actions-row">
+            <button type="button" class="btn-chat-order" onclick="openOrderChat('${o.id}', 'buyer')">
+              💬 محادثة (${msgCount}) ${unread > 0 ? `<span class="alert-pill-badge">${unread}</span>` : ''}
+            </button>
+            <button type="button" class="btn-confirm-delivery" onclick="openDeliveryVerifyModal('${o.id}')">
+              🔐 تأكيد الاستلام
+            </button>
+            <button type="button" class="btn-dispute" onclick="openOrderDispute('${o.id}')">
+              ⚠️ نزاع
+            </button>
+          </div>
+        `
+        : `
+          <div style="font-size:10.5px;color:var(--secondary-dark);font-weight:700;margin-top:6px;">تم التحرير بالكود ${o.verifiedCode || o.deliveryCode} الساعة ${o.releasedAt || o.time}</div>
+          <div class="order-actions-row">
+            <button type="button" class="btn-chat-order" style="flex:1;" onclick="openOrderChat('${o.id}', 'buyer')">
+              💬 سجل محادثة الطلب (${msgCount}) ${unread > 0 ? `<span class="alert-pill-badge">${unread}</span>` : ''}
+            </button>
+          </div>
+        `;
+
+      return `
+        <div class="order-item-row ${unread > 0 ? 'has-alert' : ''}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span style="font-weight:800;color:var(--primary);">${o.productName}</span>
+            <span style="font-weight:800;color:var(--secondary);">${o.totalText}</span>
+          </div>
+          <div style="margin-top:5px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+            ${badgeHTML}
+            <span style="font-size:10.5px;color:var(--text-muted);">🚚 ${shippingStatusLabel[shipStatus]}</span>
+          </div>
+          <div style="color:var(--text-muted);margin-top:5px;">الكمية: ${o.qty} | العنوان: ${o.address}</div>
+          <div class="escrow-code-box">
+            <span>كود التسليم: <strong>${o.deliveryCode}</strong></span>
+            <span>${o.id} • ${o.time}</span>
+          </div>
+          ${o.disputeReason ? `<div style="font-size:11px;color:var(--danger);margin-top:5px;">سبب النزاع: ${o.disputeReason}</div>` : ""}
+          ${actionsHTML}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openOrdersModal() {
+    renderOrdersModalContent();
+    document.getElementById("ordersModal").classList.add("open");
+  }
+
+  function closeModalById(modalId, event) {
+    if (!event || event.target.id === modalId) {
+      document.getElementById(modalId).classList.remove("open");
+      if (modalId === "deliveryVerifyModal") {
+        pendingDeliveryOrderId = null;
+      }
+      if (modalId === "orderChatModal") {
+        activeChatOrderId = null;
+      }
+    }
+  }
+
+  // لوحة التاجر
+  const MAX_IMAGES = 10;
+  const MAX_VIDEO_SECONDS = 30;
+  let compressedImages = [];
+  let selectedVideo = null;
+  let merchantUploadedCount = 0;
+
+  function updateSubchipOptions() {
+    const cat = document.getElementById("prodCategory").value;
+    const subSelect = document.getElementById("prodSubchip");
+    const chips = subpagesChips[cat] || [];
+    subSelect.innerHTML = `<option value="">اختر القسم الفرعي</option>` +
+      chips.map(c => `<option value="${c}">${c}</option>`).join("");
+  }
+
+  function compressImageFile(file, maxWidth = 1000, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          let width = img.width;
+          let height = img.height;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          const kbSize = Math.max(1, Math.round(((dataUrl.length * 3) / 4) / 1024));
+          resolve({ dataUrl, kbSize });
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleImagesUpload(event) {
+    const files = Array.from(event.target.files || []);
+    const errorEl = document.getElementById("imgError");
+    errorEl.textContent = "";
+    if (!files.length) return;
+
+    const availableSlots = MAX_IMAGES - compressedImages.length;
+    if (availableSlots <= 0) {
+      errorEl.textContent = `تم الوصول للحد الأقصى (${MAX_IMAGES} صور).`;
+      event.target.value = "";
+      return;
+    }
+
+    const toProcess = files.slice(0, availableSlots);
+    if (files.length > availableSlots) {
+      errorEl.textContent = `تمت إضافة ${availableSlots} صور فقط (الحد الأقصى 10 صور).`;
+    }
+
+    for (const file of toProcess) {
+      try {
+        compressedImages.push(await compressImageFile(file));
+      } catch (_) {
+        errorEl.textContent = "تعذر ضغط إحدى الصور.";
+      }
+    }
+    renderImagesPreview();
+    event.target.value = "";
+  }
+
+  function removeImage(idx) {
+    compressedImages.splice(idx, 1);
+    document.getElementById("imgError").textContent = "";
+    renderImagesPreview();
+  }
+
+  function renderImagesPreview() {
+    document.getElementById("imgCounter").textContent = `${compressedImages.length} / ${MAX_IMAGES}`;
+    document.getElementById("imagesPreview").innerHTML = compressedImages.map((img, idx) => `
+      <div class="img-thumb">
+        <img src="${img.dataUrl}" alt="صورة ${idx + 1}">
+        <button type="button" class="img-remove" onclick="removeImage(${idx})">×</button>
+        <div class="img-badge">${img.kbSize} KB</div>
+      </div>
+    `).join("");
+  }
+
+  function handleVideoUpload(event) {
+    const file = event.target.files && event.target.files[0];
+    const errorEl = document.getElementById("videoError");
+    errorEl.textContent = "";
+    if (!file) return;
+
+    const tempUrl = URL.createObjectURL(file);
+    const tempVideo = document.createElement("video");
+    tempVideo.preload = "metadata";
+    tempVideo.src = tempUrl;
+
+    tempVideo.onloadedmetadata = () => {
+      const duration = Math.round(tempVideo.duration);
+      if (duration > MAX_VIDEO_SECONDS) {
+        URL.revokeObjectURL(tempUrl);
+        selectedVideo = null;
+        document.getElementById("videoPreviewBox").style.display = "none";
+        errorEl.textContent = `مدة الفيديو (${duration} ثانية) تتجاوز الحد المسموح (30 ثانية).`;
+        event.target.value = "";
+        return;
+      }
+
+      selectedVideo = { file, url: tempUrl, duration };
+      document.getElementById("videoPlayer").src = tempUrl;
+      document.getElementById("videoDurationText").textContent = `المدة: ${duration} ثانية (مقبول)`;
+      document.getElementById("videoPreviewBox").style.display = "block";
+    };
+
+    tempVideo.onerror = () => {
+      URL.revokeObjectURL(tempUrl);
+      errorEl.textContent = "تعذر قراءة ملف الفيديو.";
+      event.target.value = "";
+    };
+  }
+
+  function clearVideo() {
+    if (selectedVideo && selectedVideo.url) URL.revokeObjectURL(selectedVideo.url);
+    selectedVideo = null;
+    document.getElementById("videoInput").value = "";
+    document.getElementById("videoError").textContent = "";
+    document.getElementById("videoPlayer").removeAttribute("src");
+    document.getElementById("videoPreviewBox").style.display = "none";
+  }
+
+  function handlePublish(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("prodName").value.trim();
+    const category = document.getElementById("prodCategory").value;
+    const chip = document.getElementById("prodSubchip").value;
+    const qty = document.getElementById("prodQty").value;
+    const priceNum = parseFloat(document.getElementById("prodPrice").value);
+    const location = document.getElementById("prodLocation").value.trim();
+    const desc = document.getElementById("prodDesc").value.trim();
+
+    if (!name || !category || !chip || !qty || isNaN(priceNum) || !location || !desc) return;
+
+    const newItem = {
+      id: Date.now(),
+      name,
+      category,
+      chip,
+      qty: `${qty} وحدة`,
+      priceNum,
+      priceText: `${priceNum} Test π`,
+      location,
+      desc,
+      icon: getCategoryIcon(category),
+      images: [...compressedImages],
+      video: selectedVideo ? { ...selectedVideo } : null,
+      isAuction: category === "auctions"
+    };
+
+    catalogItems.unshift(newItem);
+    merchantUploadedCount += 1;
+    document.getElementById("merchantCount").textContent = merchantUploadedCount;
+    activeChipByPage[category] = chip;
+
+    event.target.reset();
+    document.getElementById("prodSubchip").innerHTML = `<option value="">اختر القسم الفرعي</option>`;
+    compressedImages = [];
+    renderImagesPreview();
+    selectedVideo = null;
+    document.getElementById("videoInput").value = "";
+    document.getElementById("videoPlayer").removeAttribute("src");
+    document.getElementById("videoPreviewBox").style.display = "none";
+
+    applyFilters();
+    alert("تم نشر المنتج بنجاح وسيظهر في الصفحة الرئيسية وفي صفحته الفرعية وفي البحث والتصفية!");
+    navigateTo("home");
+  }
+
+  function navigateTo(pageKey) {
+    activePage = pageKey;
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById(`page-${pageKey}`).classList.add("active");
+
+    document.getElementById("backBtn").style.display = pageKey === "home" ? "none" : "block";
+
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    const activeNav = document.getElementById(`nav-${pageKey}`);
+    if (activeNav) activeNav.classList.add("active");
+
+    if (pageKey === "home") {
+      applyFilters();
+    } else if (pageKey === "merchant") {
+      updateEscrowSummaryStats();
+      switchMerchantTab(activeMerchantTab);
+    } else {
+      initSubpage(pageKey);
+    }
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  applyFilters();
+  updateEscrowSummaryStats();
+</script>
+</body>
+</html>
