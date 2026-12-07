@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nabta Afro - سوق زراعي متكامل (Testnet)</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <!-- Pi Network SDK (Testnet Sandbox) -->
+  <!-- Pi Network SDK -->
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     :root {
@@ -65,6 +65,9 @@
       font-size: 20px;
       font-weight: 800;
       letter-spacing: 0.4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .back-btn {
@@ -95,8 +98,8 @@
     }
 
     .pi-wallet-bar {
-      background: #f3eaf8;
-      border-bottom: 1px solid #e3d1ee;
+      background: #fef9e7;
+      border-bottom: 1px solid #f7dc6f;
       padding: 8px 16px;
       display: flex;
       justify-content: space-between;
@@ -104,11 +107,17 @@
       gap: 8px;
       font-size: 11.5px;
       font-weight: 700;
-      color: var(--primary-dark);
+      color: #9a7d0a;
+    }
+
+    .pi-wallet-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .pi-connect-btn {
-      background: var(--primary);
+      background: var(--secondary);
       color: #fff;
       border: none;
       border-radius: 12px;
@@ -117,6 +126,103 @@
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    .alerts-history-btn {
+      background: #ffffff;
+      color: var(--primary);
+      border: 1px solid #dcc6ea;
+      border-radius: 12px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .alert-pill-badge {
+      background: var(--danger);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.3;
+      display: inline-block;
+    }
+
+    .top-header .alert-pill-badge {
+      background: #ffeb3b;
+      color: #2c3e50;
+    }
+
+    /* بانر التنبيه الفوري */
+    .live-alert-toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translate(-50%, -16px);
+      width: calc(100% - 32px);
+      max-width: 408px;
+      background: #1f2937;
+      color: #ffffff;
+      border-right: 4px solid var(--secondary);
+      border-radius: 14px;
+      padding: 11px 13px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .live-alert-toast.show {
+      display: flex;
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .live-alert-text {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.45;
+      flex: 1;
+    }
+
+    .live-alert-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .live-alert-open-btn {
+      background: var(--secondary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .live-alert-dismiss {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      width: 24px;
+      height: 24px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     /* شريط البحث والفلترة */
@@ -453,6 +559,9 @@
       font-size: 19px;
       font-weight: 800;
       color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
 
     /* شريط الشيبس */
@@ -734,7 +843,7 @@
       box-shadow: 0 4px 12px rgba(39, 174, 96, 0.25);
     }
 
-    /* النوافذ المنبثقة */
+    /* النوافذ المنبثقة وسجل التنبيهات */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -775,6 +884,83 @@
       height: 30px;
       font-weight: 800;
       cursor: pointer;
+    }
+
+    .alerts-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .alerts-toolbar-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-mark-all-read {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-clear-read {
+      background: #fdecea;
+      color: var(--danger);
+      border: 1px solid #f5c6cb;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .alert-history-item {
+      border: 1px solid #ececec;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    .alert-history-item.unread {
+      background: #faf5ff;
+      border-color: #d7bde2;
+    }
+
+    .alert-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .alert-item-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .alert-item-body {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
     }
 
     .order-summary-box {
@@ -831,19 +1017,35 @@
   </style>
 </head>
 <body>
-
 <div class="app-container">
+  <!-- بانر التنبيه الفوري عند تغيير حالة الشحن أو وصول رسالة جديدة -->
+  <div id="liveAlertToast" class="live-alert-toast" role="status" aria-live="polite">
+    <div id="liveAlertText" class="live-alert-text"></div>
+    <div class="live-alert-actions">
+      <button type="button" id="liveAlertOpenBtn" class="live-alert-open-btn">عرض</button>
+      <button type="button" class="live-alert-dismiss" onclick="dismissLiveAlert()" aria-label="إغلاق التنبيه">✕</button>
+    </div>
+  </div>
+
   <!-- 1. الهيكل العلوي الثابت -->
   <header class="top-header">
     <button class="back-btn" id="backBtn" onclick="navigateTo('home')">← عودة</button>
-    <div class="logo">Nabta Afro</div>
+    <div class="logo">
+      <span>Nabta Afro</span>
+      <span id="headerAlertsBadge" class="alert-pill-badge" style="display:none;">0</span>
+    </div>
     <button class="orders-badge" id="ordersBadgeBtn" onclick="openOrdersModal()">🧾 طلباتي (<span id="ordersCount">0</span>)</button>
   </header>
 
-  <!-- شريط حالة محفظة Pi Testnet -->
+  <!-- شريط حالة محفظة Pi Testnet وزر سجل التنبيهات -->
   <div class="pi-wallet-bar">
-    <span id="piWalletStatus">🧪 شبكة التست (Testnet): غير متصل</span>
-    <button type="button" class="pi-connect-btn" id="piConnectBtn" onclick="connectPiTestnet()">ربط محفظة Pi</button>
+    <span id="piWalletStatus">🟡 شبكة Testnet: غير متصل</span>
+    <div class="pi-wallet-actions">
+      <button type="button" class="alerts-history-btn" id="alertsHistoryBtn" onclick="openAlertsHistoryModal()">
+        🔔 التنبيهات<span id="barAlertsBadge" class="alert-pill-badge" style="display:none;">0</span>
+      </button>
+      <button type="button" class="pi-connect-btn" id="piConnectBtn" onclick="connectPiTestnet()">ربط محفظة Pi</button>
+    </div>
   </div>
 
   <!-- ==================== الصفحة الرئيسية ==================== -->
@@ -884,8 +1086,8 @@
           </select>
         </div>
         <div>
-          <label class="form-label" for="filterMaxPrice">أقصى سعر (Test π)</label>
-          <input type="number" step="0.1" id="filterMaxPrice" class="form-control" placeholder="مثال: 100" oninput="applyFilters()">
+          <label class="form-label" for="filterMaxPrice">أقصى سعر (π)</label>
+          <input type="number" step="0.01" id="filterMaxPrice" class="form-control" placeholder="مثال: 100" oninput="applyFilters()">
         </div>
       </div>
       <div>
@@ -903,33 +1105,27 @@
       <span>أقسام السوق</span>
       <span style="font-size: 11.5px; color: var(--secondary); cursor: pointer;" onclick="resetFilters()">الكل</span>
     </div>
-
     <div class="categories-strip">
       <div class="category-item" id="cat-btn-plants" onclick="filterHomeByCategory('plants')">
         <div class="category-circle"><span class="category-icon">🌱</span></div>
         <span class="category-label">النباتات</span>
       </div>
-
       <div class="category-item" id="cat-btn-animals" onclick="filterHomeByCategory('animals')">
         <div class="category-circle"><span class="category-icon">🐄</span></div>
         <span class="category-label">الحيوانات</span>
       </div>
-
       <div class="category-item" id="cat-btn-inputs" onclick="filterHomeByCategory('inputs')">
         <div class="category-circle"><span class="category-icon">💧</span></div>
         <span class="category-label">المدخلات</span>
       </div>
-
       <div class="category-item" id="cat-btn-auctions" onclick="filterHomeByCategory('auctions')">
         <div class="category-circle"><span class="category-icon">📣</span></div>
         <span class="category-label">المزادات</span>
       </div>
-
       <div class="category-item" id="cat-btn-services" onclick="filterHomeByCategory('services')">
         <div class="category-circle"><span class="category-icon">🛠️</span></div>
         <span class="category-label">الخدمات</span>
       </div>
-
       <div class="category-item" id="cat-btn-community" onclick="navigateTo('community')">
         <div class="category-circle"><span class="category-icon">🤝</span></div>
         <span class="category-label">المجتمع</span>
@@ -986,9 +1182,11 @@
   <!-- ==================== لوحة التاجر ==================== -->
   <section id="page-merchant" class="page">
     <div class="subpage-header">
-      <h2 class="subpage-title">لوحة التاجر 🏪</h2>
+      <h2 class="subpage-title">
+        <span>لوحة التاجر 🏪</span>
+        <span id="merchantAlertsBadge" class="alert-pill-badge" style="display:none;">0</span>
+      </h2>
     </div>
-
     <div class="merchant-stats">
       <div class="stat-box">
         <div class="stat-num" id="merchantCount">0</div>
@@ -1007,14 +1205,12 @@
     <form class="form-card" id="productForm" onsubmit="handlePublish(event)">
       <div class="form-title">
         <span>نموذج رفع منتج جديد</span>
-        <span style="font-size: 11px; color: var(--primary);">Testnet Pi</span>
+        <span style="font-size: 11px; color: #b7950b;">Testnet π</span>
       </div>
-
       <div class="form-group">
         <label class="form-label" for="prodName"><span>اسم المنتج *</span></label>
         <input type="text" id="prodName" class="form-control" placeholder="مثال: فول سوداني نقاوة ممتازة" required>
       </div>
-
       <div class="form-group row-2">
         <div>
           <label class="form-label" for="prodCategory"><span>الصنف *</span></label>
@@ -1034,28 +1230,24 @@
           </select>
         </div>
       </div>
-
       <div class="form-group row-2">
         <div>
           <label class="form-label" for="prodQty"><span>الكمية *</span></label>
           <input type="number" id="prodQty" class="form-control" min="1" placeholder="مثال: 50" required>
         </div>
         <div>
-          <label class="form-label" for="prodPrice"><span>السعر (Test π) *</span></label>
+          <label class="form-label" for="prodPrice"><span>السعر (π) *</span></label>
           <input type="number" step="0.01" min="0.01" id="prodPrice" class="form-control" placeholder="مثال: 0.01" required>
         </div>
       </div>
-
       <div class="form-group">
         <label class="form-label" for="prodLocation"><span>الموقع الجغرافي *</span></label>
         <input type="text" id="prodLocation" class="form-control" placeholder="مثال: حدائق أكتوبر، الجيزة" required>
       </div>
-
       <div class="form-group">
         <label class="form-label" for="prodDesc"><span>وصف المنتج *</span></label>
         <textarea id="prodDesc" class="form-control" placeholder="اكتب تفاصيل الجودة، طريقة التعبئة، أو شروط التسليم..." required></textarea>
       </div>
-
       <div class="form-group">
         <div class="form-label">
           <span>صور المنتج (حتى 10 صور)</span>
@@ -1070,7 +1262,6 @@
         <div class="error-msg" id="imgError"></div>
         <div class="images-preview" id="imagesPreview"></div>
       </div>
-
       <div class="form-group">
         <div class="form-label">
           <span>فيديو قصير للمنتج</span>
@@ -1091,7 +1282,6 @@
           </div>
         </div>
       </div>
-
       <button type="submit" class="btn-submit">نشر المنتج في السوق</button>
     </form>
   </section>
@@ -1114,6 +1304,28 @@
       <span>🤝</span><span>المجتمع</span>
     </button>
   </nav>
+</div>
+
+<!-- نافذة سجل التنبيهات السابقة -->
+<div class="modal-backdrop" id="alertsHistoryModal" onclick="closeModalById('alertsHistoryModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 style="font-size: 16px; font-weight: 800; color: var(--primary);">🔔 سجل التنبيهات</h3>
+      <button class="modal-close" onclick="closeModalById('alertsHistoryModal')">✕</button>
+    </div>
+    <div class="alerts-toolbar">
+      <span id="alertsUnreadSummary" style="font-size: 11px; font-weight: 700; color: var(--text-muted);">غير مقروء: 0</span>
+      <div class="alerts-toolbar-actions">
+        <button type="button" class="btn-mark-all-read" id="markAllReadBtn" onclick="markAllAlertsAsRead()">
+          ✓ تعليم الكل كمقروء
+        </button>
+        <button type="button" class="btn-clear-read" id="clearReadBtn" onclick="clearReadAlerts()">
+          🗑️ مسح المقروءة
+        </button>
+      </div>
+    </div>
+    <div id="alertsHistoryList"></div>
+  </div>
 </div>
 
 <!-- نافذة عرض تفاصيل المنتج -->
@@ -1146,10 +1358,10 @@
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;margin-bottom:12px;">
         <span>الإجمالي المستحق (Testnet):</span>
-        <span style="color:var(--secondary);" id="buyTotalPrice">0 Test π</span>
+        <span style="color:var(--secondary);" id="buyTotalPrice">0 π</span>
       </div>
       <button type="submit" id="piPaySubmitBtn" class="btn-buy" style="width:100%;padding:10px;font-size:13px;">
-        π دفع بعملات التست (Pi Testnet)
+        π دفع تجريبي عبر Pi Testnet
       </button>
     </form>
   </div>
@@ -1172,7 +1384,7 @@
       id: 101,
       name: "فول سوداني نقاوة محمص",
       priceNum: 0.01,
-      priceText: "0.01 Test π",
+      priceText: "0.01 π",
       category: "plants",
       chip: "البذور والحبوب",
       qty: "100 كجم",
@@ -1185,8 +1397,8 @@
     {
       id: 102,
       name: "طماطم مزرعة طازجة",
-      priceNum: 0.01,
-      priceText: "0.01 Test π",
+      priceNum: 0.02,
+      priceText: "0.02 π",
       category: "plants",
       chip: "الفواكه والخضروات",
       qty: "50 كجم",
@@ -1199,8 +1411,8 @@
     {
       id: 201,
       name: "أبقار ومواشي مرعى طبيعي",
-      priceNum: 0.05,
-      priceText: "0.05 Test π",
+      priceNum: 1.5,
+      priceText: "1.5 π",
       category: "animals",
       chip: "الماشية (أبقار، أغنام)",
       qty: "3 رؤوس",
@@ -1213,8 +1425,8 @@
     {
       id: 202,
       name: "عسل نحل طبيعي من المزرعة",
-      priceNum: 0.02,
-      priceText: "0.02 Test π",
+      priceNum: 0.1,
+      priceText: "0.1 π",
       category: "animals",
       chip: "المنتجات الحيوانية",
       qty: "20 عبوة",
@@ -1227,8 +1439,8 @@
     {
       id: 301,
       name: "منظومة ري بالتنقيط للمزارع",
-      priceNum: 0.03,
-      priceText: "0.03 Test π",
+      priceNum: 0.25,
+      priceText: "0.25 π",
       category: "inputs",
       chip: "معدات الري",
       qty: "12 طقم",
@@ -1241,8 +1453,8 @@
     {
       id: 302,
       name: "تربة زراعية وأسمدة عضوية",
-      priceNum: 0.01,
-      priceText: "0.01 Test π",
+      priceNum: 0.05,
+      priceText: "0.05 π",
       category: "inputs",
       chip: "الأسمدة والمبيدات",
       qty: "30 كيس",
@@ -1255,8 +1467,8 @@
     {
       id: 401,
       name: "مزاد محصول حبوب موسمي",
-      priceNum: 0.05,
-      priceText: "0.05 Test π",
+      priceNum: 2.0,
+      priceText: "2 π",
       category: "auctions",
       chip: "المزادات الحية النشطة",
       timer: "متبقي: 01:40:15",
@@ -1269,8 +1481,8 @@
     {
       id: 501,
       name: "تأجير جرار ومعدات حرث زراعي",
-      priceNum: 0.04,
-      priceText: "0.04 Test π / يوم",
+      priceNum: 0.3,
+      priceText: "0.3 π / يوم",
       category: "services",
       chip: "تأجير المعدات",
       qty: "متاح يومياً",
@@ -1283,8 +1495,8 @@
     {
       id: 502,
       name: "نقل وشحن محاصيل زراعية",
-      priceNum: 0.03,
-      priceText: "0.03 Test π / رحلة",
+      priceNum: 0.4,
+      priceText: "0.4 π / رحلة",
       category: "services",
       chip: "النقل والشحن الزراعي",
       qty: "متاح",
@@ -1333,6 +1545,155 @@
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
 
+  // ==================== نظام التنبيهات الفورية وسجل التنبيهات ====================
+  let alertsHistory = [
+    {
+      id: "AL-101",
+      title: "مرحباً بك في Nabta Afro",
+      body: "تم تفعيل التنبيهات الفورية لطلبات Testnet وتحديثات المتجر.",
+      target: "home",
+      forMerchant: false,
+      read: false,
+      time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+    }
+  ];
+  let liveAlertTimer = null;
+  let pendingAlertTarget = null;
+
+  function pushAlert({ title, body, target = "orders", forMerchant = false }) {
+    const newAlert = {
+      id: "AL-" + String(Date.now()).slice(-5),
+      title,
+      body,
+      target,
+      forMerchant,
+      read: false,
+      time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+    };
+    alertsHistory.unshift(newAlert);
+    updateAlertsBadges();
+    showLiveAlertBanner(newAlert);
+  }
+
+  function showLiveAlertBanner(alertObj) {
+    const toast = document.getElementById("liveAlertToast");
+    const textEl = document.getElementById("liveAlertText");
+    const openBtn = document.getElementById("liveAlertOpenBtn");
+    if (!toast || !textEl) return;
+
+    textEl.textContent = `${alertObj.title}: ${alertObj.body}`;
+    pendingAlertTarget = alertObj.target || "orders";
+
+    openBtn.onclick = () => {
+      alertObj.read = true;
+      updateAlertsBadges();
+      dismissLiveAlert();
+      if (pendingAlertTarget === "orders") {
+        openOrdersModal();
+      } else if (pendingAlertTarget === "merchant") {
+        navigateTo("merchant");
+      } else {
+        openAlertsHistoryModal();
+      }
+    };
+
+    toast.classList.add("show");
+    if (liveAlertTimer) clearTimeout(liveAlertTimer);
+    liveAlertTimer = setTimeout(() => {
+      dismissLiveAlert();
+    }, 5500);
+  }
+
+  function dismissLiveAlert() {
+    const toast = document.getElementById("liveAlertToast");
+    if (toast) toast.classList.remove("show");
+    if (liveAlertTimer) {
+      clearTimeout(liveAlertTimer);
+      liveAlertTimer = null;
+    }
+  }
+
+  function updateAlertsBadges() {
+    const unreadAll = alertsHistory.filter(a => !a.read).length;
+    const unreadMerchant = alertsHistory.filter(a => !a.read && a.forMerchant).length;
+
+    const headerBadge = document.getElementById("headerAlertsBadge");
+    const barBadge = document.getElementById("barAlertsBadge");
+    const merchantBadge = document.getElementById("merchantAlertsBadge");
+    const summaryEl = document.getElementById("alertsUnreadSummary");
+
+    [headerBadge, barBadge].forEach(el => {
+      if (!el) return;
+      el.textContent = unreadAll;
+      el.style.display = unreadAll > 0 ? "inline-block" : "none";
+    });
+
+    if (merchantBadge) {
+      merchantBadge.textContent = unreadMerchant;
+      merchantBadge.style.display = unreadMerchant > 0 ? "inline-block" : "none";
+    }
+
+    if (summaryEl) {
+      summaryEl.textContent = `غير مقروء: ${unreadAll}`;
+    }
+
+    const listEl = document.getElementById("alertsHistoryList");
+    if (listEl && document.getElementById("alertsHistoryModal")?.classList.contains("open")) {
+      renderAlertsHistoryList();
+    }
+  }
+
+  function renderAlertsHistoryList() {
+    const listEl = document.getElementById("alertsHistoryList");
+    if (!listEl) return;
+    if (!alertsHistory.length) {
+      listEl.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:12.5px;">لا توجد تنبيهات في السجل حالياً.</div>`;
+      return;
+    }
+    listEl.innerHTML = alertsHistory.map(item => `
+      <div class="alert-history-item ${item.read ? "" : "unread"}" onclick="handleAlertItemClick('${item.id}')">
+        <div class="alert-item-top">
+          <span>${item.read ? "✓ مقروء" : "● جديد"}</span>
+          <span>${item.time}</span>
+        </div>
+        <div class="alert-item-title">${item.title}</div>
+        <div class="alert-item-body">${item.body}</div>
+      </div>
+    `).join("");
+  }
+
+  function handleAlertItemClick(alertId) {
+    const found = alertsHistory.find(a => a.id === alertId);
+    if (!found) return;
+    found.read = true;
+    updateAlertsBadges();
+    closeModalById("alertsHistoryModal");
+    if (found.target === "orders") {
+      openOrdersModal();
+    } else if (found.target === "merchant") {
+      navigateTo("merchant");
+    }
+  }
+
+  function openAlertsHistoryModal() {
+    renderAlertsHistoryList();
+    updateAlertsBadges();
+    document.getElementById("alertsHistoryModal").classList.add("open");
+  }
+
+  function markAllAlertsAsRead() {
+    alertsHistory.forEach(a => { a.read = true; });
+    updateAlertsBadges();
+    renderAlertsHistoryList();
+  }
+
+  function clearReadAlerts() {
+    alertsHistory = alertsHistory.filter(a => !a.read);
+    updateAlertsBadges();
+    renderAlertsHistoryList();
+  }
+
+  // ==================== Pi SDK ====================
   (function initPiSDK() {
     if (window.Pi && typeof window.Pi.init === "function") {
       try {
@@ -1343,59 +1704,51 @@
     }
   })();
 
-  async function handleIncompletePayment(payment) {
-    const paymentId = payment && payment.identifier;
-    const txid = payment && payment.transaction && payment.transaction.txid;
-    if (!paymentId) return;
-
-    try {
-      if (txid) {
-        await fetch("/api/pi/complete", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ paymentId, txid })
-        });
-      } else {
-        await fetch("/api/pi/approve", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ paymentId })
-        });
-      }
-    } catch (err) {
-      console.warn("Failed to settle incomplete payment:", err);
-    }
+  function handleIncompletePayment(payment) {
+    console.warn("Incomplete Pi Testnet payment found:", payment);
+    pushAlert({
+      title: "معاملة Testnet غير مكتملة",
+      body: "تم رصد دفعة سابقة تحتاج مراجعة أو إتمام.",
+      target: "orders",
+      forMerchant: true
+    });
   }
 
   async function ensurePiPaymentsAuth() {
     if (!window.Pi || typeof window.Pi.authenticate !== "function") {
-      throw new Error("يرجى فتح التطبيق داخل Pi Browser لإجراء الدفع على Testnet.");
+      throw new Error("يرجى فتح التطبيق داخل Pi Browser لإتمام الدفع على Testnet.");
     }
-
     if (piAuthenticatedUser && piHasPaymentsScope) {
       return true;
     }
-
     const scopes = ["username", "payments"];
     const auth = await window.Pi.authenticate(scopes, handleIncompletePayment);
-    piAuthenticatedUser = auth?.user?.username || "PiTestUser";
+    piAuthenticatedUser = auth?.user?.username || "PiTestnetUser";
     piHasPaymentsScope = Array.isArray(auth?.user?.scopes)
       ? auth.user.scopes.includes("payments")
       : true;
-    return piHasPaymentsScope;
+    if (!piHasPaymentsScope) {
+      throw new Error("لم يتم منح صلاحية المدفوعات (payments) في Pi Browser.");
+    }
+    return true;
   }
 
   async function connectPiTestnet() {
     const statusEl = document.getElementById("piWalletStatus");
     const btnEl = document.getElementById("piConnectBtn");
-
     try {
       await ensurePiPaymentsAuth();
-      statusEl.textContent = `🧪 Testnet متصل: @${piAuthenticatedUser}`;
+      statusEl.textContent = `🟡 Testnet متصل: @${piAuthenticatedUser}`;
       btnEl.textContent = "متصل";
+      pushAlert({
+        title: "تم ربط محفظة Pi Testnet",
+        body: `الحساب النشط: @${piAuthenticatedUser}`,
+        target: "home",
+        forMerchant: false
+      });
     } catch (err) {
       console.warn("Pi auth error:", err);
-      statusEl.textContent = "🧪 Testnet: افتح داخل Pi Browser للربط";
+      statusEl.textContent = "🟡 Testnet: افتح داخل Pi Browser للربط";
       btnEl.textContent = "إعادة الربط";
       if (err?.message) alert(err.message);
     }
@@ -1418,8 +1771,7 @@
   function buildProductCardHTML(item) {
     const encoded = encodeURIComponent(JSON.stringify(item));
     const canBuy = !item.isCommunity;
-    const buyLabel = item.isAuction ? "زايد بـ Test π" : "شراء بـ Test π";
-
+    const buyLabel = item.isAuction ? "زايد بـ π" : "شراء بـ π";
     return `
       <div class="product-card">
         <div class="product-img">${renderCardMedia(item)}</div>
@@ -1522,7 +1874,6 @@
       grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:20px;font-size:13px;color:var(--text-muted);">لا توجد منتجات مطابقة للتصفية الحالية.</div>`;
       return;
     }
-
     grid.innerHTML = filtered.map(item => buildProductCardHTML(item)).join("");
   }
 
@@ -1551,12 +1902,10 @@
   function renderSubpageItems(pageKey, chipName) {
     const grid = document.getElementById(`grid-${pageKey}`);
     const items = catalogItems.filter(item => item.category === pageKey && item.chip === chipName);
-
     if (!items.length) {
       grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">لا توجد عناصر في هذا القسم حالياً. يمكنك إضافة منتج من لوحة التاجر.</div>`;
       return;
     }
-
     grid.innerHTML = items.map(item => buildProductCardHTML(item)).join("");
   }
 
@@ -1578,7 +1927,7 @@
       : "";
 
     const buyBtnHTML = !item.isCommunity
-      ? `<button class="btn-buy" style="width:100%;padding:10px;margin-top:12px;font-size:13px;" onclick="closeModalById('productModal'); openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛒 شراء بـ Test π (${item.priceText})</button>`
+      ? `<button class="btn-buy" style="width:100%;padding:10px;margin-top:12px;font-size:13px;" onclick="closeModalById('productModal'); openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛒 شراء بـ π (${item.priceText})</button>`
       : "";
 
     document.getElementById("modalBody").innerHTML = `
@@ -1601,7 +1950,7 @@
       <div><strong>المنتج:</strong> ${currentBuyingItem.name}</div>
       <div><strong>سعر الوحدة:</strong> ${currentBuyingItem.priceText}</div>
       <div><strong>الموقع:</strong> ${currentBuyingItem.location || "غير محدد"}</div>
-      <div style="font-size:11px;color:var(--primary);margin-top:3px;"><strong>الشبكة:</strong> Pi Testnet Sandbox</div>
+      <div style="font-size:11px;color:#9a7d0a;margin-top:3px;"><strong>الشبكة:</strong> Pi Testnet (دفع تجريبي)</div>
     `;
     updateBuyTotal();
     document.getElementById("buyModal").classList.add("open");
@@ -1612,7 +1961,7 @@
     const qty = Math.max(1, parseInt(document.getElementById("buyQty").value || "1", 10));
     const unitPrice = parseFloat(currentBuyingItem.priceNum || 0);
     const total = (qty * unitPrice).toFixed(4).replace(/\.?0+$/, "");
-    document.getElementById("buyTotalPrice").textContent = `${total} Test π`;
+    document.getElementById("buyTotalPrice").textContent = `${total} π`;
   }
 
   async function confirmPurchaseWithPi(event) {
@@ -1623,14 +1972,13 @@
     const address = document.getElementById("buyAddress").value.trim();
     const unitPrice = parseFloat(currentBuyingItem.priceNum || 0);
     const totalNum = parseFloat((qty * unitPrice).toFixed(4));
-    const totalLabel = `${totalNum} Test π`;
-    const payBtn = document.getElementById("piPaySubmitBtn");
+    const totalLabel = `${totalNum} π`;
 
+    const payBtn = document.getElementById("piPaySubmitBtn");
     payBtn.disabled = true;
-    payBtn.textContent = "جاري التحقق من صلاحية الدفع...";
+    payBtn.textContent = "جاري التحقق من المصادقة على Testnet...";
 
     let txHashOrId = "";
-
     try {
       await ensurePiPaymentsAuth();
       payBtn.textContent = "بانتظار تأكيد المحفظة...";
@@ -1639,7 +1987,7 @@
         window.Pi.createPayment(
           {
             amount: totalNum,
-            memo: `Testnet order: ${currentBuyingItem.name} (x${qty})`,
+            memo: `Nabta Testnet order: ${currentBuyingItem.name} (x${qty})`,
             metadata: {
               productId: currentBuyingItem.id,
               qty,
@@ -1650,6 +1998,7 @@
           {
             onReadyForServerApproval: async function (paymentId) {
               txHashOrId = paymentId;
+              payBtn.textContent = "جاري اعتماد الدفع من الخادم...";
               const res = await fetch("/api/pi/approve", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -1662,6 +2011,7 @@
             },
             onReadyForServerCompletion: async function (paymentId, txid) {
               txHashOrId = txid || paymentId;
+              payBtn.textContent = "جاري إتمام المعاملة على Testnet...";
               const res = await fetch("/api/pi/complete", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -1678,26 +2028,28 @@
               reject(new Error("CANCELLED"));
             },
             onError: function (err) {
-              reject(err || new Error("حدث خطأ أثناء الدفع في Pi Testnet."));
+              reject(err || new Error("حدث خطأ أثناء الدفع على Testnet."));
             }
           }
         );
       });
     } catch (err) {
       if (err?.message !== "CANCELLED") {
-        alert(err?.message || "تعذر إتمام الدفع أو انتهت المهلة في Pi Testnet.");
+        alert(err?.message || "تعذر إتمام الدفع على Pi Testnet.");
       }
       payBtn.disabled = false;
-      payBtn.textContent = "π دفع بعملات التست (Pi Testnet)";
+      payBtn.textContent = "π دفع تجريبي عبر Pi Testnet";
       return;
     }
 
+    const orderId = "ORD-" + String(Date.now()).slice(-5);
     userOrders.unshift({
-      id: "ORD-" + String(Date.now()).slice(-5),
+      id: orderId,
       txId: txHashOrId || "TESTNET-TX",
       productName: currentBuyingItem.name,
       qty,
       address,
+      status: "قيد التجهيز والشحن",
       totalText: totalLabel,
       time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
     });
@@ -1705,9 +2057,17 @@
     document.getElementById("ordersCount").textContent = userOrders.length;
     document.getElementById("buyForm").reset();
     payBtn.disabled = false;
-    payBtn.textContent = "π دفع بعملات التست (Pi Testnet)";
+    payBtn.textContent = "π دفع تجريبي عبر Pi Testnet";
     closeModalById("buyModal");
-    alert(`تم تسجيل الطلب (${totalLabel}) بنجاح في طلباتي!`);
+
+    pushAlert({
+      title: `طلب جديد (${orderId})`,
+      body: `${currentBuyingItem.name} (${totalLabel}) — حالة الشحن: قيد التجهيز.`,
+      target: "orders",
+      forMerchant: true
+    });
+
+    alert(`تم إتمام الدفع وتسجيل الطلب (${totalLabel}) بنجاح على Testnet!`);
   }
 
   function openOrdersModal() {
@@ -1722,7 +2082,8 @@
             <span>${o.totalText}</span>
           </div>
           <div style="color:var(--text-muted);margin-top:3px;">الكمية: ${o.qty} | العنوان: ${o.address}</div>
-          <div style="font-size:10.5px;color:var(--secondary);margin-top:2px;">رقم الطلب: ${o.id} | مرجع التست: ${o.txId} • ${o.time}</div>
+          <div style="font-size:11px;color:#d35400;font-weight:700;margin-top:2px;">الحالة: ${o.status || "قيد التجهيز"}</div>
+          <div style="font-size:10.5px;color:var(--secondary);margin-top:2px;">رقم الطلب: ${o.id} | مرجع Testnet: ${o.txId} • ${o.time}</div>
         </div>
       `).join("");
     }
@@ -1846,7 +2207,6 @@
         event.target.value = "";
         return;
       }
-
       selectedVideo = { file, url: tempUrl, duration };
       document.getElementById("videoPlayer").src = tempUrl;
       document.getElementById("videoDurationText").textContent = `المدة: ${duration} ثانية (مقبول)`;
@@ -1871,7 +2231,6 @@
 
   function handlePublish(event) {
     event.preventDefault();
-
     const name = document.getElementById("prodName").value.trim();
     const category = document.getElementById("prodCategory").value;
     const chip = document.getElementById("prodSubchip").value;
@@ -1879,7 +2238,6 @@
     const priceNum = parseFloat(document.getElementById("prodPrice").value);
     const location = document.getElementById("prodLocation").value.trim();
     const desc = document.getElementById("prodDesc").value.trim();
-
     if (!name || !category || !chip || !qty || isNaN(priceNum) || !location || !desc) return;
 
     const newItem = {
@@ -1889,7 +2247,7 @@
       chip,
       qty: `${qty} وحدة`,
       priceNum,
-      priceText: `${priceNum} Test π`,
+      priceText: `${priceNum} π`,
       location,
       desc,
       icon: getCategoryIcon(category),
@@ -1901,8 +2259,8 @@
     catalogItems.unshift(newItem);
     merchantUploadedCount += 1;
     document.getElementById("merchantCount").textContent = merchantUploadedCount;
-    activeChipByPage[category] = chip;
 
+    activeChipByPage[category] = chip;
     event.target.reset();
     document.getElementById("prodSubchip").innerHTML = `<option value="">اختر القسم الفرعي</option>`;
     compressedImages = [];
@@ -1913,6 +2271,12 @@
     document.getElementById("videoPreviewBox").style.display = "none";
 
     applyFilters();
+    pushAlert({
+      title: "تم نشر منتج جديد",
+      body: `أضفت "${name}" (${priceNum} π) في ${location}.`,
+      target: "merchant",
+      forMerchant: true
+    });
     alert("تم نشر المنتج بنجاح وسيظهر في الصفحة الرئيسية وفي صفحته الفرعية وفي البحث والتصفية!");
     navigateTo("home");
   }
@@ -1921,7 +2285,6 @@
     activePage = pageKey;
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
     document.getElementById(`page-${pageKey}`).classList.add("active");
-
     document.getElementById("backBtn").style.display = pageKey === "home" ? "none" : "block";
 
     document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
@@ -1933,10 +2296,10 @@
     } else if (pageKey !== "merchant") {
       initSubpage(pageKey);
     }
-
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  updateAlertsBadges();
   applyFilters();
 </script>
 </body>
