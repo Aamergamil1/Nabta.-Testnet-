@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nabta Afro - سوق زراعي متكامل (Reviews Sorting + Reviews + Product Details + localStorage + Cart + Testnet + Escrow)</title>
+  <title>Nabta Afro - سوق زراعي متكامل (Verified Delivery Reviews + Sorting + Product Details + localStorage + Cart + Testnet + Escrow)</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <!-- Pi Network SDK (Testnet Sandbox) -->
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
@@ -420,6 +420,29 @@
       border-color: var(--primary);
     }
 
+    .review-locked-box {
+      background: #fff8eb;
+      border: 1px solid #f5cba7;
+      color: #8a4b08;
+      border-radius: 12px;
+      padding: 10px 11px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .review-verified-banner {
+      background: #eafaf1;
+      border: 1px solid #a9dfbf;
+      color: var(--secondary-dark);
+      border-radius: 10px;
+      padding: 6px 9px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
     .review-form-box {
       background: #fcfcfd;
       border: 1px solid var(--border-color);
@@ -484,6 +507,18 @@
       font-size: 11.5px;
       font-weight: 800;
       color: var(--text-main);
+    }
+
+    .review-verified-tag {
+      display: inline-block;
+      background: #eafaf1;
+      color: var(--secondary-dark);
+      border: 1px solid #a9dfbf;
+      border-radius: 7px;
+      padding: 1px 6px;
+      font-size: 9.5px;
+      font-weight: 800;
+      margin-right: 4px;
     }
 
     .review-stars {
@@ -2499,6 +2534,17 @@
     });
   }
 
+  function getDeliveredOrderForProduct(item) {
+    if (!item || item.isCommunity) return null;
+    const match = userOrders.find(o => {
+      const sameProductId = o.productId !== undefined && o.productId !== null && String(o.productId) === String(item.id);
+      const sameProductName = String(o.productName || "").trim() === String(item.name || "").trim();
+      const isDelivered = o.escrowStatus === "RELEASED" || o.shippingStatus === "DELIVERED";
+      return (sameProductId || sameProductName) && isDelivered;
+    });
+    return match || null;
+  }
+
   function getReviewsForProduct(productId) {
     const filtered = productReviews.filter(r => String(r.productId) === String(productId));
     const sorted = [...filtered];
@@ -2552,11 +2598,18 @@
     event.preventDefault();
     if (!currentDetailItem || String(currentDetailItem.id) !== String(productId)) return;
 
+    const deliveredOrder = getDeliveredOrderForProduct(currentDetailItem);
+    if (!deliveredOrder) {
+      renderProductDetailBody(currentDetailItem);
+      writeLog(`Blocked review for product #${currentDetailItem.id}: no delivered order found.`);
+      return;
+    }
+
     const authorInput = document.getElementById("reviewAuthorInput");
     const commentInput = document.getElementById("reviewCommentInput");
     const errorEl = document.getElementById("reviewFormError");
 
-    const author = (authorInput?.value || "").trim() || (piAuthenticatedUser ? `@${piAuthenticatedUser}` : "مشتري في Nabta");
+    const author = (authorInput?.value || "").trim() || (piAuthenticatedUser ? `@${piAuthenticatedUser}` : "مشتري مؤكد");
     const comment = (commentInput?.value || "").trim();
 
     if (!comment) {
@@ -2574,6 +2627,8 @@
     const newReview = {
       id: "REV-" + String(Date.now()) + "-" + Math.floor(10 + Math.random() * 89),
       productId: currentDetailItem.id,
+      orderId: deliveredOrder.id,
+      verifiedDelivery: true,
       author,
       rating: selectedReviewRating,
       comment,
@@ -2585,7 +2640,7 @@
     persistAppState();
     selectedReviewRating = 5;
     renderProductDetailBody(currentDetailItem);
-    writeLog(`Saved review (${newReview.rating}★) for product #${currentDetailItem.id} in localStorage`);
+    writeLog(`Saved verified delivery review (${newReview.rating}★, order ${deliveredOrder.id}) for product #${currentDetailItem.id}`);
   }
 
   function deleteProductReview(reviewId) {
@@ -2601,8 +2656,11 @@
   }
 
   function renderReviewsSectionHTML(item) {
+    if (item.isCommunity) return "";
+
     const reviews = getReviewsForProduct(item.id);
     const stats = getRatingStats(item.id);
+    const deliveredOrder = getDeliveredOrderForProduct(item);
     const defaultAuthor = piAuthenticatedUser ? `@${piAuthenticatedUser}` : "";
 
     const starButtonsHTML = [1, 2, 3, 4, 5].map(num => `
@@ -2626,32 +2684,12 @@
       </div>
     `;
 
-    const reviewsListHTML = reviews.length
-      ? reviews.map(r => `
-          <div class="review-card">
-            <div class="review-card-top">
-              <span class="review-author">👤 ${r.author}</span>
-              <span class="review-stars">${formatStarsText(r.rating)} (${r.rating}/5)</span>
-            </div>
-            <div class="review-comment">${r.comment}</div>
-            <div class="review-card-footer">
-              <span>${r.createdAt || ""}</span>
-              <button type="button" class="btn-delete-review" onclick="deleteProductReview('${r.id}')">حذف</button>
-            </div>
-          </div>
-        `).join("")
-      : `<div style="text-align:center;padding:12px;color:var(--text-muted);font-size:11.5px;background:#f8f9fa;border-radius:10px;">لا توجد تقييمات أو مراجعات لهذا المنتج بعد. كن أول من يقيّمه!</div>`;
-
-    return `
-      <div class="reviews-section">
-        <div class="reviews-header">
-          <div class="reviews-title">⭐ تقييمات ومراجعات المشترين</div>
-          <div class="rating-summary-pill">${stats.avg} ★ (${stats.count} مراجعة)</div>
-        </div>
-
-        ${sortBarHTML}
-
+    const reviewFormOrLockHTML = deliveredOrder
+      ? `
         <form class="review-form-box" onsubmit="handleAddProductReview(event, ${JSON.stringify(item.id)})">
+          <div class="review-verified-banner">
+            ✅ تم تأكيد استلام هذا المنتج (الطلب ${deliveredOrder.id}) — يمكنك الآن إضافة تقييم حقيقي.
+          </div>
           <div class="form-label" style="margin-bottom:4px;"><span>اختر التقييم:</span></div>
           <div class="star-picker-row">${starButtonsHTML}</div>
 
@@ -2662,13 +2700,47 @@
 
           <div class="form-group" style="margin-bottom:8px;">
             <label class="form-label" for="reviewCommentInput"><span>مراجعتك للمنتج *</span></label>
-            <textarea id="reviewCommentInput" class="form-control" style="min-height:58px;padding:7px 10px;font-size:12px;" placeholder="شارك تجربتك حول الجودة، التغليف، أو سرعة التسليم..." required></textarea>
+            <textarea id="reviewCommentInput" class="form-control" style="min-height:58px;padding:7px 10px;font-size:12px;" placeholder="شارك تجربتك الفعلية بعد الاستلام..." required></textarea>
             <div class="error-msg" id="reviewFormError"></div>
           </div>
 
-          <button type="submit" class="btn-add-review">إضافة التقييم وحفظه</button>
+          <button type="submit" class="btn-add-review">نشر التقييم المؤكّد</button>
         </form>
+      `
+      : `
+        <div class="review-locked-box">
+          🔒 <strong>التقييم متاح فقط بعد تسليم المنتج:</strong> لا يمكن إضافة تقييم إلا بعد شراء المنتج وتأكيد استلامه / تسليمه في سجل الطلبات.
+        </div>
+      `;
 
+    const reviewsListHTML = reviews.length
+      ? reviews.map(r => `
+          <div class="review-card">
+            <div class="review-card-top">
+              <span class="review-author">
+                👤 ${r.author}
+                ${r.verifiedDelivery ? `<span class="review-verified-tag">✓ استلام مؤكد</span>` : ''}
+              </span>
+              <span class="review-stars">${formatStarsText(r.rating)} (${r.rating}/5)</span>
+            </div>
+            <div class="review-comment">${r.comment}</div>
+            <div class="review-card-footer">
+              <span>${r.orderId ? `طلب ${r.orderId} • ` : ''}${r.createdAt || ""}</span>
+              <button type="button" class="btn-delete-review" onclick="deleteProductReview('${r.id}')">حذف</button>
+            </div>
+          </div>
+        `).join("")
+      : `<div style="text-align:center;padding:12px;color:var(--text-muted);font-size:11.5px;background:#f8f9fa;border-radius:10px;">لا توجد مراجعات مؤكدة الاستلام لهذا المنتج بعد.</div>`;
+
+    return `
+      <div class="reviews-section">
+        <div class="reviews-header">
+          <div class="reviews-title">⭐ تقييمات ومراجعات المشترين</div>
+          <div class="rating-summary-pill">${stats.avg} ★ (${stats.count} مراجعة)</div>
+        </div>
+
+        ${reviewFormOrLockHTML}
+        ${sortBarHTML}
         <div>${reviewsListHTML}</div>
       </div>
     `;
@@ -2819,6 +2891,7 @@
         const lineNum = parseFloat(((item.qty || 1) * (item.priceNum || 0)).toFixed(2));
         const rec = recordEscrowOrder({
           txId: `${txHashOrId}-${idx + 1}`,
+          productId: item.id,
           productName: item.name,
           qty: item.qty,
           address,
@@ -3164,6 +3237,9 @@
     persistAppState();
     renderIncomingMerchantOrders();
     renderOrdersModalContent();
+    if (currentDetailItem && document.getElementById("productModal").classList.contains("open")) {
+      renderProductDetailBody(currentDetailItem);
+    }
     triggerOrderAlert({
       orderId: order.id,
       text: `🚚 تم تحديث حالة شحن الطلب ${order.id} إلى: ${statusLabel}`,
@@ -3252,7 +3328,7 @@
     updateAlertBadges();
   }
 
-  function recordEscrowOrder({ txId, productName, qty, address, totalNum, totalLabel }) {
+  function recordEscrowOrder({ txId, productId = null, productName, qty, address, totalNum, totalLabel }) {
     const orderId = "ORD-" + String(Date.now()).slice(-5) + "-" + Math.floor(10 + Math.random() * 89);
     const deliveryCode = "RCV-" + Math.floor(100000 + Math.random() * 900000);
     const createdAt = getNowTimeAr();
@@ -3261,6 +3337,7 @@
       id: orderId,
       txId,
       deliveryCode,
+      productId,
       productName,
       qty,
       address,
@@ -3424,6 +3501,7 @@
 
       recordEscrowOrder({
         txId: ref,
+        productId: null,
         productName: "اختبار دفع سريع (0.01 Pi)",
         qty: 1,
         address: "Testnet Escrow Verification",
@@ -3798,6 +3876,7 @@
 
       const { orderId, deliveryCode } = recordEscrowOrder({
         txId: txHashOrId,
+        productId: currentBuyingItem.id,
         productName: currentBuyingItem.name,
         qty,
         address,
@@ -3862,9 +3941,12 @@
     if (activeMerchantTab === "incoming") {
       renderIncomingMerchantOrders();
     }
+    if (currentDetailItem && document.getElementById("productModal").classList.contains("open")) {
+      renderProductDetailBody(currentDetailItem);
+    }
     closeModalById("deliveryVerifyModal");
     writeLog(`Escrow RELEASED after code match (${enteredCode}) for ${order.id}`);
-    alert(`تمت مطابقة كود التسليم بنجاح وتحرير (${order.totalText}) من Escrow للطلب (${order.id}).`);
+    alert(`تمت مطابقة كود التسليم بنجاح وتحرير (${order.totalText}) من Escrow للطلب (${order.id}). يمكنك الآن تقييم المنتج.`);
   }
 
   function openOrderDispute(orderId) {
