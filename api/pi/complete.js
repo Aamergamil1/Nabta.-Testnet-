@@ -1,4 +1,5 @@
-// api/pi/complete.js
+import crypto from "crypto";
+
 export default async function handler(req, res) {
   if (req.method === "OPTIONS") {
     res.setHeader("Access-Control-Allow-Origin", "*");
@@ -27,6 +28,43 @@ export default async function handler(req, res) {
         success: false,
         error: "Missing PI_SECRET_KEY environment variable"
       });
+    }
+
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    const supabaseHeaders = supabaseUrl && supabaseServiceKey
+      ? {
+          apikey: supabaseServiceKey,
+          Authorization: `Bearer ${supabaseServiceKey}`,
+          "Content-Type": "application/json",
+          Prefer: "return=representation"
+        }
+      : null;
+
+    // 0. منع التكرار: فحص إن كان payment_id مسجلاً مسبقاً في Supabase
+    if (supabaseHeaders) {
+      const existingPaymentRes = await fetch(
+        `${supabaseUrl}/rest/v1/payments?payment_id=eq.${encodeURIComponent(paymentId)}&select=*`,
+        { method: "GET", headers: supabaseHeaders }
+      );
+      const existingPayments = await existingPaymentRes.json().catch(() => []);
+
+      if (Array.isArray(existingPayments) && existingPayments.length > 0) {
+        const existingEscrowRes = await fetch(
+          `${supabaseUrl}/rest/v1/escrow_orders?payment_id=eq.${encodeURIComponent(paymentId)}&select=*`,
+          { method: "GET", headers: supabaseHeaders }
+        );
+        const existingEscrow = await existingEscrowRes.json().catch(() => []);
+
+        return res.status(200).json({
+          success: true,
+          duplicate: true,
+          message: "Payment already processed and recorded",
+          payment: existingPayments[0],
+          escrow_order: Array.isArray(existingEscrow) ? existingEscrow[0] || null : null
+        });
+      }
     }
 
     // 1. إتمام الدفع رسمياً عبر خوادم Pi Platform API
@@ -73,20 +111,16 @@ export default async function handler(req, res) {
 
     const resolvedTxid = txid || piPayment.transaction?.txid || "";
 
-    // 3. تسجيل الدفعة في Supabase إذا كانت متغيراته متوفرة
-    const supabaseUrl = process.env.SUPABASE_URL;
-    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    // توليد رمز QR تلقائياً إذا لم يُمرّر
+    const generatedQrCode =
+      orderData.qr_code ||
+      `NABTA-QR-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
+
     let paymentDbData = null;
     let escrowDbData = null;
 
-    if (supabaseUrl && supabaseServiceKey) {
-      const supabaseHeaders = {
-        apikey: supabaseServiceKey,
-        Authorization: `Bearer ${supabaseServiceKey}`,
-        "Content-Type": "application/json",
-        Prefer: "return=representation"
-      };
-
+    // 3. تسجيل الدفعة وطلب الضمان وتحديث رصيد الضمان للتاجر
+    if (supabaseHeaders) {
       const paymentPayload = {
         payment_id: paymentId,
         txid: resolvedTxid,
@@ -129,7 +163,7 @@ export default async function handler(req, res) {
         status: "held_in_escrow",
         item_title: orderData.item_title || orderData.title || null,
         item_id: orderData.item_id || null,
-        qr_code: orderData.qr_code || null,
+        qr_code: generatedQrCode,
         metadata: orderData.metadata || null
       };
 
@@ -149,11 +183,38 @@ export default async function handler(req, res) {
       if (!escrowDbRes.ok) {
         console.warn("Supabase escrow_orders insert warning:", escrowDbData);
       }
+
+      // تحديث escrow_balance للتاجر إذا كان معروفاً
+      if (sellerUsername && sellerUsername !== "unknown_seller") {
+        const merchantRes = await fetch(
+          `${supabaseUrl}/rest/v1/merchants?pi_username=eq.${encodeURIComponent(sellerUsername)}&select=*`,
+          { method: "GET", headers: supabaseHeaders }
+        );
+        const merchants = await merchantRes.json().catch(() => []);
+
+        if (Array.isArray(merchants) && merchants.length > 0) {
+          const currentEscrow = Number(merchants[0].escrow_balance || 0);
+          const nextEscrow = Number((currentEscrow + sellerNetAmount).toFixed(7));
+
+          await fetch(
+            `${supabaseUrl}/rest/v1/merchants?pi_username=eq.${encodeURIComponent(sellerUsername)}`,
+            {
+              method: "PATCH",
+              headers: supabaseHeaders,
+              body: JSON.stringify({
+                escrow_balance: nextEscrow,
+                updated_at: new Date().toISOString()
+              })
+            }
+          );
+        }
+      }
     }
 
     return res.status(200).json({
       success: true,
       message: "Payment completed with Pi API",
+      qr_code: generatedQrCode,
       payment: Array.isArray(paymentDbData) ? paymentDbData[0] : paymentDbData,
       escrow_order: Array.isArray(escrowDbData) ? escrowDbData[0] : escrowDbData,
       breakdown: {
