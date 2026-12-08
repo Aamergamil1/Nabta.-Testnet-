@@ -655,6 +655,56 @@
       border: 1px solid #ececec;
     }
 
+    /* صفحة طلباتي المستقلة */
+    .my-orders-wrapper {
+      padding: 8px 16px 24px;
+    }
+
+    .buyer-order-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .buyer-order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .buyer-order-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .buyer-order-total {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--secondary);
+    }
+
+    .buyer-order-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    .buyer-qr-box {
+      background: #faf7fc;
+      border: 1px dashed var(--primary);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 11.5px;
+      color: var(--text-main);
+    }
+
     /* التقييمات والمراجعات */
     .reviews-section {
       margin-top: 16px;
@@ -1012,7 +1062,7 @@
       border: 1px solid #ececec;
     }
 
-    /* شريط التنقل السفلي الثابت */
+    /* شريط التنقل السفلي الثابت (6 عناصر لتشمل طلباتي) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -1020,9 +1070,9 @@
       max-width: 440px;
       background: #FFFFFF;
       border-top: 1px solid #eaeaea;
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 0;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      padding: 7px 2px;
       z-index: 100;
       box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
     }
@@ -1031,14 +1081,16 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      font-size: 10.5px;
+      justify-content: center;
+      font-size: 9.5px;
       font-weight: 700;
       color: var(--text-muted);
       cursor: pointer;
       background: none;
       border: none;
-      padding: 2px 6px;
+      padding: 2px 1px;
       border-radius: 8px;
+      min-width: 0;
     }
 
     .nav-item.active {
@@ -1046,8 +1098,28 @@
     }
 
     .nav-item span:first-child {
-      font-size: 18px;
+      font-size: 16px;
       margin-bottom: 2px;
+    }
+
+    .nav-label-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .nav-mini-badge {
+      background: var(--secondary);
+      color: #fff;
+      border-radius: 999px;
+      padding: 0 4px;
+      font-size: 8.5px;
+      font-weight: 800;
+      line-height: 1.35;
     }
 
     /* ==================== أنماط لوحة تحكم التاجر الجديدة ==================== */
@@ -1620,7 +1692,7 @@
 
     .m-subnav {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       background: #fff;
       border: 1px solid var(--border);
@@ -1702,7 +1774,7 @@
       <span>Nabta Afro</span>
       <span id="headerAlertsBadge" class="alert-pill-badge" style="display:none;">0</span>
     </div>
-    <button class="orders-badge" id="ordersBadgeBtn" onclick="openOrdersModal()">🧾 طلباتي (<span id="ordersCount">0</span>)</button>
+    <button class="orders-badge" id="ordersBadgeBtn" onclick="navigateTo('my-orders')">🧾 طلباتي (<span id="ordersCount">0</span>)</button>
   </header>
 
   <!-- شريط حالة محفظة Pi Testnet وزر سجل التنبيهات -->
@@ -1810,6 +1882,15 @@
     <div class="products-two-col-grid" id="homeProductsGrid"></div>
   </main>
 
+  <!-- ==================== صفحة طلباتي المستقلة (للمشتري) ==================== -->
+  <section id="page-my-orders" class="page">
+    <div class="subpage-header">
+      <h2 class="subpage-title">🧾 طلباتي</h2>
+      <button type="button" class="btn-reset-filter" onclick="goBackFromPage()">رجوع</button>
+    </div>
+    <div class="my-orders-wrapper" id="myOrdersPageBody"></div>
+  </section>
+
   <!-- ==================== صفحة تفاصيل المنتج ==================== -->
   <section id="page-product-details" class="page">
     <div class="subpage-header">
@@ -1892,16 +1973,13 @@
     </div>
 
     <div class="m-container">
-      <!-- شريط تنقل داخلي سريع لأقسام لوحة التاجر -->
+      <!-- شريط تنقل داخلي سريع لأقسام لوحة التاجر (بدون طلباتي؛ طلباتي أصبحت في الشريط السفلي) -->
       <div class="m-subnav">
         <button type="button" class="m-subnav-btn active" data-mroute="dashboard" onclick="mNavigate('dashboard')">
           <span>📊</span><span>الرئيسية</span>
         </button>
         <button type="button" class="m-subnav-btn" data-mroute="products" onclick="mNavigate('products')">
           <span>🌿</span><span>المنتجات</span>
-        </button>
-        <button type="button" class="m-subnav-btn" data-mroute="orders" onclick="mNavigate('orders')">
-          <span>📦</span><span>الطلبات</span>
         </button>
         <button type="button" class="m-subnav-btn" data-mroute="revenues" onclick="mNavigate('revenues')">
           <span>💰</span><span>الأرباح</span>
@@ -1919,22 +1997,26 @@
     <button type="button" id="mFabAddProduct" class="m-fab" onclick="mNavigate('add-product')" title="إضافة منتج جديد">+</button>
   </section>
 
-  <!-- شريط التنقل السفلي الثابت -->
+  <!-- شريط التنقل السفلي الثابت (يضم طلباتي) -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="nav-home" onclick="navigateTo('home')">
-      <span>🏠</span><span>السوق</span>
+      <span>🏠</span><span class="nav-label-wrap">السوق</span>
+    </button>
+    <button class="nav-item" id="nav-my-orders" onclick="navigateTo('my-orders')">
+      <span>🧾</span>
+      <span class="nav-label-wrap">طلباتي <span id="bottomOrdersBadge" class="nav-mini-badge">0</span></span>
     </button>
     <button class="nav-item" id="nav-auctions" onclick="navigateTo('auctions')">
-      <span>📣</span><span>المزادات</span>
+      <span>📣</span><span class="nav-label-wrap">المزادات</span>
     </button>
     <button class="nav-item" id="nav-services" onclick="navigateTo('services')">
-      <span>🛠️</span><span>الخدمات</span>
+      <span>🛠️</span><span class="nav-label-wrap">الخدمات</span>
     </button>
     <button class="nav-item" id="nav-merchant" onclick="navigateTo('merchant')">
-      <span>🏪</span><span>لوحة التاجر</span>
+      <span>🏪</span><span class="nav-label-wrap">التاجر</span>
     </button>
     <button class="nav-item" id="nav-community" onclick="navigateTo('community')">
-      <span>🤝</span><span>المجتمع</span>
+      <span>🤝</span><span class="nav-label-wrap">المجتمع</span>
     </button>
   </nav>
 </div>
@@ -2005,17 +2087,6 @@
         π دفع تجريبي عبر Pi Testnet
       </button>
     </form>
-  </div>
-</div>
-
-<!-- نافذة سجل الطلبات -->
-<div class="modal-backdrop" id="ordersModal" onclick="closeModalById('ordersModal', event)">
-  <div class="modal-card" onclick="event.stopPropagation()">
-    <div class="modal-header">
-      <h3 style="font-size: 16px; font-weight: 800; color: var(--primary);">🧾 سجل مشتريات Testnet</h3>
-      <button class="modal-close" onclick="closeModalById('ordersModal')">✕</button>
-    </div>
-    <div id="ordersListBody" style="font-size: 12.5px; color: var(--text-main);"></div>
   </div>
 </div>
 
@@ -2254,6 +2325,13 @@
     return DEFAULT_SELLER_USERNAME;
   }
 
+  function syncOrdersCounter() {
+    const topCount = document.getElementById("ordersCount");
+    const bottomBadge = document.getElementById("bottomOrdersBadge");
+    if (topCount) topCount.textContent = userOrders.length;
+    if (bottomBadge) bottomBadge.textContent = userOrders.length;
+  }
+
   // ==================== نظام التقييمات والمراجعات ====================
   let activeReviewProductId = null;
   let selectedRatingValue = 5;
@@ -2368,7 +2446,7 @@
   let liveAlertTimer = null;
   let pendingAlertTarget = null;
 
-  function pushAlert({ title, body, target = "orders", forMerchant = false }) {
+  function pushAlert({ title, body, target = "my-orders", forMerchant = false }) {
     const newAlert = {
       id: "AL-" + String(Date.now()).slice(-5),
       title,
@@ -2390,14 +2468,14 @@
     if (!toast || !textEl) return;
 
     textEl.textContent = `${alertObj.title}: ${alertObj.body}`;
-    pendingAlertTarget = alertObj.target || "orders";
+    pendingAlertTarget = alertObj.target || "my-orders";
 
     openBtn.onclick = () => {
       alertObj.read = true;
       updateAlertsBadges();
       dismissLiveAlert();
-      if (pendingAlertTarget === "orders") {
-        openOrdersModal();
+      if (pendingAlertTarget === "my-orders" || pendingAlertTarget === "orders") {
+        navigateTo("my-orders");
       } else if (pendingAlertTarget === "merchant") {
         navigateTo("merchant");
       } else {
@@ -2468,8 +2546,8 @@
     found.read = true;
     updateAlertsBadges();
     closeModalById("alertsHistoryModal");
-    if (found.target === "orders") {
-      openOrdersModal();
+    if (found.target === "my-orders" || found.target === "orders") {
+      navigateTo("my-orders");
     } else if (found.target === "merchant") {
       navigateTo("merchant");
     }
@@ -2509,7 +2587,7 @@
     pushAlert({
       title: "معاملة Testnet غير مكتملة",
       body: "تم رصد دفعة سابقة تحتاج مراجعة أو إتمام.",
-      target: "orders",
+      target: "my-orders",
       forMerchant: true
     });
   }
@@ -2916,42 +2994,54 @@
       time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
     });
 
-    document.getElementById("ordersCount").textContent = userOrders.length;
+    syncOrdersCounter();
     document.getElementById("buyForm").reset();
     payBtn.disabled = false;
     payBtn.textContent = "π دفع تجريبي عبر Pi Testnet";
     closeModalById("buyModal");
     loadMerchantEscrowOrders();
+    if (activePage === "my-orders") {
+      renderMyOrdersPage();
+    }
 
     pushAlert({
       title: `طلب جديد (${orderId})`,
       body: `${currentBuyingItem.name} (${totalLabel}) — المشتري: @${recordedBuyer}.`,
-      target: "orders",
+      target: "my-orders",
       forMerchant: true
     });
 
     alert(`تم إتمام الدفع وتسجيل الطلب (${totalLabel}) بنجاح على Testnet!`);
   }
 
-  function openOrdersModal() {
-    const body = document.getElementById("ordersListBody");
+  function renderMyOrdersPage() {
+    const body = document.getElementById("myOrdersPageBody");
+    if (!body) return;
     if (!userOrders.length) {
-      body.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-muted);">لا توجد طلبات شراء مسجلة بعد.</div>`;
-    } else {
-      body.innerHTML = userOrders.map(o => `
-        <div class="order-item-row">
-          <div style="display:flex;justify-content:space-between;font-weight:800;color:var(--primary);">
-            <span>${o.productName}</span>
-            <span>${o.totalText}</span>
-          </div>
-          <div style="color:var(--text-muted);margin-top:3px;">المشتري: <strong>@${o.buyerUsername}</strong> | البائع: <strong>@${o.sellerUsername}</strong></div>
-          <div style="color:var(--text-muted);margin-top:2px;">الكمية: ${o.qty} | العنوان: ${o.address}</div>
-          <div style="font-size:11px;color:#d35400;font-weight:700;margin-top:2px;">الحالة: ${o.status || "قيد التجهيز"}</div>
-          <div style="font-size:10.5px;color:var(--secondary);margin-top:2px;">رقم الطلب: ${o.id} | مرجع Testnet: ${o.txId} • ${o.time}</div>
+      body.innerHTML = `
+        <div class="details-card" style="margin:0;text-align:center;padding:24px;color:var(--text-muted);">
+          لا توجد طلبات شراء مسجلة لك حتى الآن.
         </div>
-      `).join("");
+      `;
+      return;
     }
-    document.getElementById("ordersModal").classList.add("open");
+    body.innerHTML = userOrders.map(o => `
+      <div class="buyer-order-card">
+        <div class="buyer-order-top">
+          <span class="buyer-order-title">${escapeHtml(o.productName)}</span>
+          <span class="buyer-order-total">${escapeHtml(o.totalText)}</span>
+        </div>
+        <div class="buyer-order-meta">
+          <div>المشتري: <strong>@${escapeHtml(o.buyerUsername)}</strong> | البائع: <strong>@${escapeHtml(o.sellerUsername)}</strong></div>
+          <div>الكمية: ${escapeHtml(String(o.qty))} | العنوان: ${escapeHtml(o.address)}</div>
+          <div style="color:#d35400;font-weight:700;margin-top:2px;">الحالة: ${escapeHtml(o.status || "قيد التجهيز")}</div>
+          <div style="font-size:10.5px;color:var(--secondary);margin-top:2px;">رقم الطلب: ${escapeHtml(o.id)} | مرجع Testnet: ${escapeHtml(o.txId)} • ${escapeHtml(o.time)}</div>
+        </div>
+        <div class="buyer-qr-box">
+          <strong>رمز تسليم الطلب:</strong> <code>${escapeHtml(o.id)}-${escapeHtml(String(o.txId).slice(-6))}</code>
+        </div>
+      </div>
+    `).join("");
   }
 
   function closeModalById(modalId, event) {
@@ -3387,7 +3477,6 @@
     'dashboard': { title: 'لوحة تحكم التاجر', path: '/merchant-dashboard', nav: 'dashboard', fab: true },
     'add-product': { title: 'إضافة منتج جديد', path: '/merchant-dashboard/add-product', nav: 'products', fab: false },
     'products': { title: 'إدارة المنتجات', path: '/merchant-dashboard/products', nav: 'products', fab: false },
-    'orders': { title: 'إدارة الطلبات', path: '/merchant-dashboard/orders', nav: 'orders', fab: false },
     'revenues': { title: 'الإيرادات والدفعات', path: '/merchant-dashboard/revenues', nav: 'revenues', fab: false },
     'reviews': { title: 'التقييمات والآراء', path: '/merchant-dashboard/reviews', nav: 'products', fab: false },
     'settings': { title: 'الإعدادات', path: '/merchant-dashboard/settings', nav: 'settings', fab: false }
@@ -3470,10 +3559,6 @@
       case 'products':
         app.innerHTML = mRenderProductsPage();
         break;
-      case 'orders':
-        app.innerHTML = mRenderOrdersPage();
-        loadMerchantEscrowOrders();
-        break;
       case 'revenues':
         app.innerHTML = mRenderRevenuesPage();
         mDrawRevenueChart();
@@ -3493,7 +3578,6 @@
   function mRenderDashboard() {
     const lowStockProducts = mState.products.filter(p => !p.unlimited && p.stock < 5);
     const activeProductsCount = mState.products.filter(p => p.unlimited || p.stock > 0).length;
-    const recentOrders = mState.orders.slice(0, 4);
 
     return `
       <!-- الصف الأول: 4 بطاقات أساسية -->
@@ -3507,7 +3591,7 @@
             </div>
           </div>
 
-          <div class="m-card" onclick="mNavigate('orders')" style="cursor:pointer;">
+          <div class="m-card" onclick="navigateTo('my-orders')" style="cursor:pointer;">
             <div class="m-kpi-label">الطلبات الجديدة هذا الأسبوع</div>
             <div class="m-kpi-value">${mState.stats.newOrdersWeek.pending + mState.stats.newOrdersWeek.shipped}</div>
             <div class="m-kpi-sub">
@@ -3594,26 +3678,6 @@
             </div>
           `).join('')}
         </div>
-      </section>
-
-      <!-- الطلبات الأخيرة -->
-      <section class="m-section-block">
-        <div class="m-section-header">
-          <h2 class="m-section-title">الطلبات الأخيرة</h2>
-          <button type="button" class="m-link-btn" onclick="mNavigate('orders')">إدارة الطلبات</button>
-        </div>
-        ${recentOrders.map(o => `
-          <div class="m-order-item">
-            <div class="m-order-top">
-              <strong>#${o.id} • ${o.customer}</strong>
-              ${mStatusBadge(o.status)}
-            </div>
-            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);">
-              <span>${o.productName} (${o.spec})</span>
-              <strong style="color:var(--text-main);">${o.amountPi} π</strong>
-            </div>
-          </div>
-        `).join('')}
       </section>
     `;
   }
@@ -4245,84 +4309,6 @@
     `;
   }
 
-  function mRenderOrdersPage() {
-    const q = (document.getElementById('mOrderSearch')?.value || '').toLowerCase();
-    const stFilter = document.getElementById('mOrderStatusFilter')?.value || 'all';
-    const catFilter = document.getElementById('mOrderCatFilter')?.value || 'all';
-
-    const filtered = mState.orders.filter(o => {
-      const matchQ = !q || o.id.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q);
-      const matchSt = stFilter === 'all' || o.status === stFilter;
-      const matchCat = catFilter === 'all' || o.category === catFilter;
-      return matchQ && matchSt && matchCat;
-    });
-
-    return `
-      <div class="m-section-header">
-        <h2 class="m-section-title">إدارة الطلبات</h2>
-        <button type="button" class="m-btn m-btn-green m-btn-sm" onclick="openQrModal()">تأكيد QR</button>
-      </div>
-
-      <div class="m-card m-section-block">
-        <div class="m-form-group">
-          <input id="mOrderSearch" class="m-form-control" type="text" placeholder="بحث برقم الطلب أو اسم العميل..." oninput="mRender()" />
-        </div>
-        <div class="m-grid-2">
-          <select id="mOrderStatusFilter" class="m-form-select" onchange="mRender()">
-            <option value="all">كل الحالات</option>
-            <option value="pending">قيد الانتظار</option>
-            <option value="shipped">تم الشحن</option>
-            <option value="completed">مكتمل</option>
-            <option value="cancelled">ملغي</option>
-          </select>
-          <select id="mOrderCatFilter" class="m-form-select" onchange="mRender()">
-            <option value="all">كل الفئات</option>
-            <option value="نباتات">نباتات</option>
-            <option value="حيوانات">حيوانات</option>
-            <option value="مدخلات">مدخلات</option>
-            <option value="مزادات">مزادات</option>
-          </select>
-        </div>
-      </div>
-
-      ${filtered.map(o => `
-        <div class="m-order-item">
-          <div class="m-order-top">
-            <div>
-              <strong>#${o.id}</strong> • <span>${o.customer}</span>
-              <div style="font-size:11px;color:var(--text-muted);">${o.date} — ${o.country}</div>
-            </div>
-            ${mStatusBadge(o.status)}
-          </div>
-          <div style="display:flex;gap:10px;align-items:center;margin-bottom:9px;">
-            <img src="${o.productImg}" alt="${o.productName}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;" />
-            <div style="flex:1;">
-              <div style="font-size:12.5px;font-weight:700;">${o.productName}</div>
-              <div style="font-size:11.5px;color:var(--text-muted);">${o.spec} • <strong>${o.amountPi} π</strong></div>
-            </div>
-          </div>
-          <div class="m-chips-wrap">
-            <button type="button" class="m-btn m-btn-green m-btn-sm" onclick="mUpdateOrderStatus('${o.id}', 'completed')">تأكيد</button>
-            <button type="button" class="m-btn m-btn-primary m-btn-sm" onclick="mUpdateOrderStatus('${o.id}', 'shipped')">تحديث الشحن</button>
-            <button type="button" class="m-btn m-btn-outline m-btn-sm" style="color:var(--danger);" onclick="mUpdateOrderStatus('${o.id}', 'cancelled')">إلغاء</button>
-            <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mShowToast('تم تجهيز فاتورة الطلب #${o.id}')">فاتورة</button>
-            <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mShowToast('تم إرسال إشعار للعميل ${o.customer}')">إشعار</button>
-          </div>
-        </div>
-      `).join('') || `<div class="m-card">لا توجد طلبات مطابقة للبحث.</div>`}
-    `;
-  }
-
-  function mUpdateOrderStatus(orderId, newStatus) {
-    const ord = mState.orders.find(o => o.id === orderId);
-    if (!ord) return;
-    ord.status = newStatus;
-    mLogActivity(`تحديث حالة الطلب #${orderId} إلى ${newStatus}`);
-    mSaveState();
-    mShowToast(`تم تحديث الطلب #${orderId}`);
-    mRender();
-  }
-
   function mRenderRevenuesPage() {
     const gross = mState.stats.totalSalesPi;
     const net = +(gross * 0.95).toFixed(2);
@@ -4616,7 +4602,8 @@
     }
     activePage = pageKey;
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-    document.getElementById(`page-${pageKey}`).classList.add("active");
+    const targetPageEl = document.getElementById(`page-${pageKey}`);
+    if (targetPageEl) targetPageEl.classList.add("active");
     document.getElementById("backBtn").style.display = pageKey === "home" ? "none" : "block";
 
     document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
@@ -4626,6 +4613,9 @@
     if (pageKey === "home") {
       mUpdateHeader();
       applyFilters();
+    } else if (pageKey === "my-orders") {
+      mUpdateHeader();
+      renderMyOrdersPage();
     } else if (pageKey === "merchant") {
       mUpdateHeader();
       mRender();
@@ -4639,13 +4629,14 @@
   }
 
   function goBackFromPage() {
-    if (activePage === "product-details" && previousPage && previousPage !== "product-details") {
+    if ((activePage === "product-details" || activePage === "my-orders") && previousPage && previousPage !== activePage) {
       navigateTo(previousPage);
     } else {
       navigateTo("home");
     }
   }
 
+  syncOrdersCounter();
   updateAlertsBadges();
   mUpdateHeader();
   applyFilters();
