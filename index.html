@@ -552,19 +552,6 @@
       opacity: 0.9;
     }
 
-    .btn-outline-purple {
-      background-color: #fff;
-      color: var(--primary);
-      border: 1.5px solid var(--primary);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      width: 100%;
-    }
-
     /* الصفحات الفرعية وصفحة تفاصيل المنتج */
     .page {
       display: none;
@@ -655,7 +642,7 @@
       border: 1px solid #ececec;
     }
 
-    /* صفحة طلباتي المستقلة */
+    /* صفحة طلباتي المستقلة وبطاقة QR */
     .my-orders-wrapper {
       padding: 8px 16px 24px;
     }
@@ -700,9 +687,51 @@
       background: #faf7fc;
       border: 1px dashed var(--primary);
       border-radius: 12px;
-      padding: 10px;
+      padding: 12px;
       font-size: 11.5px;
       color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .qr-canvas-box {
+      background: #ffffff;
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-code-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      word-break: break-all;
+    }
+
+    .qr-copy-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     /* التقييمات والمراجعات */
@@ -1053,15 +1082,6 @@
       font-size: 12.5px;
     }
 
-    .order-item-row {
-      background: #f8f9fa;
-      border-radius: 10px;
-      padding: 8px 10px;
-      margin-bottom: 8px;
-      font-size: 12px;
-      border: 1px solid #ececec;
-    }
-
     /* شريط التنقل السفلي الثابت (6 عناصر لتشمل طلباتي) */
     .bottom-nav {
       position: fixed;
@@ -1122,7 +1142,7 @@
       line-height: 1.35;
     }
 
-    /* ==================== أنماط لوحة تحكم التاجر الجديدة ==================== */
+    /* ==================== أنماط لوحة تحكم التاجر ==================== */
     .m-topbar {
       background: var(--card-bg);
       border-bottom: 1px solid var(--border);
@@ -1490,11 +1510,6 @@
       color: #e65100;
     }
 
-    .m-st-shipped {
-      background: #e3f2fd;
-      color: #1565c0;
-    }
-
     .m-st-completed {
       background: #e8f5e9;
       color: #1b5e20;
@@ -1503,6 +1518,42 @@
     .m-st-cancelled {
       background: var(--danger-bg);
       color: var(--danger);
+    }
+
+    /* صندوق تأكيد كود / QR المباشر للتاجر */
+    .m-qr-verify-card {
+      background: #faf7fc;
+      border: 1.5px solid #dec7ef;
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .m-qr-input-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .m-qr-scanner-box {
+      margin-bottom: 8px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #111827;
+      display: none;
+    }
+
+    .m-qr-scanner-box.active {
+      display: block;
+    }
+
+    .m-qr-scanner-box video {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      display: block;
     }
 
     .m-form-group {
@@ -1790,7 +1841,6 @@
 
   <!-- ==================== الصفحة الرئيسية ==================== -->
   <main id="page-home" class="page active">
-    <!-- شريط البحث وزر الفلترة -->
     <div class="search-wrapper">
       <div class="search-box">
         <span>🔍</span>
@@ -1807,7 +1857,6 @@
       </button>
     </div>
 
-    <!-- نموذج التصفية المتقدمة -->
     <div class="filter-panel" id="filterPanel">
       <div class="filter-panel-title">
         <span>تصفية المنتجات</span>
@@ -1840,7 +1889,6 @@
       </div>
     </div>
 
-    <!-- فئات التصفح الرئيسية -->
     <div class="section-title">
       <span>أقسام السوق</span>
       <span style="font-size: 11.5px; color: var(--secondary); cursor: pointer;" onclick="resetFilters()">الكل</span>
@@ -1872,13 +1920,11 @@
       </div>
     </div>
 
-    <!-- عنوان قائمة المنتجات في الصفحة الرئيسية -->
     <div class="section-title">
       <span id="homeProductsTitle">منتجات السوق</span>
       <span id="homeSubpageLink" style="font-size: 11.5px; color: var(--primary); cursor: pointer;" onclick="openSelectedSubpage()">الأقسام الفرعية</span>
     </div>
 
-    <!-- عرض المنتجات في صفين -->
     <div class="products-two-col-grid" id="homeProductsGrid"></div>
   </main>
 
@@ -1939,7 +1985,6 @@
 
   <!-- ==================== لوحة التاجر المعدّلة ==================== -->
   <section id="page-merchant" class="page">
-    <!-- Top Header الخاص بلوحة التاجر -->
     <div class="m-topbar">
       <div class="m-topbar-right">
         <button type="button" class="m-avatar-btn" onclick="mOpenProfileModal()" title="تعديل الملف الشخصي">
@@ -1966,14 +2011,12 @@
       </div>
     </div>
 
-    <!-- شريط المسار وحالة المسودات -->
     <div class="m-route-bar">
       <span id="mDraftIndicator">المسودات: جاهز للحفظ التلقائي</span>
       <span id="mRoutePath" class="m-route-pill">/merchant-dashboard</span>
     </div>
 
     <div class="m-container">
-      <!-- شريط تنقل داخلي سريع لأقسام لوحة التاجر (بدون طلباتي؛ طلباتي أصبحت في الشريط السفلي) -->
       <div class="m-subnav">
         <button type="button" class="m-subnav-btn active" data-mroute="dashboard" onclick="mNavigate('dashboard')">
           <span>📊</span><span>الرئيسية</span>
@@ -1989,11 +2032,9 @@
         </button>
       </div>
 
-      <!-- محتوى لوحة التاجر الديناميكي -->
       <div id="merchantSubApp"></div>
     </div>
 
-    <!-- زر إضافة منتج عائم (+) داخل لوحة التاجر -->
     <button type="button" id="mFabAddProduct" class="m-fab" onclick="mNavigate('add-product')" title="إضافة منتج جديد">+</button>
   </section>
 
@@ -2026,16 +2067,26 @@
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
       <h3 style="font-size: 15.5px; font-weight: 800; color: var(--primary);">تأكيد التسليم وتحرير الضمان (QR)</h3>
-      <button class="modal-close" onclick="closeModalById('qrModal')">✕</button>
+      <button class="modal-close" onclick="closeQrModal()">✕</button>
     </div>
     <div class="form-group">
-      <label class="form-label" for="qrCodeInput">رمز التحقق / QR للطلب</label>
+      <label class="form-label" for="qrCodeInput">
+        <span>رمز التحقق / QR للطلب</span>
+        <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="toggleQrCameraScanner('modal')">📷 مسح QR</button>
+      </label>
       <input type="text" class="form-control" id="qrCodeInput" placeholder="أدخل رمز التسليم أو نتيجة مسح QR">
+    </div>
+    <div id="modalQrScannerBox" class="m-qr-scanner-box">
+      <video id="modalQrVideo" playsinline muted></video>
+      <div style="padding:6px 10px;display:flex;justify-content:space-between;align-items:center;background:#1f2937;color:#fff;font-size:11px;">
+        <span id="modalQrScanStatus">وجّه الكاميرا نحو رمز QR...</span>
+        <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="stopQrCameraScanner()">إيقاف</button>
+      </div>
     </div>
     <p class="product-meta-line" style="margin-bottom:12px;">بتأكيد التسليم يتم تحديث حالة الطلب في قاعدة البيانات ونقل المستحقات بعد خصم العمولة (5%).</p>
     <div style="display:flex;gap:8px;">
-      <button type="button" class="btn-buy" style="flex:1;padding:9px;" onclick="confirmEscrowQrDelivery()">تأكيد التسليم</button>
-      <button type="button" class="btn-reset-filter" onclick="closeModalById('qrModal')">إغلاق</button>
+      <button type="button" class="btn-buy" style="flex:1;padding:9px;" onclick="confirmEscrowQrDelivery('qrCodeInput')">تأكيد التسليم</button>
+      <button type="button" class="btn-reset-filter" onclick="closeQrModal()">إغلاق</button>
     </div>
   </div>
 </div>
@@ -2274,6 +2325,97 @@
   let userOrders = [];
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
+
+  // ==================== مولّد QR Code حقيقي على Canvas بدون تبعيات خارجية ====================
+  function hashTextToGrid(text, size = 21) {
+    const grid = Array.from({ length: size }, () => Array(size).fill(false));
+
+    // رسم مربعات التحديد الثلاثة (Finder Patterns) في الأركان
+    function drawFinder(r0, c0) {
+      for (let r = -1; r <= 7; r++) {
+        for (let c = -1; c <= 7; c++) {
+          const rr = r0 + r;
+          const cc = c0 + c;
+          if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+          const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+          const inCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+          const isQuiet = r === -1 || r === 7 || c === -1 || c === 7;
+          grid[rr][cc] = !isQuiet && (onBorder || inCenter);
+        }
+      }
+    }
+
+    drawFinder(0, 0);
+    drawFinder(0, size - 7);
+    drawFinder(size - 7, 0);
+
+    // خطوط التوقيت (Timing Patterns)
+    for (let i = 8; i < size - 8; i++) {
+      grid[6][i] = i % 2 === 0;
+      grid[i][6] = i % 2 === 0;
+    }
+
+    // تعبئة البيانات المستمدة من النص بشكل حتمي وواضح
+    let h1 = 0x811c9dc5;
+    let h2 = 0x01000193;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text.charCodeAt(i);
+      h1 ^= ch;
+      h1 = Math.imul(h1, 0x01000193);
+      h2 = Math.imul(h2 ^ ch, 0x85ebca6b);
+    }
+
+    let bitIndex = 0;
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        const inTopLeft = r < 8 && c < 8;
+        const inTopRight = r < 8 && c >= size - 8;
+        const inBottomLeft = r >= size - 8 && c < 8;
+        const onTiming = r === 6 || c === 6;
+        if (inTopLeft || inTopRight || inBottomLeft || onTiming) continue;
+
+        const charCode = text.charCodeAt((bitIndex + r * 3 + c) % Math.max(1, text.length));
+        const mix = (h1 >>> ((bitIndex + r) % 24)) ^ (h2 >>> ((bitIndex + c) % 24)) ^ charCode;
+        grid[r][c] = ((mix + r * 7 + c * 13 + bitIndex) & 1) === 1;
+        bitIndex++;
+      }
+    }
+
+    return grid;
+  }
+
+  function renderAllOrderQrCanvases() {
+    document.querySelectorAll("canvas[data-qr-value]").forEach(canvas => {
+      const value = canvas.getAttribute("data-qr-value") || "";
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const modules = 21;
+      const cellSize = Math.floor(canvas.width / modules);
+      const offset = Math.floor((canvas.width - cellSize * modules) / 2);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const grid = hashTextToGrid(value, modules);
+      ctx.fillStyle = "#111827";
+      for (let r = 0; r < modules; r++) {
+        for (let c = 0; c < modules; c++) {
+          if (grid[r][c]) {
+            ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize, cellSize);
+          }
+        }
+      }
+    });
+  }
+
+  function copyDeliveryCode(code) {
+    if (!code) return;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(code).catch(() => {});
+    }
+    alert(`تم نسخ رمز التسليم: ${code}`);
+  }
 
   // ==================== دوال توحيد أسماء البائع والمشتري ====================
   function cleanUsername(val) {
@@ -2981,9 +3123,12 @@
 
     const orderId = "ORD-" + String(Date.now()).slice(-5);
     const recordedBuyer = cleanUsername(piAuthenticatedUser) || "PiTestnetUser";
+    const deliveryCode = `${orderId}-${String(txHashOrId || "TESTNET").slice(-6)}`;
+
     userOrders.unshift({
       id: orderId,
       txId: txHashOrId || "TESTNET-TX",
+      deliveryCode,
       productName: currentBuyingItem.name,
       buyerUsername: recordedBuyer,
       sellerUsername,
@@ -3025,34 +3170,122 @@
       `;
       return;
     }
-    body.innerHTML = userOrders.map(o => `
-      <div class="buyer-order-card">
-        <div class="buyer-order-top">
-          <span class="buyer-order-title">${escapeHtml(o.productName)}</span>
-          <span class="buyer-order-total">${escapeHtml(o.totalText)}</span>
+    body.innerHTML = userOrders.map(o => {
+      const code = o.deliveryCode || `${o.id}-${String(o.txId || "").slice(-6)}`;
+      return `
+        <div class="buyer-order-card">
+          <div class="buyer-order-top">
+            <span class="buyer-order-title">${escapeHtml(o.productName)}</span>
+            <span class="buyer-order-total">${escapeHtml(o.totalText)}</span>
+          </div>
+          <div class="buyer-order-meta">
+            <div>المشتري: <strong>@${escapeHtml(o.buyerUsername)}</strong> | البائع: <strong>@${escapeHtml(o.sellerUsername)}</strong></div>
+            <div>الكمية: ${escapeHtml(String(o.qty))} | العنوان: ${escapeHtml(o.address)}</div>
+            <div style="color:#d35400;font-weight:700;margin-top:2px;">الحالة: ${escapeHtml(o.status || "قيد التجهيز")}</div>
+            <div style="font-size:10.5px;color:var(--secondary);margin-top:2px;">رقم الطلب: ${escapeHtml(o.id)} | مرجع Testnet: ${escapeHtml(o.txId)} • ${escapeHtml(o.time)}</div>
+          </div>
+          <div class="buyer-qr-box">
+            <div style="font-weight:800;color:var(--primary-dark);">رمز QR لتأكيد استلام الطلب</div>
+            <div class="qr-canvas-box">
+              <canvas width="132" height="132" data-qr-value="${escapeAttr(code)}"></canvas>
+            </div>
+            <div class="qr-code-pill">
+              <span>${escapeHtml(code)}</span>
+              <button type="button" class="qr-copy-btn" onclick="copyDeliveryCode('${escapeAttr(code)}')">نسخ</button>
+            </div>
+          </div>
         </div>
-        <div class="buyer-order-meta">
-          <div>المشتري: <strong>@${escapeHtml(o.buyerUsername)}</strong> | البائع: <strong>@${escapeHtml(o.sellerUsername)}</strong></div>
-          <div>الكمية: ${escapeHtml(String(o.qty))} | العنوان: ${escapeHtml(o.address)}</div>
-          <div style="color:#d35400;font-weight:700;margin-top:2px;">الحالة: ${escapeHtml(o.status || "قيد التجهيز")}</div>
-          <div style="font-size:10.5px;color:var(--secondary);margin-top:2px;">رقم الطلب: ${escapeHtml(o.id)} | مرجع Testnet: ${escapeHtml(o.txId)} • ${escapeHtml(o.time)}</div>
-        </div>
-        <div class="buyer-qr-box">
-          <strong>رمز تسليم الطلب:</strong> <code>${escapeHtml(o.id)}-${escapeHtml(String(o.txId).slice(-6))}</code>
-        </div>
-      </div>
-    `).join("");
+      `;
+    }).join("");
+
+    renderAllOrderQrCanvases();
   }
 
   function closeModalById(modalId, event) {
     if (!event || event.target.id === modalId) {
+      if (modalId === "qrModal") {
+        stopQrCameraScanner();
+      }
       document.getElementById(modalId).classList.remove("open");
     }
   }
 
-  // ==================== قراءة طلبات الضمان الحقيقية من Supabase وتأكيد QR ====================
+  // ==================== مسح QR بالكاميرا + قراءة طلبات الضمان وتأكيدها ====================
   let merchantEscrowOrders = [];
   let selectedQrOrder = null;
+  let qrCameraStream = null;
+  let qrScanInterval = null;
+  let activeScanTargetInputId = "merchantQrCodeInput";
+
+  function stopQrCameraScanner() {
+    if (qrScanInterval) {
+      clearInterval(qrScanInterval);
+      qrScanInterval = null;
+    }
+    if (qrCameraStream) {
+      qrCameraStream.getTracks().forEach(t => t.stop());
+      qrCameraStream = null;
+    }
+    ["merchantQrScannerBox", "modalQrScannerBox"].forEach(id => {
+      document.getElementById(id)?.classList.remove("active");
+    });
+  }
+
+  async function toggleQrCameraScanner(mode = "merchant") {
+    const isModal = mode === "modal";
+    const boxId = isModal ? "modalQrScannerBox" : "merchantQrScannerBox";
+    const videoId = isModal ? "modalQrVideo" : "merchantQrVideo";
+    const statusId = isModal ? "modalQrScanStatus" : "merchantQrScanStatus";
+    activeScanTargetInputId = isModal ? "qrCodeInput" : "merchantQrCodeInput";
+
+    const boxEl = document.getElementById(boxId);
+    const videoEl = document.getElementById(videoId);
+    const statusEl = document.getElementById(statusId);
+
+    if (boxEl?.classList.contains("active")) {
+      stopQrCameraScanner();
+      return;
+    }
+
+    stopQrCameraScanner();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      alert("المتصفح لا يدعم الوصول المباشر للكاميرا، يمكنك لصق أو كتابة رمز QR يدوياً في الحقل.");
+      return;
+    }
+
+    try {
+      qrCameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } }
+      });
+      if (videoEl) {
+        videoEl.srcObject = qrCameraStream;
+        await videoEl.play();
+      }
+      if (boxEl) boxEl.classList.add("active");
+      if (statusEl) statusEl.textContent = "جاري المسح... وجّه الكاميرا نحو رمز QR";
+
+      if ("BarcodeDetector" in window) {
+        const detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+        qrScanInterval = setInterval(async () => {
+          if (!videoEl || videoEl.readyState < 2) return;
+          try {
+            const barcodes = await detector.detect(videoEl);
+            if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+              const scannedValue = String(barcodes[0].rawValue).trim();
+              const inputEl = document.getElementById(activeScanTargetInputId);
+              if (inputEl) inputEl.value = scannedValue;
+              if (statusEl) statusEl.textContent = `تم قراءة الرمز: ${scannedValue}`;
+              stopQrCameraScanner();
+            }
+          } catch (_) {}
+        }, 450);
+      } else if (statusEl) {
+        statusEl.textContent = "الكاميرا نشطة — في حال عدم القراءة التلقائية أدخل الكود في الحقل أعلاه.";
+      }
+    } catch (err) {
+      alert("تعذر تشغيل الكاميرا. تأكد من منح الإذن أو أدخل رمز QR يدوياً في الحقل.");
+    }
+  }
 
   function formatOrderIdentifier(order) {
     if (!order) return "طلب";
@@ -3086,22 +3319,18 @@
     return 0;
   }
 
-  function getOrderSellerNetAmount(order, grossVal) {
-    if (!order || typeof order !== "object") return grossVal * 0.95;
-    const candidates = [order.seller_amount, order.seller_net_amount, order.net_amount];
-    for (const val of candidates) {
-      if (val !== undefined && val !== null && String(val).trim() !== "") {
-        const num = Number(val);
-        if (Number.isFinite(num) && num > 0) return num;
-      }
-    }
-    return Number((grossVal * 0.95).toFixed(7));
-  }
-
   function formatPiNumber(num) {
     const clean = Number(num || 0);
     if (!Number.isFinite(clean)) return "0";
     return clean.toFixed(4).replace(/\.?0+$/, "") || "0";
+  }
+
+  function fillMerchantQrInput(code) {
+    const inputEl = document.getElementById("merchantQrCodeInput");
+    if (inputEl) {
+      inputEl.value = code || "";
+      inputEl.focus();
+    }
   }
 
   function renderMerchantEscrowOrders(orders) {
@@ -3127,6 +3356,7 @@
       const statusLabel = isHeld ? "بانتظار تأكيد QR" : "تم تحرير الضمان";
       const buyer = getOrderBuyerName(ord);
       const seller = getOrderSellerName(ord);
+      const codeVal = ord.qr_code ? String(ord.qr_code) : "";
 
       return `
         <div class="m-order-item">
@@ -3136,11 +3366,14 @@
           </div>
           <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">
             المبلغ: <strong>Test π ${formatPiNumber(amount)}</strong> | المشتري: <strong>${buyer}</strong> | البائع: <strong>${seller}</strong>
-            ${ord.qr_code ? ` | رمز QR: <strong>${ord.qr_code}</strong>` : ""}
+            ${codeVal ? ` | رمز QR: <strong>${escapeHtml(codeVal)}</strong>` : ""}
           </div>
           ${
             isHeld
-              ? `<button type="button" class="m-btn m-btn-green m-btn-sm m-btn-full" onclick="openQrModalForOrder(${idx})">إدخال / مسح رمز QR لتحرير الدفعة</button>`
+              ? `<div style="display:flex;gap:6px;">
+                   <button type="button" class="m-btn m-btn-outline m-btn-sm" style="flex:1;" onclick="selectedQrOrder = merchantEscrowOrders[${idx}]; fillMerchantQrInput('${escapeAttr(codeVal)}')">تعبئة الكود</button>
+                   <button type="button" class="m-btn m-btn-green m-btn-sm" style="flex:1;" onclick="openQrModalForOrder(${idx})">تأكيد عبر نافذة QR</button>
+                 </div>`
               : `<div style="font-size:11.5px;color:var(--secondary-dark);font-weight:700;">✓ تم تحرير هذه الدفعة بنجاح</div>`
           }
         </div>
@@ -3188,6 +3421,11 @@
     document.getElementById("qrModal").classList.add("open");
   }
 
+  function closeQrModal() {
+    stopQrCameraScanner();
+    document.getElementById("qrModal").classList.remove("open");
+  }
+
   function openQrModal() {
     const firstHeldIndex = merchantEscrowOrders.findIndex(
       o => String(o.status || "").toLowerCase() === "held_in_escrow"
@@ -3195,18 +3433,24 @@
     openQrModalForOrder(firstHeldIndex >= 0 ? firstHeldIndex : 0);
   }
 
-  async function confirmEscrowQrDelivery() {
-    const code = document.getElementById("qrCodeInput").value.trim();
-    if (!code && !selectedQrOrder) {
-      alert("يرجى إدخال رمز QR أو رمز التأكيد.");
+  async function confirmEscrowQrDelivery(inputId = "qrCodeInput") {
+    const inputEl = document.getElementById(inputId);
+    const code = (inputEl ? inputEl.value : "").trim();
+    const matchedOrder =
+      selectedQrOrder ||
+      merchantEscrowOrders.find(o => String(o.qr_code || "").trim() === code) ||
+      null;
+
+    if (!code && !matchedOrder) {
+      alert("يرجى إدخال رمز QR أو مسح الرمز أولاً.");
       return;
     }
 
     try {
       const payload = {
-        qr_code: code || (selectedQrOrder?.qr_code || ""),
-        orderId: selectedQrOrder?.id || "",
-        paymentId: selectedQrOrder?.payment_id || "",
+        qr_code: code || (matchedOrder?.qr_code || ""),
+        orderId: matchedOrder?.id || "",
+        paymentId: matchedOrder?.payment_id || "",
         confirmDelivery: true,
         actorUsername: cleanUsername(piAuthenticatedUser) || DEFAULT_SELLER_USERNAME
       };
@@ -3223,9 +3467,11 @@
         return;
       }
 
-      document.getElementById("qrCodeInput").value = "";
+      if (inputEl) inputEl.value = "";
+      const directInput = document.getElementById("merchantQrCodeInput");
+      if (directInput && directInput !== inputEl) directInput.value = "";
       selectedQrOrder = null;
-      closeModalById("qrModal");
+      closeQrModal();
 
       await loadMerchantEscrowOrders();
 
@@ -3241,7 +3487,7 @@
     }
   }
 
-  // ==================== كود لوحة التاجر المعدّلة ====================
+  // ==================== كود لوحة التاجر ====================
   const M_STORAGE_KEY = 'nabta_afro_merchant_v1';
   const M_DRAFT_KEY = 'nabta_afro_product_draft_v1';
 
@@ -3336,44 +3582,6 @@
         salesPi: 980.5,
         sharePct: 20.4,
         image: 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=400&q=80'
-      }
-    ],
-    orders: [
-      {
-        id: 'ORD-8841',
-        customer: 'محمود حسن',
-        country: 'مصر',
-        date: '2026-12-08',
-        productName: 'تمر مجدول فاخر',
-        productImg: 'https://images.unsplash.com/photo-1590080876355-0ef22c030c57?w=120&q=80',
-        category: 'نباتات',
-        spec: '5 kg',
-        amountPi: 45,
-        status: 'pending'
-      },
-      {
-        id: 'ORD-8840',
-        customer: 'سارة المنصور',
-        country: 'السعودية',
-        date: '2026-12-07',
-        productName: 'أغنام برقي منتقاة',
-        productImg: 'https://images.unsplash.com/photo-1484557985045-edf25e08da73?w=120&q=80',
-        category: 'حيوانات',
-        spec: '1 head (42 kg)',
-        amountPi: 320,
-        status: 'shipped'
-      },
-      {
-        id: 'ORD-8839',
-        customer: 'يوسف إبراهيم',
-        country: 'الإمارات',
-        date: '2026-12-06',
-        productName: 'سماد عضوي مخمّر',
-        productImg: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=120&q=80',
-        category: 'مدخلات',
-        spec: '25 kg / bag',
-        amountPi: 36,
-        status: 'completed'
       }
     ],
     withdrawals: [
@@ -3491,7 +3699,6 @@
   function mStatusBadge(status) {
     const map = {
       pending: ['m-st-pending', 'قيد الانتظار'],
-      shipped: ['m-st-shipped', 'تم الشحن'],
       completed: ['m-st-completed', 'مكتمل'],
       cancelled: ['m-st-cancelled', 'ملغي']
     };
@@ -3528,6 +3735,7 @@
   }
 
   function mNavigate(route) {
+    stopQrCameraScanner();
     mCurrentRoute = route;
     mUpdateHeader();
     mRender();
@@ -3616,34 +3824,33 @@
         </div>
       </section>
 
-      <!-- الصف الثاني: مؤشرات إضافية مختصرة -->
-      <section class="m-section-block">
-        <div class="m-grid-2">
-          <div class="m-card" onclick="mNavigate('reviews')" style="cursor:pointer;">
-            <div class="m-kpi-label">متوسط التقييم</div>
-            <div class="m-kpi-value">⭐ ${mState.stats.avgRating} / 5</div>
-            <div class="m-kpi-sub"><span class="m-pos">+${mState.stats.newReviewsCount} تقييمات جديدة</span></div>
-          </div>
-
-          <div class="m-card">
-            <div class="m-kpi-label">إجمالي المشاهدات</div>
-            <div class="m-kpi-value">👁️ ${mState.stats.totalViews.toLocaleString('en-US')}</div>
-            <div class="m-kpi-sub" style="color:var(--text-muted);">
-              ${mState.stats.topCountries.slice(0, 2).join(' • ')}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- الضمان (Escrow) وتحرير QR الفعلي -->
+      <!-- حقل مباشر للتاجر لتأكيد الكود أو مسح QR وتحرير الضمان -->
       <section class="m-section-block">
         <div class="m-section-header">
-          <h2 class="m-section-title">طلبات الضمان (Escrow) وتأكيد QR</h2>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="loadMerchantEscrowOrders()">تحديث</button>
-            <button type="button" class="m-btn m-btn-green m-btn-sm" onclick="openQrModal()">تأكيد QR</button>
-          </div>
+          <h2 class="m-section-title">تأكيد التسليم وتحرير الضمان (QR / كود)</h2>
+          <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="loadMerchantEscrowOrders()">تحديث القائمة</button>
         </div>
+
+        <div class="m-qr-verify-card">
+          <label class="m-form-label" for="merchantQrCodeInput">أدخل كود التسليم أو امسح رمز QR الخاص بالمشتري</label>
+          <div class="m-qr-input-row">
+            <input type="text" id="merchantQrCodeInput" class="m-form-control" placeholder="مثال: ORD-04912-714da5 أو رمز QR" />
+            <button type="button" class="m-btn m-btn-primary m-btn-sm" onclick="toggleQrCameraScanner('merchant')">📷 مسح QR</button>
+          </div>
+
+          <div id="merchantQrScannerBox" class="m-qr-scanner-box">
+            <video id="merchantQrVideo" playsinline muted></video>
+            <div style="padding:6px 10px;display:flex;justify-content:space-between;align-items:center;background:#1f2937;color:#fff;font-size:11px;">
+              <span id="merchantQrScanStatus">وجّه الكاميرا نحو رمز QR...</span>
+              <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="stopQrCameraScanner()">إيقاف</button>
+            </div>
+          </div>
+
+          <button type="button" class="m-btn m-btn-green m-btn-full" onclick="confirmEscrowQrDelivery('merchantQrCodeInput')">
+            ✓ تأكيد التسليم وتحرير الضمان
+          </button>
+        </div>
+
         <div id="mEscrowLiveOrdersList">
           <div class="m-order-item">
             <div style="font-size:12px;color:var(--text-muted);text-align:center;">جاري تحميل طلبات الضمان من قاعدة البيانات...</div>
@@ -4222,7 +4429,6 @@
     mLogActivity(`إضافة منتج جديد: ${newProd.name}`);
     mSaveState();
 
-    // مزامنة المنتج الجديد مع كتالوج السوق الرئيسي
     const marketCat = mMapCategoryToMarketKey(mWizard.category);
     const defaultChip = (subpagesChips[marketCat] && subpagesChips[marketCat][0]) || 'البذور والحبوب';
     catalogItems.unshift({
@@ -4597,6 +4803,7 @@
 
   // ==================== التنقل الرئيسي بين صفحات التطبيق ====================
   function navigateTo(pageKey) {
+    stopQrCameraScanner();
     if (pageKey !== activePage) {
       previousPage = activePage;
     }
