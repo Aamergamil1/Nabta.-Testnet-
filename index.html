@@ -5,9 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nabta Afro - سوق زراعي متكامل ولوحة التاجر (Testnet)</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <!-- Pi Network SDK -->
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
-  <!-- مكتبة توليد QR Code حقيقي وقابل للقراءة -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
@@ -55,9 +53,16 @@
       background-color: var(--bg-light);
       min-height: 100vh;
       position: relative;
-      padding-bottom: 88px;
+      padding-bottom: 96px;
       box-shadow: 0 0 25px rgba(0, 0, 0, 0.12);
       overflow-x: hidden;
+    }
+
+    .ltr-inline {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-family: monospace, 'Cairo', sans-serif;
     }
 
     .top-header {
@@ -572,21 +577,6 @@
       margin-bottom: 12px;
     }
 
-    .details-gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .details-gallery-grid img {
-      width: 100%;
-      height: 82px;
-      object-fit: cover;
-      border-radius: 10px;
-      display: block;
-    }
-
     .details-icon-box {
       font-size: 52px;
       text-align: center;
@@ -645,7 +635,7 @@
     .buyer-order-meta {
       font-size: 11.5px;
       color: var(--text-muted);
-      line-height: 1.5;
+      line-height: 1.6;
       margin-bottom: 8px;
     }
 
@@ -702,123 +692,6 @@
       flex-shrink: 0;
     }
 
-    .reviews-section {
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border-color);
-    }
-
-    .reviews-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .reviews-title {
-      font-size: 14.5px;
-      font-weight: 800;
-      color: var(--primary);
-    }
-
-    .reviews-summary-pill {
-      background: #fef9e7;
-      color: #9a7d0a;
-      border: 1px solid #f7dc6f;
-      border-radius: 12px;
-      padding: 3px 9px;
-      font-size: 11.5px;
-      font-weight: 800;
-    }
-
-    .reviews-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .review-item {
-      background: #f8f9fa;
-      border: 1px solid #ececec;
-      border-radius: 12px;
-      padding: 10px;
-    }
-
-    .review-item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-
-    .reviewer-name {
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .review-stars {
-      color: #f39c12;
-      font-size: 12.5px;
-      letter-spacing: 1px;
-    }
-
-    .review-comment {
-      font-size: 12px;
-      color: var(--text-main);
-      line-height: 1.5;
-    }
-
-    .review-time {
-      font-size: 10.5px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .review-form {
-      background: #faf7fc;
-      border: 1px solid #e6d8f0;
-      border-radius: 14px;
-      padding: 12px;
-    }
-
-    .review-form-label {
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--text-main);
-      margin-bottom: 6px;
-    }
-
-    .rating-selector {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-bottom: 9px;
-    }
-
-    .star-btn {
-      background: none;
-      border: none;
-      font-size: 20px;
-      color: #d5dbdb;
-      cursor: pointer;
-      line-height: 1;
-      padding: 2px;
-    }
-
-    .star-btn.active {
-      color: #f39c12;
-    }
-
-    .selected-rating-text {
-      margin-right: auto;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: var(--primary);
-    }
-
     .chips-bar {
       display: flex;
       gap: 8px;
@@ -850,16 +723,6 @@
       box-shadow: 0 2px 8px rgba(142, 68, 173, 0.2);
     }
 
-    .auction-timer {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #d35400;
-      background: #fef5e7;
-      padding: 3px 8px;
-      border-radius: 8px;
-      display: inline-block;
-    }
-
     .community-meta {
       font-size: 11px;
       color: var(--text-muted);
@@ -888,23 +751,6 @@
       color: var(--text-main);
       background-color: #fcfcfd;
       outline: none;
-    }
-
-    textarea.form-control {
-      resize: vertical;
-      min-height: 70px;
-    }
-
-    .btn-submit {
-      width: 100%;
-      background-color: var(--secondary);
-      color: #fff;
-      border: none;
-      border-radius: 13px;
-      padding: 12px;
-      font-size: 14.5px;
-      font-weight: 800;
-      cursor: pointer;
     }
 
     .modal-backdrop {
@@ -1254,7 +1100,7 @@
     }
 
     .m-container {
-      padding: 12px 14px 20px;
+      padding: 12px 14px 28px;
     }
 
     .m-section-block {
@@ -1270,7 +1116,7 @@
     }
 
     .m-section-title {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--text-main);
     }
@@ -1353,6 +1199,8 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .m-btn-primary {
@@ -1431,33 +1279,6 @@
       box-shadow: var(--shadow);
     }
 
-    .m-order-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 7px;
-      font-size: 12.5px;
-    }
-
-    .m-status-badge {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .m-st-pending {
-      background: #fff3e0;
-      color: #e65100;
-    }
-
-    .m-st-completed {
-      background: #e8f5e9;
-      color: #1b5e20;
-    }
-
     .m-qr-verify-card {
       background: #faf7fc;
       border: 1.5px solid #dec7ef;
@@ -1469,8 +1290,14 @@
 
     .m-qr-input-row {
       display: flex;
-      gap: 6px;
+      align-items: center;
+      gap: 8px;
       margin-bottom: 8px;
+    }
+
+    .m-qr-input-row .m-form-control {
+      flex: 1;
+      min-width: 0;
     }
 
     .m-qr-scanner-box {
@@ -1505,9 +1332,7 @@
       color: var(--text-main);
     }
 
-    .m-form-control,
-    .m-form-select,
-    .m-form-textarea {
+    .m-form-control {
       width: 100%;
       padding: 9px 11px;
       border-radius: 10px;
@@ -1517,147 +1342,16 @@
       color: var(--text-main);
     }
 
-    .m-chips-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .m-chip {
-      padding: 5px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      color: var(--text-main);
-    }
-
-    .m-chip.active {
-      background: var(--purple-light);
-      border-color: var(--primary);
-      color: var(--primary-dark);
-    }
-
-    .m-stepper {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .m-step-box {
-      padding: 8px 4px;
-      text-align: center;
-      border-radius: 10px;
-      background: #fff;
-      border: 1px solid var(--border);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .m-step-box.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .m-step-box.done {
-      background: var(--green-light);
-      color: var(--secondary-dark);
-      border-color: var(--secondary);
-    }
-
-    .m-media-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .m-media-card {
-      position: relative;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      background: #fff;
-      padding-bottom: 4px;
-    }
-
-    .m-media-card img,
-    .m-media-card video {
-      width: 100%;
-      height: 76px;
-      object-fit: cover;
-      display: block;
-    }
-
-    .m-main-tag {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      background: var(--secondary);
-      color: #fff;
-      font-size: 9.5px;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 6px;
-    }
-
-    .m-media-actions {
-      display: flex;
-      justify-content: space-around;
-      gap: 2px;
-      padding: 4px 2px 0;
-    }
-
-    .m-media-actions button {
-      border: none;
-      background: var(--bg-light);
-      border-radius: 6px;
-      font-size: 9.5px;
-      font-weight: 700;
-      padding: 2px 4px;
-      cursor: pointer;
-    }
-
-    .m-collapse-header {
-      width: 100%;
-      background: var(--purple-light);
-      color: var(--primary-dark);
-      border: 1px solid #dec7ef;
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-weight: 800;
-      font-size: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      margin-bottom: 10px;
-    }
-
-    .m-collapse-body {
-      display: none;
-      padding-top: 4px;
-    }
-
-    .m-collapse-body.open {
-      display: block;
-    }
-
     .m-fab {
       position: fixed;
-      bottom: 132px;
+      bottom: 152px;
       left: calc(50% - 202px);
-      width: 48px;
-      height: 48px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--primary), var(--secondary));
       color: #fff;
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 700;
       border: none;
       box-shadow: 0 8px 20px rgba(142, 68, 173, 0.35);
@@ -1670,7 +1364,7 @@
 
     @media (max-width: 440px) {
       .m-fab {
-        left: 16px;
+        left: 14px;
       }
     }
 
@@ -1712,35 +1406,6 @@
     .m-subnav-btn.active {
       background: var(--purple-light);
       color: var(--primary-dark);
-    }
-
-    .m-error-msg {
-      color: var(--danger);
-      font-size: 11px;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
-    .m-table-wrap {
-      overflow-x: auto;
-    }
-
-    .m-table-wrap table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 11.5px;
-    }
-
-    .m-table-wrap th,
-    .m-table-wrap td {
-      padding: 7px 6px;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-    }
-
-    .m-table-wrap th {
-      background: var(--bg-light);
-      font-weight: 800;
     }
   </style>
 </head>
@@ -2001,7 +1666,7 @@
         <span>رمز التحقق / QR للطلب</span>
         <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="toggleQrCameraScanner('modal')">📷 مسح QR</button>
       </label>
-      <input type="text" class="form-control" id="qrCodeInput" placeholder="أدخل رمز التسليم أو نتيجة مسح QR">
+      <input type="text" class="form-control ltr-inline" id="qrCodeInput" placeholder="أدخل رمز التسليم أو نتيجة مسح QR">
     </div>
     <div id="modalQrScannerBox" class="m-qr-scanner-box">
       <video id="modalQrVideo" playsinline muted></video>
@@ -2114,109 +1779,6 @@
       photo: "https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=600&q=75",
       images: [],
       video: null
-    },
-    {
-      id: 202,
-      name: "عسل نحل طبيعي من المزرعة",
-      sellerUsername: "nabta_merchant",
-      priceNum: 0.1,
-      priceText: "0.1 π",
-      category: "animals",
-      chip: "المنتجات الحيوانية",
-      qty: "20 عبوة",
-      location: "حدائق أكتوبر",
-      desc: "عسل طبيعي نقي معبأ حديثاً من المناحل.",
-      photo: "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=600&q=75",
-      images: [],
-      video: null
-    },
-    {
-      id: 301,
-      name: "منظومة ري بالتنقيط للمزارع",
-      sellerUsername: "nabta_merchant",
-      priceNum: 0.25,
-      priceText: "0.25 π",
-      category: "inputs",
-      chip: "معدات الري",
-      qty: "12 طقم",
-      location: "النوبارية",
-      desc: "معدات ري موفرة للمياه لتوزيع منتظم على المحاصيل.",
-      photo: "https://images.unsplash.com/photo-1563514227147-6d2ff665a6a0?auto=format&fit=crop&w=600&q=75",
-      images: [],
-      video: null
-    },
-    {
-      id: 302,
-      name: "تربة زراعية وأسمدة عضوية",
-      sellerUsername: "nabta_merchant",
-      priceNum: 0.05,
-      priceText: "0.05 π",
-      category: "inputs",
-      chip: "الأسمدة والمبيدات",
-      qty: "30 كيس",
-      location: "حدائق أكتوبر",
-      desc: "تربة غنية بالمواد العضوية لتعزيز نمو الجذور.",
-      photo: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=600&q=75",
-      images: [],
-      video: null
-    },
-    {
-      id: 401,
-      name: "مزاد محصول حبوب موسمي",
-      sellerUsername: "nabta_merchant",
-      priceNum: 2.0,
-      priceText: "2 π",
-      category: "auctions",
-      chip: "المزادات الحية النشطة",
-      timer: "متبقي: 01:40:15",
-      qty: "2 طن",
-      location: "الخرطوم",
-      desc: "مزاد مباشر على محصول حبوب مفروز وجاهز للتسليم.",
-      photo: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=600&q=75",
-      isAuction: true
-    },
-    {
-      id: 501,
-      name: "تأجير جرار ومعدات حرث زراعي",
-      sellerUsername: "nabta_merchant",
-      priceNum: 0.3,
-      priceText: "0.3 π / يوم",
-      category: "services",
-      chip: "تأجير المعدات",
-      qty: "متاح يومياً",
-      location: "الجيزة",
-      desc: "خدمة حرث وتجهيز الأراضي الزراعية بمعدات حديثة.",
-      photo: "https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?auto=format&fit=crop&w=600&q=75",
-      images: [],
-      video: null
-    },
-    {
-      id: 502,
-      name: "نقل وشحن محاصيل زراعية",
-      sellerUsername: "nabta_merchant",
-      priceNum: 0.4,
-      priceText: "0.4 π / رحلة",
-      category: "services",
-      chip: "النقل والشحن الزراعي",
-      qty: "متاح",
-      location: "حدائق أكتوبر",
-      desc: "نقل آمن وسريع للمنتجات الزراعية إلى الأسواق.",
-      photo: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=75",
-      images: [],
-      video: null
-    },
-    {
-      id: 601,
-      name: "أفضل موعد لزراعة القمح هذا الموسم؟",
-      sellerUsername: "nabta_merchant",
-      priceNum: 0,
-      priceText: "34 مشاركة",
-      category: "community",
-      chip: "مناقشات المزارعين",
-      location: "مجتمع Nabta Afro",
-      desc: "شاركونا تجاربكم حول مواعيد الزراعة والري.",
-      icon: "💬",
-      isCommunity: true
     }
   ];
 
@@ -2246,13 +1808,11 @@
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
 
-  // ==================== توليد QR Code حقيقي وقابل للقراءة عبر QRCode.js ====================
   function renderAllOrderQrCanvases() {
     document.querySelectorAll("[data-qr-container]").forEach(container => {
       const value = container.getAttribute("data-qr-value") || "";
       if (!value) return;
       container.innerHTML = "";
-
       if (typeof window.QRCode === "function") {
         try {
           new window.QRCode(container, {
@@ -2264,12 +1824,9 @@
             correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : 1
           });
           return;
-        } catch (e) {
-          console.warn("QRCode render fallback:", e);
-        }
+        } catch (_) {}
       }
-
-      container.innerHTML = `<div style="font-size:11px;font-weight:800;color:#111827;padding:12px;">${escapeHtml(value)}</div>`;
+      container.innerHTML = `<div class="ltr-inline" style="font-size:11px;font-weight:800;color:#111827;padding:12px;">${escapeHtml(value)}</div>`;
     });
   }
 
@@ -2281,29 +1838,14 @@
     alert(`تم نسخ رمز التسليم: ${code}`);
   }
 
-  // ==================== توحيد أسماء البائع والمشتري ====================
   function cleanUsername(val) {
     if (!val || typeof val !== "string") return "";
     const trimmed = val.trim();
-    if (!trimmed || trimmed.toLowerCase() === "unknown_buyer" || trimmed.toLowerCase() === "unknown") {
+    const lowered = trimmed.toLowerCase();
+    if (!trimmed || lowered === "unknown_buyer" || lowered === "unknown_seller" || lowered === "unknown") {
       return "";
     }
     return trimmed;
-  }
-
-  function getOrderBuyerName(order) {
-    const meta = order && typeof order.metadata === "object" && order.metadata ? order.metadata : {};
-    const direct =
-      cleanUsername(order?.buyer_username) ||
-      cleanUsername(order?.buyerUsername) ||
-      cleanUsername(order?.buyer) ||
-      cleanUsername(meta.buyer_username) ||
-      cleanUsername(meta.buyerUsername) ||
-      cleanUsername(meta.buyer);
-
-    if (direct) return direct;
-    if (piAuthenticatedUser) return piAuthenticatedUser;
-    return "مشتري Testnet";
   }
 
   function getOrderSellerName(order) {
@@ -2317,15 +1859,7 @@
       cleanUsername(meta.sellerUsername) ||
       cleanUsername(meta.seller);
 
-    if (direct) return direct;
-    const itemId = order?.item_id || meta.productId;
-    if (itemId) {
-      const matchedItem = catalogItems.find(it => String(it.id) === String(itemId));
-      if (matchedItem && cleanUsername(matchedItem.sellerUsername)) {
-        return cleanUsername(matchedItem.sellerUsername);
-      }
-    }
-    return DEFAULT_SELLER_USERNAME;
+    return direct || DEFAULT_SELLER_USERNAME;
   }
 
   function syncOrdersCounter() {
@@ -2335,97 +1869,6 @@
     if (bottomBadge) bottomBadge.textContent = userOrders.length;
   }
 
-  // ==================== التقييمات والمراجعات ====================
-  let activeReviewProductId = null;
-  let selectedRatingValue = 5;
-  let productReviewsMap = {
-    101: [
-      {
-        id: "REV-1",
-        author: "مزرعة الواحة",
-        rating: 5,
-        comment: "فرز ممتاز ونقاوة عالية جداً، والتعبئة جاهزة للشحن.",
-        time: "اليوم"
-      }
-    ]
-  };
-
-  function setReviewRating(rating) {
-    selectedRatingValue = Math.min(5, Math.max(1, parseInt(rating, 10) || 5));
-    const textEl = document.getElementById("selectedRatingText");
-    if (textEl) textEl.textContent = `${selectedRatingValue} / 5`;
-    document.querySelectorAll("#reviewForm .star-btn").forEach(btn => {
-      const btnVal = parseInt(btn.getAttribute("data-rating"), 10);
-      btn.classList.toggle("active", btnVal <= selectedRatingValue);
-    });
-  }
-
-  function renderProductReviews(productId) {
-    activeReviewProductId = productId;
-    const reviews = productReviewsMap[productId] || [];
-    const listEl = document.getElementById("reviewsList");
-    const pillEl = document.getElementById("reviewsSummaryPill");
-
-    const avg = reviews.length
-      ? (reviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / reviews.length).toFixed(1)
-      : "0.0";
-
-    if (pillEl) pillEl.textContent = `${avg} ★ (${reviews.length})`;
-    if (!listEl) return;
-
-    if (!reviews.length) {
-      listEl.innerHTML = `<div style="font-size:12px;color:var(--text-muted);padding:8px 0;">لا توجد تقييمات لهذا المنتج بعد. كن أول من يقيّمه.</div>`;
-      return;
-    }
-
-    listEl.innerHTML = reviews.map(rev => {
-      const filledStars = "★".repeat(rev.rating) + "☆".repeat(5 - rev.rating);
-      return `
-        <div class="review-item">
-          <div class="review-item-top">
-            <span class="reviewer-name">${rev.author}</span>
-            <span class="review-stars">${filledStars}</span>
-          </div>
-          <div class="review-comment">${rev.comment}</div>
-          <div class="review-time">${rev.time}</div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function submitProductReview(event) {
-    event.preventDefault();
-    if (!activeReviewProductId) return;
-
-    const authorInput = document.getElementById("reviewerName");
-    const commentInput = document.getElementById("reviewComment");
-    const author = authorInput.value.trim();
-    const comment = commentInput.value.trim();
-    if (!author || !comment) return;
-
-    if (!productReviewsMap[activeReviewProductId]) productReviewsMap[activeReviewProductId] = [];
-    productReviewsMap[activeReviewProductId].unshift({
-      id: "REV-" + String(Date.now()).slice(-5),
-      author,
-      rating: selectedRatingValue,
-      comment,
-      time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
-    });
-
-    authorInput.value = "";
-    commentInput.value = "";
-    setReviewRating(5);
-    renderProductReviews(activeReviewProductId);
-
-    pushAlert({
-      title: "تقييم جديد أُضيف",
-      body: `قام "${author}" بإضافة تقييم (${selectedRatingValue}/5).`,
-      target: "home",
-      forMerchant: true
-    });
-  }
-
-  // ==================== التنبيهات ====================
   let alertsHistory = [
     {
       id: "AL-101",
@@ -2440,43 +1883,21 @@
   let liveAlertTimer = null;
   let pendingAlertTarget = null;
 
-  function pushAlert({ title, body, target = "my-orders", forMerchant = false }) {
-    const newAlert = {
-      id: "AL-" + String(Date.now()).slice(-5),
-      title,
-      body,
-      target,
-      forMerchant,
-      read: false,
-      time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
-    };
-    alertsHistory.unshift(newAlert);
-    updateAlertsBadges();
-    showLiveAlertBanner(newAlert);
-  }
-
   function showLiveAlertBanner(alertObj) {
     const toast = document.getElementById("liveAlertToast");
     const textEl = document.getElementById("liveAlertText");
     const openBtn = document.getElementById("liveAlertOpenBtn");
     if (!toast || !textEl) return;
-
     textEl.textContent = `${alertObj.title}: ${alertObj.body}`;
     pendingAlertTarget = alertObj.target || "my-orders";
-
     openBtn.onclick = () => {
       alertObj.read = true;
       updateAlertsBadges();
       dismissLiveAlert();
-      if (pendingAlertTarget === "my-orders" || pendingAlertTarget === "orders") {
-        navigateTo("my-orders");
-      } else if (pendingAlertTarget === "merchant") {
-        navigateTo("merchant");
-      } else {
-        openAlertsHistoryModal();
-      }
+      if (pendingAlertTarget === "my-orders" || pendingAlertTarget === "orders") navigateTo("my-orders");
+      else if (pendingAlertTarget === "merchant") navigateTo("merchant");
+      else openAlertsHistoryModal();
     };
-
     toast.classList.add("show");
     if (liveAlertTimer) clearTimeout(liveAlertTimer);
     liveAlertTimer = setTimeout(() => dismissLiveAlert(), 5500);
@@ -2496,16 +1917,13 @@
     const headerBadge = document.getElementById("headerAlertsBadge");
     const barBadge = document.getElementById("barAlertsBadge");
     const summaryEl = document.getElementById("alertsUnreadSummary");
-
     [headerBadge, barBadge].forEach(el => {
       if (!el) return;
       el.textContent = unreadAll;
       el.style.display = unreadAll > 0 ? "inline-block" : "none";
     });
     if (summaryEl) summaryEl.textContent = `غير مقروء: ${unreadAll}`;
-    if (document.getElementById("alertsHistoryModal")?.classList.contains("open")) {
-      renderAlertsHistoryList();
-    }
+    if (document.getElementById("alertsHistoryModal")?.classList.contains("open")) renderAlertsHistoryList();
   }
 
   function renderAlertsHistoryList() {
@@ -2519,10 +1937,10 @@
       <div class="alert-history-item ${item.read ? "" : "unread"}" onclick="handleAlertItemClick('${item.id}')">
         <div class="alert-item-top">
           <span>${item.read ? "✓ مقروء" : "● جديد"}</span>
-          <span>${item.time}</span>
+          <span class="ltr-inline">${escapeHtml(item.time)}</span>
         </div>
-        <div class="alert-item-title">${item.title}</div>
-        <div class="alert-item-body">${item.body}</div>
+        <div class="alert-item-title">${escapeHtml(item.title)}</div>
+        <div class="alert-item-body">${escapeHtml(item.body)}</div>
       </div>
     `).join("");
   }
@@ -2555,25 +1973,14 @@
     renderAlertsHistoryList();
   }
 
-  // ==================== Pi SDK ====================
   (function initPiSDK() {
     if (window.Pi && typeof window.Pi.init === "function") {
-      try {
-        window.Pi.init({ version: "2.0", sandbox: true });
-      } catch (e) {
-        console.warn("Pi init warning:", e);
-      }
+      try { window.Pi.init({ version: "2.0", sandbox: true }); } catch (_) {}
     }
   })();
 
   function handleIncompletePayment(payment) {
     console.warn("Incomplete Pi Testnet payment found:", payment);
-    pushAlert({
-      title: "معاملة Testnet غير مكتملة",
-      body: "تم رصد دفعة سابقة تحتاج مراجعة أو إتمام.",
-      target: "my-orders",
-      forMerchant: true
-    });
   }
 
   async function ensurePiPaymentsAuth() {
@@ -2581,19 +1988,10 @@
       throw new Error("يرجى فتح التطبيق داخل Pi Browser لإتمام الدفع على Testnet.");
     }
     if (piAuthenticatedUser && piHasPaymentsScope) return true;
-
     const auth = await window.Pi.authenticate(["username", "payments"], handleIncompletePayment);
     piAuthenticatedUser = cleanUsername(auth?.user?.username) || "PiTestnetUser";
-    piHasPaymentsScope = Array.isArray(auth?.user?.scopes)
-      ? auth.user.scopes.includes("payments")
-      : true;
-
-    if (!piHasPaymentsScope) {
-      throw new Error("لم يتم منح صلاحية المدفوعات (payments) في Pi Browser.");
-    }
-    if (Array.isArray(merchantEscrowOrders) && merchantEscrowOrders.length) {
-      renderMerchantEscrowOrders(merchantEscrowOrders);
-    }
+    piHasPaymentsScope = Array.isArray(auth?.user?.scopes) ? auth.user.scopes.includes("payments") : true;
+    if (!piHasPaymentsScope) throw new Error("لم يتم منح صلاحية المدفوعات (payments) في Pi Browser.");
     return true;
   }
 
@@ -2602,18 +2000,11 @@
     const btnEl = document.getElementById("piConnectBtn");
     try {
       await ensurePiPaymentsAuth();
-      statusEl.textContent = `✅ Testnet متصل: @${piAuthenticatedUser}`;
+      statusEl.innerHTML = `✅ Testnet متصل: <span class="ltr-inline">@${escapeHtml(piAuthenticatedUser)}</span>`;
       btnEl.textContent = "متصل";
       btnEl.classList.add("connected");
-      pushAlert({
-        title: "تم ربط محفظة Pi Testnet",
-        body: `الحساب النشط: @${piAuthenticatedUser}`,
-        target: "home",
-        forMerchant: false
-      });
       if (activePage === "merchant") loadMerchantEscrowOrders();
     } catch (err) {
-      console.warn("Pi auth error:", err);
       statusEl.textContent = "⚠️ شبكة التست (Testnet): افتح داخل Pi Browser";
       btnEl.textContent = "إعادة الربط";
       btnEl.classList.remove("connected");
@@ -2626,8 +2017,7 @@
   }
 
   function renderCardMedia(item) {
-    if (item.images && item.images.length > 0) return `<img src="${item.images[0].dataUrl}" alt="${item.name}">`;
-    if (item.photo) return `<img src="${item.photo}" alt="${item.name}" onerror="this.outerHTML='<span>${item.icon || getCategoryIcon(item.category)}</span>'">`;
+    if (item.photo) return `<img src="${item.photo}" alt="${escapeAttr(item.name)}" onerror="this.outerHTML='<span>${item.icon || getCategoryIcon(item.category)}</span>'">`;
     return `<span>${item.icon || getCategoryIcon(item.category)}</span>`;
   }
 
@@ -2639,10 +2029,9 @@
       <div class="product-card">
         <div class="product-img">${renderCardMedia(item)}</div>
         <div class="product-info">
-          <div class="product-name">${item.name}</div>
-          ${item.location ? `<div class="product-meta-line">📍 ${item.location}${item.qty ? ` | ${item.qty}` : ''}</div>` : ''}
-          ${item.isAuction && item.timer ? `<span class="auction-timer">⏳ ${item.timer}</span>` : ''}
-          <div class="${item.isCommunity ? 'community-meta' : 'product-price'}">${item.priceText}</div>
+          <div class="product-name">${escapeHtml(item.name)}</div>
+          ${item.location ? `<div class="product-meta-line">📍 ${escapeHtml(item.location)}${item.qty ? ` | ${escapeHtml(item.qty)}` : ''}</div>` : ''}
+          <div class="${item.isCommunity ? 'community-meta' : 'product-price'}">${escapeHtml(item.priceText)}</div>
           <div class="card-actions">
             ${canBuy ? `<button class="btn-buy" onclick="openBuyModal('${encoded}')">🛒 ${buyLabel}</button>` : ''}
             <button class="btn-details" onclick="openProductDetailsPage('${encoded}')">
@@ -2694,7 +2083,6 @@
     const cat = document.getElementById("filterCategory").value;
     const maxPriceVal = parseFloat(document.getElementById("filterMaxPrice").value);
     const loc = document.getElementById("filterLocation").value.trim().toLowerCase();
-
     const titleEl = document.getElementById("homeProductsTitle");
     const linkEl = document.getElementById("homeSubpageLink");
 
@@ -2702,10 +2090,6 @@
       titleEl.textContent = `منتجات ${categoryNamesAr[cat] || ""}`;
       linkEl.textContent = "فتح القسم الفرعي ←";
       linkEl.onclick = openSelectedSubpage;
-    } else if (q || !isNaN(maxPriceVal) || loc) {
-      titleEl.textContent = "نتائج البحث والتصفية";
-      linkEl.textContent = "إعادة ضبط";
-      linkEl.onclick = resetFilters;
     } else {
       titleEl.textContent = "منتجات السوق";
       linkEl.textContent = "الأقسام الفرعية";
@@ -2714,11 +2098,7 @@
 
     const filtered = catalogItems.filter(item => {
       if (item.isCommunity) return false;
-      const matchSearch = !q ||
-        item.name.toLowerCase().includes(q) ||
-        (item.desc && item.desc.toLowerCase().includes(q)) ||
-        (item.location && item.location.toLowerCase().includes(q)) ||
-        (item.chip && item.chip.toLowerCase().includes(q));
+      const matchSearch = !q || item.name.toLowerCase().includes(q) || (item.location && item.location.toLowerCase().includes(q));
       const matchCat = cat === "all" || item.category === cat;
       const matchPrice = isNaN(maxPriceVal) || (typeof item.priceNum === "number" && item.priceNum <= maxPriceVal);
       const matchLoc = !loc || (item.location && item.location.toLowerCase().includes(loc));
@@ -2727,7 +2107,7 @@
 
     const grid = document.getElementById("homeProductsGrid");
     if (!filtered.length) {
-      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:20px;font-size:13px;color:var(--text-muted);">لا توجد منتجات مطابقة للتصفية الحالية.</div>`;
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:20px;font-size:13px;color:var(--text-muted);">لا توجد منتجات مطابقة.</div>`;
       return;
     }
     grid.innerHTML = filtered.map(item => buildProductCardHTML(item)).join("");
@@ -2737,14 +2117,10 @@
     const chips = subpagesChips[pageKey] || [];
     const selectedChip = activeChipByPage[pageKey] || chips[0];
     activeChipByPage[pageKey] = selectedChip;
-
     const chipsContainer = document.getElementById(`chips-${pageKey}`);
     chipsContainer.innerHTML = chips.map(chip => `
-      <button class="chip ${chip === selectedChip ? 'active' : ''}" onclick="selectChip('${pageKey}', '${chip}', this)">
-        ${chip}
-      </button>
+      <button class="chip ${chip === selectedChip ? 'active' : ''}" onclick="selectChip('${pageKey}', '${chip}', this)">${chip}</button>
     `).join("");
-
     renderSubpageItems(pageKey, selectedChip);
   }
 
@@ -2759,7 +2135,7 @@
     const grid = document.getElementById(`grid-${pageKey}`);
     const items = catalogItems.filter(item => item.category === pageKey && item.chip === chipName);
     if (!items.length) {
-      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">لا توجد عناصر في هذا القسم حالياً. يمكنك إضافة منتج من لوحة التاجر.</div>`;
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">لا توجد عناصر في هذا القسم حالياً.</div>`;
       return;
     }
     grid.innerHTML = items.map(item => buildProductCardHTML(item)).join("");
@@ -2769,65 +2145,19 @@
     const item = JSON.parse(decodeURIComponent(encodedItem));
     const sellerLabel = cleanUsername(item.sellerUsername) || DEFAULT_SELLER_USERNAME;
     document.getElementById("detailsPageTitle").textContent = item.name;
-
-    let galleryHTML = "";
-    if (item.images && item.images.length) {
-      galleryHTML = `<div class="details-gallery-grid">${item.images.map(im => `<img src="${im.dataUrl}" alt="${item.name}">`).join("")}</div>`;
-    } else if (item.photo) {
-      galleryHTML = `<img src="${item.photo}" alt="${item.name}" class="details-hero-img" onerror="this.outerHTML='<div class=\\'details-icon-box\\'>${item.icon || getCategoryIcon(item.category)}</div>'">`;
-    } else {
-      galleryHTML = `<div class="details-icon-box">${item.icon || getCategoryIcon(item.category)}</div>`;
-    }
-
-    const videoHTML = item.video
-      ? `<div style="margin-top:12px;"><div style="font-weight:700;margin-bottom:6px;">🎬 فيديو المنتج (${item.video.duration} ثانية):</div><video src="${item.video.url}" controls playsinline style="width:100%;border-radius:12px;max-height:220px;background:#000;"></video></div>`
-      : "";
-
-    const buyLabel = item.isAuction ? "زايد بـ π" : "شراء بـ π";
-    const buyBtnHTML = !item.isCommunity
-      ? `<button type="button" class="btn-buy" style="width:100%;padding:11px;margin-top:14px;font-size:13.5px;" onclick="openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛒 ${buyLabel} (${item.priceText})</button>`
-      : "";
-
-    const reviewsHTML = `
-      <div class="reviews-section" id="productReviewsSection">
-        <div class="reviews-header">
-          <div class="reviews-title">⭐ التقييمات والمراجعات</div>
-          <div class="reviews-summary-pill" id="reviewsSummaryPill">0.0 ★ (0)</div>
-        </div>
-        <div id="reviewsList" class="reviews-list"></div>
-        <form class="review-form" id="reviewForm" onsubmit="submitProductReview(event)">
-          <div class="review-form-label">أضف تقييمك للمنتج أو البائع</div>
-          <div class="rating-selector" role="radiogroup" aria-label="اختر التقييم من 1 إلى 5 نجوم">
-            <button type="button" class="star-btn active" data-rating="5" onclick="setReviewRating(5)">★</button>
-            <button type="button" class="star-btn active" data-rating="4" onclick="setReviewRating(4)">★</button>
-            <button type="button" class="star-btn active" data-rating="3" onclick="setReviewRating(3)">★</button>
-            <button type="button" class="star-btn active" data-rating="2" onclick="setReviewRating(2)">★</button>
-            <button type="button" class="star-btn active" data-rating="1" onclick="setReviewRating(1)">★</button>
-            <span id="selectedRatingText" class="selected-rating-text">5 / 5</span>
-          </div>
-          <input type="text" id="reviewerName" class="form-control" placeholder="اسمك أو اسم المزرعة (مثال: مزرعة أكتوبر)" style="margin-bottom:8px;" required>
-          <textarea id="reviewComment" class="form-control" placeholder="اكتب رأيك في الجودة، التغليف، أو سرعة التسليم..." style="margin-bottom:10px;min-height:62px;" required></textarea>
-          <button type="submit" class="btn-submit" style="padding:9px;font-size:13px;">إرسال التقييم</button>
-        </form>
-      </div>
-    `;
+    const galleryHTML = item.photo
+      ? `<img src="${item.photo}" alt="${escapeAttr(item.name)}" class="details-hero-img">`
+      : `<div class="details-icon-box">${item.icon || getCategoryIcon(item.category)}</div>`;
 
     document.getElementById("productDetailsBody").innerHTML = `
       ${galleryHTML}
-      <div class="details-meta-row"><strong>السعر:</strong> <span style="color:var(--secondary);font-weight:800;">${item.priceText}</span></div>
-      <div class="details-meta-row"><strong>البائع:</strong> <strong>@${sellerLabel}</strong></div>
-      ${item.qty ? `<div class="details-meta-row"><strong>المتوفر:</strong> ${item.qty}</div>` : ""}
-      ${item.location ? `<div class="details-meta-row"><strong>الموقع الجغرافي:</strong> ${item.location}</div>` : ""}
-      ${item.chip ? `<div class="details-meta-row"><strong>القسم الفرعي:</strong> ${item.chip}</div>` : ""}
-      ${item.isAuction && item.timer ? `<div class="details-meta-row"><span class="auction-timer">⏳ ${item.timer}</span></div>` : ""}
-      <div class="details-desc-box">${item.desc || "تفاصيل متوفرة لدى البائع."}</div>
-      ${videoHTML}
-      ${buyBtnHTML}
-      ${reviewsHTML}
+      <div class="details-meta-row"><strong>السعر:</strong> <span class="ltr-inline" style="color:var(--secondary);font-weight:800;">${escapeHtml(item.priceText)}</span></div>
+      <div class="details-meta-row"><strong>البائع:</strong> <span class="ltr-inline"><strong>@${escapeHtml(sellerLabel)}</strong></span></div>
+      ${item.qty ? `<div class="details-meta-row"><strong>المتوفر:</strong> ${escapeHtml(item.qty)}</div>` : ""}
+      ${item.location ? `<div class="details-meta-row"><strong>الموقع الجغرافي:</strong> ${escapeHtml(item.location)}</div>` : ""}
+      <div class="details-desc-box">${escapeHtml(item.desc || "تفاصيل متوفرة لدى البائع.")}</div>
+      <button type="button" class="btn-buy" style="width:100%;padding:11px;margin-top:14px;font-size:13.5px;" onclick="openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛒 شراء بـ π (${escapeHtml(item.priceText)})</button>
     `;
-
-    selectedRatingValue = 5;
-    renderProductReviews(item.id);
     navigateTo("product-details");
   }
 
@@ -2837,12 +2167,10 @@
     const buyerPreview = piAuthenticatedUser || "سيُحدد من محفظة Pi";
     document.getElementById("buyQty").value = 1;
     document.getElementById("buySummary").innerHTML = `
-      <div><strong>المنتج:</strong> ${currentBuyingItem.name}</div>
-      <div><strong>البائع:</strong> <strong>@${sellerLabel}</strong></div>
-      <div><strong>المشتري:</strong> <strong>${buyerPreview}</strong></div>
-      <div><strong>سعر الوحدة:</strong> ${currentBuyingItem.priceText}</div>
-      <div><strong>الموقع:</strong> ${currentBuyingItem.location || "غير محدد"}</div>
-      <div style="font-size:11px;color:#9a7d0a;margin-top:3px;"><strong>الشبكة:</strong> Pi Testnet (دفع تجريبي)</div>
+      <div><strong>المنتج:</strong> ${escapeHtml(currentBuyingItem.name)}</div>
+      <div><strong>البائع:</strong> <span class="ltr-inline"><strong>@${escapeHtml(sellerLabel)}</strong></span></div>
+      <div><strong>المشتري:</strong> <span class="ltr-inline"><strong>${escapeHtml(buyerPreview)}</strong></span></div>
+      <div><strong>سعر الوحدة:</strong> <span class="ltr-inline">${escapeHtml(currentBuyingItem.priceText)}</span></div>
     `;
     updateBuyTotal();
     document.getElementById("buyModal").classList.add("open");
@@ -2853,13 +2181,12 @@
     const qty = Math.max(1, parseInt(document.getElementById("buyQty").value || "1", 10));
     const unitPrice = parseFloat(currentBuyingItem.priceNum || 0);
     const total = (qty * unitPrice).toFixed(4).replace(/\.?0+$/, "");
-    document.getElementById("buyTotalPrice").textContent = `${total} π`;
+    document.getElementById("buyTotalPrice").innerHTML = `<span class="ltr-inline">${total} π</span>`;
   }
 
   async function confirmPurchaseWithPi(event) {
     event.preventDefault();
     if (!currentBuyingItem) return;
-
     const qty = Math.max(1, parseInt(document.getElementById("buyQty").value || "1", 10));
     const address = document.getElementById("buyAddress").value.trim();
     const unitPrice = parseFloat(currentBuyingItem.priceNum || 0);
@@ -2867,8 +2194,7 @@
     const totalLabel = `${totalNum} π`;
     const sellerUsername = cleanUsername(currentBuyingItem.sellerUsername) || DEFAULT_SELLER_USERNAME;
     const orderId = "ORD-" + String(Date.now()).slice(-5);
-    const randSuffix = Math.random().toString(36).slice(2, 8);
-    const deliveryCode = `${orderId}-${randSuffix}`;
+    const deliveryCode = `${orderId}-${Math.random().toString(36).slice(2, 8)}`;
 
     const payBtn = document.getElementById("piPaySubmitBtn");
     payBtn.disabled = true;
@@ -2900,65 +2226,36 @@
           {
             onReadyForServerApproval: async function (paymentId) {
               txHashOrId = paymentId;
-              payBtn.textContent = "جاري اعتماد الدفع من الخادم...";
               const res = await fetch("/api/pi/approve", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  paymentId,
-                  order_id: orderId,
-                  qr_code: deliveryCode,
-                  buyer_username: buyerUsername,
-                  seller_username: sellerUsername
-                })
+                body: JSON.stringify({ paymentId, order_id: orderId, qr_code: deliveryCode, buyer_username: buyerUsername, seller_username: sellerUsername })
               });
-              if (!res.ok) {
-                const errData = await res.json().catch(() => ({}));
-                reject(new Error(errData?.error || `فشل اعتماد الدفع (${res.status})`));
-              }
+              if (!res.ok) reject(new Error(`فشل اعتماد الدفع (${res.status})`));
             },
             onReadyForServerCompletion: async function (paymentId, txid) {
               txHashOrId = txid || paymentId;
-              payBtn.textContent = "جاري إتمام المعاملة على Testnet...";
               const res = await fetch("/api/pi/complete", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  paymentId,
-                  txid,
-                  order_id: orderId,
-                  qr_code: deliveryCode,
-                  buyer_username: buyerUsername,
-                  seller_username: sellerUsername
-                })
+                body: JSON.stringify({ paymentId, txid, order_id: orderId, qr_code: deliveryCode, buyer_username: buyerUsername, seller_username: sellerUsername })
               });
-              if (!res.ok) {
-                const errData = await res.json().catch(() => ({}));
-                reject(new Error(errData?.error || `فشل إتمام الدفع (${res.status})`));
-                return;
-              }
-              resolve();
+              if (!res.ok) reject(new Error(`فشل إتمام الدفع (${res.status})`));
+              else resolve();
             },
-            onCancel: function () {
-              reject(new Error("CANCELLED"));
-            },
-            onError: function (err) {
-              reject(err || new Error("حدث خطأ أثناء الدفع على Testnet."));
-            }
+            onCancel: () => reject(new Error("CANCELLED")),
+            onError: err => reject(err || new Error("حدث خطأ أثناء الدفع على Testnet."))
           }
         );
       });
     } catch (err) {
-      if (err?.message !== "CANCELLED") {
-        alert(err?.message || "تعذر إتمام الدفع على Pi Testnet.");
-      }
+      if (err?.message !== "CANCELLED") alert(err?.message || "تعذر إتمام الدفع على Pi Testnet.");
       payBtn.disabled = false;
       payBtn.textContent = "π دفع تجريبي عبر Pi Testnet";
       return;
     }
 
     const recordedBuyer = cleanUsername(piAuthenticatedUser) || "PiTestnetUser";
-
     userOrders.unshift({
       id: orderId,
       txId: txHashOrId || "TESTNET-TX",
@@ -2978,16 +2275,7 @@
     payBtn.disabled = false;
     payBtn.textContent = "π دفع تجريبي عبر Pi Testnet";
     closeModalById("buyModal");
-    loadMerchantEscrowOrders();
     if (activePage === "my-orders") renderMyOrdersPage();
-
-    pushAlert({
-      title: `طلب جديد (${orderId})`,
-      body: `${currentBuyingItem.name} (${totalLabel}) — المشتري: @${recordedBuyer}.`,
-      target: "my-orders",
-      forMerchant: true
-    });
-
     alert(`تم إتمام الدفع وتسجيل الطلب (${totalLabel}) بنجاح على Testnet!`);
   }
 
@@ -2995,11 +2283,7 @@
     const body = document.getElementById("myOrdersPageBody");
     if (!body) return;
     if (!userOrders.length) {
-      body.innerHTML = `
-        <div class="details-card" style="margin:0;text-align:center;padding:24px;color:var(--text-muted);">
-          لا توجد طلبات شراء مسجلة لك حتى الآن.
-        </div>
-      `;
+      body.innerHTML = `<div class="details-card" style="margin:0;text-align:center;padding:24px;color:var(--text-muted);">لا توجد طلبات شراء مسجلة لك حتى الآن.</div>`;
       return;
     }
 
@@ -3009,19 +2293,19 @@
         <div class="buyer-order-card">
           <div class="buyer-order-top">
             <span class="buyer-order-title">${escapeHtml(o.productName)}</span>
-            <span class="buyer-order-total">${escapeHtml(o.totalText)}</span>
+            <span class="buyer-order-total ltr-inline">${escapeHtml(o.totalText)}</span>
           </div>
           <div class="buyer-order-meta">
-            <div>المشتري: <strong>@${escapeHtml(o.buyerUsername)}</strong> | البائع: <strong>@${escapeHtml(o.sellerUsername)}</strong></div>
-            <div>الكمية: ${escapeHtml(String(o.qty))} | العنوان: ${escapeHtml(o.address)}</div>
+            <div>المشتري: <span class="ltr-inline"><strong>@${escapeHtml(o.buyerUsername)}</strong></span> | البائع: <span class="ltr-inline"><strong>@${escapeHtml(o.sellerUsername)}</strong></span></div>
+            <div>الكمية: <span class="ltr-inline">${escapeHtml(String(o.qty))}</span> | العنوان: ${escapeHtml(o.address)}</div>
             <div style="color:#d35400;font-weight:700;margin-top:2px;">الحالة: ${escapeHtml(o.status || "قيد التجهيز")}</div>
-            <div style="font-size:10.5px;color:var(--secondary);margin-top:2px;">رقم الطلب: ${escapeHtml(o.id)} | مرجع Testnet: ${escapeHtml(o.txId)} • ${escapeHtml(o.time)}</div>
+            <div style="font-size:10.5px;color:var(--secondary);margin-top:2px;">رقم الطلب: <span class="ltr-inline">${escapeHtml(o.id)}</span> | مرجع Testnet: <span class="ltr-inline">${escapeHtml(o.txId)}</span></div>
           </div>
           <div class="buyer-qr-box">
             <div style="font-weight:800;color:var(--primary-dark);">رمز QR لتأكيد استلام الطلب</div>
             <div class="qr-canvas-box" data-qr-container data-qr-value="${escapeAttr(code)}"></div>
             <div class="qr-code-pill">
-              <span>${escapeHtml(code)}</span>
+              <span class="ltr-inline">${escapeHtml(code)}</span>
               <button type="button" class="qr-copy-btn" onclick="copyDeliveryCode('${escapeAttr(code)}')">نسخ</button>
             </div>
           </div>
@@ -3039,7 +2323,6 @@
     }
   }
 
-  // ==================== مسح QR وقراءة طلبات الضمان وتأكيدها ====================
   let merchantEscrowOrders = [];
   let selectedQrOrder = null;
   let qrCameraStream = null;
@@ -3047,17 +2330,9 @@
   let activeScanTargetInputId = "merchantQrCodeInput";
 
   function stopQrCameraScanner() {
-    if (qrScanInterval) {
-      clearInterval(qrScanInterval);
-      qrScanInterval = null;
-    }
-    if (qrCameraStream) {
-      qrCameraStream.getTracks().forEach(t => t.stop());
-      qrCameraStream = null;
-    }
-    ["merchantQrScannerBox", "modalQrScannerBox"].forEach(id => {
-      document.getElementById(id)?.classList.remove("active");
-    });
+    if (qrScanInterval) { clearInterval(qrScanInterval); qrScanInterval = null; }
+    if (qrCameraStream) { qrCameraStream.getTracks().forEach(t => t.stop()); qrCameraStream = null; }
+    ["merchantQrScannerBox", "modalQrScannerBox"].forEach(id => document.getElementById(id)?.classList.remove("active"));
   }
 
   async function toggleQrCameraScanner(mode = "merchant") {
@@ -3083,13 +2358,8 @@
     }
 
     try {
-      qrCameraStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" } }
-      });
-      if (videoEl) {
-        videoEl.srcObject = qrCameraStream;
-        await videoEl.play();
-      }
+      qrCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } } });
+      if (videoEl) { videoEl.srcObject = qrCameraStream; await videoEl.play(); }
       if (boxEl) boxEl.classList.add("active");
       if (statusEl) statusEl.textContent = "جاري المسح... وجّه الكاميرا نحو رمز QR";
 
@@ -3109,144 +2379,29 @@
             }
           } catch (_) {}
         }, 400);
-      } else if (statusEl) {
-        statusEl.textContent = "الكاميرا نشطة — يمكنك إدخال الرمز أو لصقه في الحقل.";
       }
-    } catch (err) {
+    } catch (_) {
       alert("تعذر تشغيل الكاميرا. تأكد من منح الإذن أو أدخل رمز QR يدوياً في الحقل.");
-    }
-  }
-
-  function formatOrderIdentifier(order) {
-    if (!order) return "طلب";
-    const metaOrderId = order.metadata && typeof order.metadata === "object"
-      ? (order.metadata.order_id || order.metadata.orderId || "")
-      : "";
-    if (metaOrderId) return String(metaOrderId);
-    if (order.id) return String(order.id).slice(0, 8);
-    return "ORDER";
-  }
-
-  function formatOrderTitle(order) {
-    if (!order) return "طلب منتج";
-    if (order.item_title) return String(order.item_title);
-    if (order.metadata && typeof order.metadata === "object" && order.metadata.productName) {
-      return String(order.metadata.productName);
-    }
-    if (order.item_id) return `منتج (${order.item_id})`;
-    return "طلب عبر Pi Testnet";
-  }
-
-  function getOrderGrossAmount(order) {
-    if (!order || typeof order !== "object") return 0;
-    const candidates = [order.gross_amount, order.amount, order.amount_pi, order.total_amount, order.price_pi];
-    for (const val of candidates) {
-      if (val !== undefined && val !== null && String(val).trim() !== "") {
-        const num = Number(val);
-        if (Number.isFinite(num)) return num;
-      }
-    }
-    return 0;
-  }
-
-  function formatPiNumber(num) {
-    const clean = Number(num || 0);
-    if (!Number.isFinite(clean)) return "0";
-    return clean.toFixed(4).replace(/\.?0+$/, "") || "0";
-  }
-
-  function fillMerchantQrInput(code) {
-    const inputEl = document.getElementById("merchantQrCodeInput");
-    if (inputEl) {
-      inputEl.value = code || "";
-      inputEl.focus();
     }
   }
 
   function renderMerchantEscrowOrders(orders) {
     const container = document.getElementById("mEscrowLiveOrdersList");
     if (!container) return;
-
-    if (!Array.isArray(orders) || orders.length === 0) {
-      container.innerHTML = `
-        <div class="m-order-item">
-          <div style="font-size:12px;color:var(--text-muted);text-align:center;">
-            لا توجد طلبات مسجلة في جدول <strong>escrow_orders</strong> حالياً.
-          </div>
-        </div>
-      `;
-      return;
-    }
-
-    container.innerHTML = orders.map((ord, idx) => {
-      const shortCode = formatOrderIdentifier(ord);
-      const title = formatOrderTitle(ord);
-      const amount = getOrderGrossAmount(ord);
-      const isHeld = String(ord.status || "").toLowerCase() === "held_in_escrow";
-      const statusLabel = isHeld ? "بانتظار تأكيد QR" : "تم تحرير الضمان";
-      const buyer = getOrderBuyerName(ord);
-      const seller = getOrderSellerName(ord);
-      const codeVal = ord.qr_code ? String(ord.qr_code) : "";
-
-      return `
-        <div class="m-order-item">
-          <div class="m-order-top">
-            <strong>طلب #${shortCode} — ${title}</strong>
-            <span class="m-status-badge ${isHeld ? "m-st-pending" : "m-st-completed"}">${statusLabel}</span>
-          </div>
-          <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">
-            المبلغ: <strong>Test π ${formatPiNumber(amount)}</strong> | المشتري: <strong>${buyer}</strong> | البائع: <strong>${seller}</strong>
-            ${codeVal ? ` | رمز QR: <strong>${escapeHtml(codeVal)}</strong>` : " | <span style='color:var(--danger);'>لا يوجد رمز QR مخزن في القاعدة</span>"}
-          </div>
-          ${
-            isHeld
-              ? `<div style="display:flex;gap:6px;">
-                   <button type="button" class="m-btn m-btn-outline m-btn-sm" style="flex:1;" onclick="selectedQrOrder = merchantEscrowOrders[${idx}]; fillMerchantQrInput('${escapeAttr(codeVal)}')">تعبئة الكود</button>
-                   <button type="button" class="m-btn m-btn-green m-btn-sm" style="flex:1;" onclick="openQrModalForOrder(${idx})">تأكيد عبر نافذة QR</button>
-                 </div>`
-              : `<div style="font-size:11.5px;color:var(--secondary-dark);font-weight:700;">✓ تم تحرير هذه الدفعة بنجاح</div>`
-          }
-        </div>
-      `;
-    }).join("");
+    merchantEscrowOrders = Array.isArray(orders) ? orders : [];
+    container.innerHTML = "";
   }
 
   async function loadMerchantEscrowOrders() {
-    const container = document.getElementById("mEscrowLiveOrdersList");
     try {
       const sellerParam = piAuthenticatedUser ? `&seller=${encodeURIComponent(piAuthenticatedUser)}` : "";
       const res = await fetch(`/api/escrow/orders?limit=25${sellerParam}`);
       const data = await res.json().catch(() => ({}));
-
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || "تعذر جلب طلبات الضمان.");
+      if (res.ok && data.success) {
+        merchantEscrowOrders = Array.isArray(data.orders) ? data.orders : [];
+        renderMerchantEscrowOrders(merchantEscrowOrders);
       }
-
-      merchantEscrowOrders = Array.isArray(data.orders) ? data.orders : [];
-      renderMerchantEscrowOrders(merchantEscrowOrders);
-    } catch (err) {
-      console.warn("Escrow orders fetch warning:", err);
-      if (container) {
-        container.innerHTML = `
-          <div class="m-order-item">
-            <div style="font-size:12px;color:var(--danger);text-align:center;">
-              ${escapeHtml(err?.message || "تعذر قراءة طلبات الضمان حالياً.")}
-            </div>
-          </div>
-        `;
-      }
-    }
-  }
-
-  function openQrModalForOrder(orderIndex) {
-    const ord = merchantEscrowOrders[orderIndex] || null;
-    selectedQrOrder = ord;
-    const inputEl = document.getElementById("qrCodeInput");
-    if (inputEl) {
-      inputEl.value = ord && ord.qr_code ? String(ord.qr_code) : "";
-      inputEl.placeholder = ord && ord.qr_code ? `رمز الطلب: ${ord.qr_code}` : "أدخل رمز التسليم أو نتيجة مسح QR";
-    }
-    document.getElementById("qrModal").classList.add("open");
+    } catch (_) {}
   }
 
   function closeQrModal() {
@@ -3254,20 +2409,10 @@
     document.getElementById("qrModal").classList.remove("open");
   }
 
-  function openQrModal() {
-    const firstHeldIndex = merchantEscrowOrders.findIndex(
-      o => String(o.status || "").toLowerCase() === "held_in_escrow"
-    );
-    openQrModalForOrder(firstHeldIndex >= 0 ? firstHeldIndex : 0);
-  }
-
   async function confirmEscrowQrDelivery(inputId = "qrCodeInput") {
     const inputEl = document.getElementById(inputId);
     const code = (inputEl ? inputEl.value : "").trim();
-    const matchedOrder =
-      selectedQrOrder ||
-      merchantEscrowOrders.find(o => String(o.qr_code || "").trim() === code) ||
-      null;
+    const matchedOrder = selectedQrOrder || merchantEscrowOrders.find(o => String(o.qr_code || "").trim() === code) || null;
 
     if (!code && !matchedOrder) {
       alert("يرجى إدخال رمز QR أو مسح الرمز أولاً.");
@@ -3282,42 +2427,29 @@
         confirmDelivery: true,
         actorUsername: cleanUsername(piAuthenticatedUser) || DEFAULT_SELLER_USERNAME
       };
-
       const res = await fetch("/api/escrow/release", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
-
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
         alert(data.error || `تعذر تأكيد رمز QR وتحرير الضمان (${res.status}).`);
         return;
       }
-
       if (inputEl) inputEl.value = "";
       const directInput = document.getElementById("merchantQrCodeInput");
       if (directInput && directInput !== inputEl) directInput.value = "";
       selectedQrOrder = null;
       closeQrModal();
-
       await loadMerchantEscrowOrders();
-
-      pushAlert({
-        title: "تم تحرير دفعة الضمان (QR)",
-        body: `تم التحقق من الرمز (${code}) وتحديث حالة الطلب في قاعدة البيانات.`,
-        target: "merchant",
-        forMerchant: true
-      });
       alert("تم تأكيد التسليم وتحديث الطلب والأرصدة من قاعدة البيانات!");
     } catch (err) {
       alert(err?.message || "حدث خطأ أثناء تحرير الضمان.");
     }
   }
 
-  // ==================== لوحة التاجر ====================
   const M_STORAGE_KEY = 'nabta_afro_merchant_v1';
-  const M_DRAFT_KEY = 'nabta_afro_product_draft_v1';
 
   const M_DEFAULT_STATE = {
     merchant: {
@@ -3333,15 +2465,7 @@
       newOrdersWeek: { pending: 6, shipped: 11 },
       availablePi: 1245.0,
       minWithdrawPi: 50,
-      avgRating: 4.8,
-      newReviewsCount: 7,
-      totalViews: 19420,
-      topCountries: ['مصر (54%)', 'السعودية (21%)', 'الإمارات (14%)', 'السودان (11%)'],
-      dailySales30: [
-        110, 125, 95, 140, 165, 150, 180, 130, 155, 190,
-        175, 210, 160, 185, 220, 195, 240, 215, 205, 250,
-        230, 260, 225, 275, 245, 290, 265, 310, 285, 330
-      ],
+      dailySales30: [110, 125, 95, 140, 165, 150, 180, 130, 155, 190, 175, 210, 160, 185, 220, 195, 240, 215, 205, 250, 230, 260, 225, 275, 245, 290, 265, 310, 285, 330],
       monthlyRevenue: [
         { month: 'يوليو', gross: 2900, net: 2755, prev: 2400 },
         { month: 'أغسطس', gross: 3350, net: 3182.5, prev: 2755 },
@@ -3351,99 +2475,15 @@
       ]
     },
     products: [
-      {
-        id: 'PRD-101',
-        name: 'تمر مجدول فاخر',
-        category: 'نباتات',
-        subcategories: ['تمور', 'محاصيل'],
-        unit: 'kg',
-        weightValue: 5,
-        pricePi: 45,
-        comparePricePi: 52,
-        stock: 38,
-        unlimited: false,
-        salesPi: 1620,
-        sharePct: 33.6,
-        image: 'https://images.unsplash.com/photo-1590080876355-0ef22c030c57?w=400&q=80'
-      },
-      {
-        id: 'PRD-102',
-        name: 'أغنام برقي منتقاة',
-        category: 'حيوانات',
-        subcategories: ['أغنام وماعز'],
-        unit: 'head',
-        weightValue: 42,
-        pricePi: 320,
-        comparePricePi: null,
-        stock: 3,
-        unlimited: false,
-        salesPi: 1280,
-        sharePct: 26.5,
-        image: 'https://images.unsplash.com/photo-1484557985045-edf25e08da73?w=400&q=80'
-      },
-      {
-        id: 'PRD-103',
-        name: 'سماد عضوي مخمّر',
-        category: 'مدخلات',
-        subcategories: ['أسمدة'],
-        unit: 'bag',
-        weightValue: 25,
-        pricePi: 18,
-        comparePricePi: 22,
-        stock: 4,
-        unlimited: false,
-        salesPi: 940,
-        sharePct: 19.5,
-        image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80'
-      },
-      {
-        id: 'PRD-104',
-        name: 'مزاد شتلات زيتون أربيكوينا',
-        category: 'مزادات',
-        subcategories: ['مزاد محاصيل/شتلات'],
-        unit: 'lot',
-        weightValue: 100,
-        pricePi: 550,
-        comparePricePi: null,
-        stock: 2,
-        unlimited: false,
-        salesPi: 980.5,
-        sharePct: 20.4,
-        image: 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=400&q=80'
-      }
-    ],
-    withdrawals: [
-      { id: 'WDR-301', date: '2026-12-01', amountPi: 400, status: 'completed', wallet: 'Pi Mainnet Wallet' },
-      { id: 'WDR-302', date: '2026-12-05', amountPi: 250, status: 'pending', wallet: 'Pi Mainnet Wallet' }
-    ],
-    reviews: [
-      {
-        id: 'REV-11',
-        customer: 'كريم عبد الله',
-        productName: 'تمر مجدول فاخر',
-        category: 'نباتات',
-        rating: 5,
-        date: '2026-12-07',
-        comment: 'جودة ممتازة والتغليف محكم جداً.',
-        reply: 'شكراً لك أستاذ كريم، نسعد بخدمتك دائماً.'
-      }
+      { id: 'PRD-101', name: 'تمر مجدول فاخر', category: 'نباتات', unit: 'kg', weightValue: 5, pricePi: 45, stock: 38, unlimited: false, salesPi: 1620, sharePct: 33.6, image: 'https://images.unsplash.com/photo-1590080876355-0ef22c030c57?w=400&q=80' },
+      { id: 'PRD-102', name: 'أغنام برقي منتقاة', category: 'حيوانات', unit: 'head', weightValue: 42, pricePi: 320, stock: 3, unlimited: false, salesPi: 1280, sharePct: 26.5, image: 'https://images.unsplash.com/photo-1484557985045-edf25e08da73?w=400&q=80' },
+      { id: 'PRD-103', name: 'سماد عضوي مخمّر', category: 'مدخلات', unit: 'bag', weightValue: 25, pricePi: 18, stock: 4, unlimited: false, salesPi: 940, sharePct: 19.5, image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80' }
     ],
     notifications: [
-      { id: 1, type: 'order', text: 'طلب جديد #ORD-8841 بقيمة 45 π بانتظار التأكيد', time: 'منذ 15 دقيقة', unread: true },
-      { id: 2, type: 'stock', text: 'تنبيه انخفاض المخزون: أغنام برقي منتقاة (متبقي 3)', time: 'منذ ساعة', unread: true },
-      { id: 3, type: 'review', text: 'تقييم جديد (5 نجوم) على تمر مجدول فاخر', time: 'منذ 3 ساعات', unread: true }
+      { id: 1, text: 'طلب جديد بانتظار التأكيد', time: 'منذ 15 دقيقة', unread: true },
+      { id: 2, text: 'تنبيه انخفاض المخزون', time: 'منذ ساعة', unread: true }
     ],
-    activities: [
-      'تسجيل الدخول إلى لوحة تحكم التاجر',
-      'تحديث حالة الطلب #ORD-8840 إلى "تم الشحن"',
-      'استلام دفعة سحب #WDR-301 بقيمة 400 π'
-    ],
-    settings: {
-      autoAcceptOrders: false,
-      lowStockAlert: true,
-      escrowQrEnabled: true,
-      language: 'ar'
-    }
+    activities: ['تسجيل الدخول إلى لوحة تحكم التاجر']
   };
 
   function mLoadState() {
@@ -3462,64 +2502,15 @@
 
   let mState = mLoadState();
   let mCurrentRoute = 'dashboard';
-
-  let mWizard = {
-    step: 1,
-    media: [],
-    name: '',
-    description: '',
-    category: 'نباتات',
-    subcategories: ['محاصيل'],
-    unit: 'kg',
-    weightValue: 1,
-    animalKind: 'live',
-    byproductUnit: 'L',
-    inputKind: 'solid',
-    liquidUnit: 'L',
-    auctionKind: 'weight',
-    auctionStartPi: 100,
-    auctionMinIncPi: 5,
-    auctionDurationHours: 48,
-    pricePi: '',
-    comparePricePi: '',
-    stock: 10,
-    unlimited: false,
-    deliveryDays: '2 - 4 أيام عمل',
-    returnPolicy: 'إرجاع خلال 24 ساعة في حال وجود تلف أو مخالفة للمواصفات',
-    materials: '',
-    extraWeightKg: 0
-  };
-
-  const M_SUBCATEGORIES_BY_CAT = {
-    'نباتات': ['محاصيل', 'تمور', 'مكسرات', 'أعشاب وعطور', 'شتلات وأشجار'],
-    'حيوانات': ['أغنام وماعز', 'أبقار وإبل', 'دواجن وطيور', 'ألبان ومنتجاتها', 'بيض وعسل'],
-    'مدخلات': ['بذور', 'أسمدة', 'أعلاف', 'مبيدات عضوية', 'معدات ري صغيرة'],
-    'مزادات': ['مزاد محاصيل/شتلات', 'مزاد مواشي', 'مزاد شحنات/لوتات', 'مزاد منتجات موسمية']
-  };
+  let mWizard = { name: '', category: 'نباتات', unit: 'kg', weightValue: 1, pricePi: '', stock: 10 };
 
   const M_ROUTE_META = {
     'dashboard': { title: 'لوحة تحكم التاجر', path: '/merchant-dashboard', nav: 'dashboard', fab: true },
     'add-product': { title: 'إضافة منتج جديد', path: '/merchant-dashboard/add-product', nav: 'products', fab: false },
     'products': { title: 'إدارة المنتجات', path: '/merchant-dashboard/products', nav: 'products', fab: false },
     'revenues': { title: 'الإيرادات والدفعات', path: '/merchant-dashboard/revenues', nav: 'revenues', fab: false },
-    'reviews': { title: 'التقييمات والآراء', path: '/merchant-dashboard/reviews', nav: 'products', fab: false },
     'settings': { title: 'الإعدادات', path: '/merchant-dashboard/settings', nav: 'settings', fab: false }
   };
-
-  function mLogActivity(text) {
-    mState.activities.unshift(`${text} (${new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })})`);
-    if (mState.activities.length > 25) mState.activities.pop();
-    mSaveState();
-  }
-
-  function mStatusBadge(status) {
-    const map = {
-      pending: ['m-st-pending', 'قيد الانتظار'],
-      completed: ['m-st-completed', 'مكتمل']
-    };
-    const [cls, label] = map[status] || ['m-st-pending', status];
-    return `<span class="m-status-badge ${cls}">${label}</span>`;
-  }
 
   function mUpdateHeader() {
     const meta = M_ROUTE_META[mCurrentRoute] || M_ROUTE_META.dashboard;
@@ -3568,31 +2559,18 @@
   function mRender() {
     const app = document.getElementById('merchantSubApp');
     if (!app) return;
-    switch (mCurrentRoute) {
-      case 'dashboard':
-        app.innerHTML = mRenderDashboard();
-        mDrawSalesChart();
-        loadMerchantEscrowOrders();
-        break;
-      case 'add-product':
-        app.innerHTML = mRenderAddProductWizard();
-        break;
-      case 'products':
-        app.innerHTML = mRenderProductsPage();
-        break;
-      case 'revenues':
-        app.innerHTML = mRenderRevenuesPage();
-        mDrawRevenueChart();
-        break;
-      case 'reviews':
-        app.innerHTML = mRenderReviewsPage();
-        break;
-      case 'settings':
-        app.innerHTML = mRenderSettingsPage();
-        break;
-      default:
-        app.innerHTML = mRenderDashboard();
-        mDrawSalesChart();
+    if (mCurrentRoute === 'dashboard') {
+      app.innerHTML = mRenderDashboard();
+      mDrawSalesChart();
+    } else if (mCurrentRoute === 'add-product') {
+      app.innerHTML = mRenderAddProductWizard();
+    } else if (mCurrentRoute === 'products') {
+      app.innerHTML = mRenderProductsPage();
+    } else if (mCurrentRoute === 'revenues') {
+      app.innerHTML = mRenderRevenuesPage();
+      mDrawRevenueChart();
+    } else if (mCurrentRoute === 'settings') {
+      app.innerHTML = mRenderSettingsPage();
     }
   }
 
@@ -3605,28 +2583,28 @@
         <div class="m-grid-2">
           <div class="m-card">
             <div class="m-kpi-label">إجمالي المبيعات (π)</div>
-            <div class="m-kpi-value">${mState.stats.totalSalesPi.toLocaleString('en-US')} π</div>
-            <div class="m-kpi-sub"><span class="m-pos">▲ +${mState.stats.monthChangePct}% هذا الشهر</span></div>
+            <div class="m-kpi-value ltr-inline">${mState.stats.totalSalesPi.toLocaleString('en-US')} π</div>
+            <div class="m-kpi-sub"><span class="m-pos ltr-inline">▲ +${mState.stats.monthChangePct}%</span><span>هذا الشهر</span></div>
           </div>
 
           <div class="m-card" onclick="navigateTo('my-orders')" style="cursor:pointer;">
             <div class="m-kpi-label">الطلبات الجديدة هذا الأسبوع</div>
-            <div class="m-kpi-value">${mState.stats.newOrdersWeek.pending + mState.stats.newOrdersWeek.shipped}</div>
+            <div class="m-kpi-value ltr-inline">${mState.stats.newOrdersWeek.pending + mState.stats.newOrdersWeek.shipped}</div>
             <div class="m-kpi-sub">
-              <span class="m-warn">انتظار: ${mState.stats.newOrdersWeek.pending}</span>
-              <span class="m-info-tag">مشحون: ${mState.stats.newOrdersWeek.shipped}</span>
+              <span class="m-warn">انتظار: <strong class="ltr-inline">${mState.stats.newOrdersWeek.pending}</strong></span>
+              <span class="m-info-tag">مشحون: <strong class="ltr-inline">${mState.stats.newOrdersWeek.shipped}</strong></span>
             </div>
           </div>
 
           <div class="m-card" onclick="mNavigate('products')" style="cursor:pointer;">
             <div class="m-kpi-label">المنتجات النشطة</div>
-            <div class="m-kpi-value">${activeProductsCount}</div>
-            <div class="m-kpi-sub"><span class="m-warn">⚠️ منخفض المخزون (&lt;5): ${lowStockProducts.length}</span></div>
+            <div class="m-kpi-value ltr-inline">${activeProductsCount}</div>
+            <div class="m-kpi-sub"><span class="m-warn">⚠️ منخفض المخزون (أقل من 5): <strong class="ltr-inline">${lowStockProducts.length}</strong></span></div>
           </div>
 
           <div class="m-card">
             <div class="m-kpi-label">رصيد π المتاح للسحب</div>
-            <div class="m-kpi-value">${mState.stats.availablePi.toLocaleString('en-US')} π</div>
+            <div class="m-kpi-value ltr-inline">${mState.stats.availablePi.toLocaleString('en-US')} π</div>
             <button type="button" class="m-btn m-btn-green m-btn-sm m-btn-full" onclick="mNavigate('revenues')">سحب الأرباح</button>
           </div>
         </div>
@@ -3635,13 +2613,12 @@
       <section class="m-section-block">
         <div class="m-section-header">
           <h2 class="m-section-title">تأكيد التسليم وتحرير الضمان (QR / كود)</h2>
-          <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="loadMerchantEscrowOrders()">تحديث القائمة</button>
         </div>
 
         <div class="m-qr-verify-card">
           <label class="m-form-label" for="merchantQrCodeInput">أدخل كود التسليم أو امسح رمز QR الخاص بالمشتري</label>
           <div class="m-qr-input-row">
-            <input type="text" id="merchantQrCodeInput" class="m-form-control" placeholder="مثال: ORD-04912-714da5 أو رمز QR" />
+            <input type="text" id="merchantQrCodeInput" class="m-form-control ltr-inline" placeholder="مثال: ORD-04912-714da5" />
             <button type="button" class="m-btn m-btn-primary m-btn-sm" onclick="toggleQrCameraScanner('merchant')">📷 مسح QR</button>
           </div>
 
@@ -3656,12 +2633,6 @@
           <button type="button" class="m-btn m-btn-green m-btn-full" onclick="confirmEscrowQrDelivery('merchantQrCodeInput')">
             ✓ تأكيد التسليم وتحرير الضمان
           </button>
-        </div>
-
-        <div id="mEscrowLiveOrdersList">
-          <div class="m-order-item">
-            <div style="font-size:12px;color:var(--text-muted);text-align:center;">جاري تحميل طلبات الضمان من قاعدة البيانات...</div>
-          </div>
         </div>
       </section>
 
@@ -3683,10 +2654,10 @@
         <div class="m-h-scroll">
           ${mState.products.slice(0, 5).map(p => `
             <div class="m-top-prod-card">
-              <img class="m-top-prod-img" src="${p.image}" alt="${p.name}" />
-              <div style="font-size:12.5px;font-weight:800;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</div>
-              <div style="font-size:11.5px;font-weight:700;color:var(--primary);">${p.salesPi} π</div>
-              <div style="font-size:10.5px;color:var(--secondary-dark);font-weight:700;">مساهمة ${p.sharePct}%</div>
+              <img class="m-top-prod-img" src="${p.image}" alt="${escapeAttr(p.name)}" />
+              <div style="font-size:12.5px;font-weight:800;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.name)}</div>
+              <div class="ltr-inline" style="font-size:11.5px;font-weight:700;color:var(--primary);">${p.salesPi} π</div>
+              <div style="font-size:10.5px;color:var(--secondary-dark);font-weight:700;">مساهمة <span class="ltr-inline">${p.sharePct}%</span></div>
             </div>
           `).join('')}
         </div>
@@ -3704,31 +2675,12 @@
     const pad = { top: 14, right: 10, bottom: 22, left: 34 };
     const plotW = w - pad.left - pad.right;
     const plotH = h - pad.top - pad.bottom;
-
     ctx.clearRect(0, 0, w, h);
     const maxVal = Math.max(...data) * 1.15;
-    const minVal = 0;
-
-    ctx.strokeStyle = '#eceff4';
-    ctx.lineWidth = 1;
-    for (let i = 0; i <= 4; i++) {
-      const y = pad.top + (plotH / 4) * i;
-      ctx.beginPath();
-      ctx.moveTo(pad.left, y);
-      ctx.lineTo(w - pad.right, y);
-      ctx.stroke();
-
-      const val = Math.round(maxVal - ((maxVal - minVal) / 4) * i);
-      ctx.fillStyle = '#7F8C8D';
-      ctx.font = '10px Cairo';
-      ctx.fillText(val, 2, y + 3);
-    }
-
     const points = data.map((v, idx) => ({
       x: pad.left + (idx / (data.length - 1)) * plotW,
-      y: pad.top + plotH - ((v - minVal) / (maxVal - minVal)) * plotH
+      y: pad.top + plotH - (v / maxVal) * plotH
     }));
-
     ctx.beginPath();
     ctx.moveTo(points[0].x, pad.top + plotH);
     points.forEach(pt => ctx.lineTo(pt.x, pt.y));
@@ -3736,7 +2688,6 @@
     ctx.closePath();
     ctx.fillStyle = 'rgba(39, 174, 96, 0.16)';
     ctx.fill();
-
     ctx.beginPath();
     points.forEach((pt, idx) => {
       if (idx === 0) ctx.moveTo(pt.x, pt.y);
@@ -3748,190 +2699,62 @@
   }
 
   function mRenderAddProductWizard() {
-    const hasDraft = !!localStorage.getItem(M_DRAFT_KEY);
     return `
-      <div class="m-section-header">
-        <h2 class="m-section-title">إضافة منتج جديد</h2>
-        ${hasDraft ? `<button type="button" class="m-link-btn" onclick="mRestoreDraft()">استعادة المسودة</button>` : ''}
-      </div>
-      <div class="m-stepper">
-        <div class="m-step-box ${mWizard.step === 1 ? 'active' : mWizard.step > 1 ? 'done' : ''}">1. الصور والفئة</div>
-        <div class="m-step-box ${mWizard.step === 2 ? 'active' : mWizard.step > 2 ? 'done' : ''}">2. الوحدة والسعر</div>
-        <div class="m-step-box ${mWizard.step === 3 ? 'active' : ''}">3. التفاصيل والنشر</div>
-      </div>
+      <div class="m-section-header"><h2 class="m-section-title">إضافة منتج جديد</h2></div>
       <div class="m-card">
-        ${mWizard.step === 1 ? mRenderWizardStep1() : ''}
-        ${mWizard.step === 2 ? mRenderWizardStep2() : ''}
-        ${mWizard.step === 3 ? mRenderWizardStep3() : ''}
-        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:14px;">
-          ${mWizard.step > 1
-            ? `<button type="button" class="m-btn m-btn-outline" onclick="mPrevStep()">السابق</button>`
-            : `<button type="button" class="m-btn m-btn-outline" onclick="mNavigate('dashboard')">إلغاء</button>`
-          }
-          ${mWizard.step < 3
-            ? `<button type="button" class="m-btn m-btn-primary" onclick="mNextStep()">التالي</button>`
-            : `<button type="button" class="m-btn m-btn-green" onclick="mPublishProduct()">نشر المنتج الآن</button>`
-          }
-        </div>
-      </div>
-    `;
-  }
-
-  function mRenderWizardStep1() {
-    const subOptions = M_SUBCATEGORIES_BY_CAT[mWizard.category] || [];
-    return `
-      <div class="m-form-group">
-        <label class="m-form-label">اسم المنتج *</label>
-        <input id="mProdName" class="m-form-control" type="text" value="${escapeAttr(mWizard.name)}" oninput="mWizard.name = this.value" placeholder="مثال: تمر مجدول درجة أولى" />
-        <div id="m-err-name" class="m-error-msg"></div>
-      </div>
-      <div class="m-form-group">
-        <label class="m-form-label">وصف مختصر</label>
-        <textarea id="mProdDesc" class="m-form-textarea" rows="2" oninput="mWizard.description = this.value">${escapeHtml(mWizard.description)}</textarea>
-      </div>
-      <div class="m-form-group">
-        <label class="m-form-label">الفئة الرئيسية</label>
-        <div class="m-chips-wrap">
-          ${Object.keys(M_SUBCATEGORIES_BY_CAT).map(cat => `
-            <button type="button" class="m-chip ${mWizard.category === cat ? 'active' : ''}" onclick="mSelectMainCategory('${cat}')">${cat}</button>
-          `).join('')}
-        </div>
-      </div>
-      <div class="m-form-group">
-        <label class="m-form-label">الفئات الفرعية</label>
-        <div class="m-chips-wrap">
-          ${subOptions.map(sub => `
-            <button type="button" class="m-chip ${mWizard.subcategories.includes(sub) ? 'active' : ''}" onclick="mToggleSubcategory('${sub}')">${sub}</button>
-          `).join('')}
-        </div>
-      </div>
-    `;
-  }
-
-  function mRenderWizardStep2() {
-    return `
-      <div class="m-grid-2">
         <div class="m-form-group">
-          <label class="m-form-label">السعر بالـ π *</label>
-          <input type="number" step="0.01" class="m-form-control" value="${mWizard.pricePi}" oninput="mWizard.pricePi = this.value" placeholder="0.00" />
-          <div id="m-err-price" class="m-error-msg"></div>
+          <label class="m-form-label">اسم المنتج *</label>
+          <input class="m-form-control" type="text" value="${escapeAttr(mWizard.name)}" oninput="mWizard.name = this.value" placeholder="مثال: تمر مجدول درجة أولى" />
         </div>
-        <div class="m-form-group">
-          <label class="m-form-label">الوحدة</label>
-          <input type="text" class="m-form-control" value="${escapeAttr(mWizard.unit)}" oninput="mWizard.unit = this.value" />
+        <div class="m-grid-2">
+          <div class="m-form-group">
+            <label class="m-form-label">السعر بالـ π *</label>
+            <input type="number" step="0.01" class="m-form-control ltr-inline" value="${mWizard.pricePi}" oninput="mWizard.pricePi = this.value" placeholder="0.00" />
+          </div>
+          <div class="m-form-group">
+            <label class="m-form-label">الوحدة</label>
+            <input type="text" class="m-form-control ltr-inline" value="${escapeAttr(mWizard.unit)}" oninput="mWizard.unit = this.value" />
+          </div>
         </div>
-      </div>
-      <div class="m-form-group">
-        <label class="m-form-label">الكمية المتوفرة بالمخزون</label>
-        <input type="number" class="m-form-control" value="${mWizard.stock}" oninput="mWizard.stock = parseInt(this.value) || 0" />
+        <button type="button" class="m-btn m-btn-green m-btn-full" onclick="mPublishProduct()">نشر المنتج الآن</button>
       </div>
     `;
-  }
-
-  function mRenderWizardStep3() {
-    return `
-      <div class="m-form-group">
-        <label class="m-form-label">مدة التوصيل</label>
-        <input type="text" class="m-form-control" value="${escapeAttr(mWizard.deliveryDays)}" oninput="mWizard.deliveryDays = this.value" />
-      </div>
-      <div class="m-card" style="background:var(--bg-light);">
-        <div style="font-size:12px;">الاسم: <strong>${escapeHtml(mWizard.name || '—')}</strong></div>
-        <div style="font-size:12px;">الفئة: <strong>${mWizard.category}</strong></div>
-        <div style="font-size:12px;">السعر: <strong>${mWizard.pricePi || 0} π</strong></div>
-      </div>
-    `;
-  }
-
-  function mSelectMainCategory(cat) {
-    mWizard.category = cat;
-    mWizard.subcategories = [];
-    mRender();
-  }
-
-  function mToggleSubcategory(sub) {
-    if (mWizard.subcategories.includes(sub)) {
-      mWizard.subcategories = mWizard.subcategories.filter(s => s !== sub);
-    } else {
-      mWizard.subcategories.push(sub);
-    }
-    mRender();
-  }
-
-  function mNextStep() {
-    if (mWizard.step === 1 && !mWizard.name.trim()) {
-      const el = document.getElementById('m-err-name');
-      if (el) el.textContent = 'اسم المنتج مطلوب قبل الانتقال للخطوة التالية';
-      return;
-    }
-    if (mWizard.step === 2 && (!mWizard.pricePi || Number(mWizard.pricePi) <= 0)) {
-      const el = document.getElementById('m-err-price');
-      if (el) el.textContent = 'يرجى إدخال سعر صحيح بالـ π';
-      return;
-    }
-    mWizard.step++;
-    mRender();
-  }
-
-  function mPrevStep() {
-    if (mWizard.step > 1) {
-      mWizard.step--;
-      mRender();
-    }
-  }
-
-  function mMapCategoryToMarketKey(arCat) {
-    if (arCat === 'نباتات') return 'plants';
-    if (arCat === 'حيوانات') return 'animals';
-    if (arCat === 'مدخلات') return 'inputs';
-    if (arCat === 'مزادات') return 'auctions';
-    return 'plants';
   }
 
   function mPublishProduct() {
     if (!mWizard.name.trim() || !mWizard.pricePi || Number(mWizard.pricePi) <= 0) {
-      mShowToast('يرجى إدخال الاسم والسعر');
+      alert("يرجى إدخال اسم المنتج وسعر صحيح.");
       return;
     }
     const imgUrl = 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=400&q=80';
-    const newProd = {
+    mState.products.unshift({
       id: 'PRD-' + Math.floor(200 + Math.random() * 799),
       name: mWizard.name.trim(),
       category: mWizard.category,
-      subcategories: mWizard.subcategories,
       unit: mWizard.unit,
       weightValue: mWizard.weightValue || 1,
       pricePi: Number(mWizard.pricePi),
-      comparePricePi: null,
       stock: mWizard.stock || 10,
       unlimited: false,
       salesPi: 0,
       sharePct: 0,
       image: imgUrl
-    };
-    mState.products.unshift(newProd);
+    });
     mSaveState();
-
-    const marketCat = mMapCategoryToMarketKey(mWizard.category);
-    const defaultChip = (subpagesChips[marketCat] && subpagesChips[marketCat][0]) || 'البذور والحبوب';
     catalogItems.unshift({
       id: Date.now(),
-      name: newProd.name,
+      name: mWizard.name.trim(),
       sellerUsername: cleanUsername(piAuthenticatedUser) || DEFAULT_SELLER_USERNAME,
-      priceNum: newProd.pricePi,
-      priceText: `${newProd.pricePi} π`,
-      category: marketCat,
-      chip: defaultChip,
-      qty: `${newProd.weightValue} ${newProd.unit}`,
-      location: mState.merchant.city || 'حدائق أكتوبر',
-      desc: mWizard.description.trim() || `منتج ${newProd.name} من ${mState.merchant.name}.`,
-      photo: imgUrl,
-      images: [],
-      video: null,
-      isAuction: marketCat === 'auctions'
+      priceNum: Number(mWizard.pricePi),
+      priceText: `${Number(mWizard.pricePi)} π`,
+      category: "plants",
+      chip: "البذور والحبوب",
+      qty: `${mWizard.weightValue || 1} ${mWizard.unit}`,
+      location: mState.merchant.city || "حدائق أكتوبر",
+      desc: `منتج ${mWizard.name.trim()} من ${mState.merchant.name}.`,
+      photo: imgUrl
     });
     applyFilters();
-
-    mWizard.step = 1;
     mWizard.name = '';
     mWizard.pricePi = '';
     mNavigate('products');
@@ -3940,17 +2763,17 @@
   function mRenderProductsPage() {
     return `
       <div class="m-section-header">
-        <h2 class="m-section-title">المنتجات (${mState.products.length})</h2>
+        <h2 class="m-section-title">المنتجات (<span class="ltr-inline">${mState.products.length}</span>)</h2>
         <button type="button" class="m-btn m-btn-primary m-btn-sm" onclick="mNavigate('add-product')">+ منتج جديد</button>
       </div>
       ${mState.products.map(p => `
         <div class="m-order-item">
           <div style="display:flex;gap:10px;align-items:center;">
-            <img src="${p.image}" alt="${p.name}" style="width:54px;height:54px;border-radius:10px;object-fit:cover;" />
+            <img src="${p.image}" alt="${escapeAttr(p.name)}" style="width:54px;height:54px;border-radius:10px;object-fit:cover;" />
             <div style="flex:1;">
-              <div style="font-weight:800;font-size:13px;">${p.name}</div>
-              <div style="font-size:11px;color:var(--text-muted);">${p.category} • ${p.weightValue} ${p.unit}</div>
-              <strong style="color:var(--primary);font-size:12.5px;">${p.pricePi} π</strong>
+              <div style="font-weight:800;font-size:13px;">${escapeHtml(p.name)}</div>
+              <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(p.category)} • <span class="ltr-inline">${p.weightValue} ${escapeHtml(p.unit)}</span></div>
+              <strong class="ltr-inline" style="color:var(--primary);font-size:12.5px;">${p.pricePi} π</strong>
             </div>
           </div>
         </div>
@@ -3966,11 +2789,11 @@
       <div class="m-grid-2 m-section-block">
         <div class="m-card">
           <div class="m-kpi-label">إجمالي الإيرادات</div>
-          <div class="m-kpi-value">${gross.toLocaleString('en-US')} π</div>
+          <div class="m-kpi-value ltr-inline">${gross.toLocaleString('en-US')} π</div>
         </div>
         <div class="m-card">
           <div class="m-kpi-label">الصافي بعد العمولات (5%)</div>
-          <div class="m-kpi-value" style="color:var(--secondary-dark);">${net.toLocaleString('en-US')} π</div>
+          <div class="m-kpi-value ltr-inline" style="color:var(--secondary-dark);">${net.toLocaleString('en-US')} π</div>
         </div>
       </div>
       <div class="m-chart-box"><canvas id="mRevenueBarChart" width="420" height="175"></canvas></div>
@@ -4005,16 +2828,12 @@
     });
   }
 
-  function mRenderReviewsPage() {
-    return `<div class="m-section-header"><h2 class="m-section-title">التقييمات</h2></div>`;
-  }
-
   function mRenderSettingsPage() {
     return `
       <div class="m-section-header"><h2 class="m-section-title">الإعدادات والمتجر</h2></div>
       <div class="m-card">
-        <div style="font-size:12.5px;">اسم المتجر: <strong>${mState.merchant.name}</strong></div>
-        <div style="font-size:12.5px;">المدينة: <strong>${mState.merchant.city}</strong></div>
+        <div style="font-size:12.5px;">اسم المتجر: <strong>${escapeHtml(mState.merchant.name)}</strong></div>
+        <div style="font-size:12.5px;">المدينة: <strong>${escapeHtml(mState.merchant.city)}</strong></div>
       </div>
     `;
   }
@@ -4036,19 +2855,15 @@
   function mOpenNotificationsModal() {
     mState.notifications.forEach(n => n.unread = false);
     mSaveState();
-    mOpenModal(`<h3 style="margin-bottom:10px;font-size:15px;">إشعارات التاجر</h3>${mState.notifications.map(n => `<div class="m-order-item">${n.text}</div>`).join('')}<button type="button" class="m-btn m-btn-primary m-btn-sm m-btn-full" onclick="mCloseModal()">إغلاق</button>`);
+    mOpenModal(`<h3 style="margin-bottom:10px;font-size:15px;">إشعارات التاجر</h3>${mState.notifications.map(n => `<div class="m-order-item">${escapeHtml(n.text)}</div>`).join('')}<button type="button" class="m-btn m-btn-primary m-btn-sm m-btn-full" onclick="mCloseModal()">إغلاق</button>`);
   }
 
   function mOpenActivityModal() {
-    mOpenModal(`<h3 style="margin-bottom:10px;font-size:15px;">سجل الأنشطة</h3>${mState.activities.map(a => `<div style="padding:6px 0;font-size:12px;">• ${a}</div>`).join('')}<button type="button" class="m-btn m-btn-primary m-btn-sm m-btn-full" onclick="mCloseModal()">إغلاق</button>`);
+    mOpenModal(`<h3 style="margin-bottom:10px;font-size:15px;">سجل الأنشطة</h3>${mState.activities.map(a => `<div style="padding:6px 0;font-size:12px;">• ${escapeHtml(a)}</div>`).join('')}<button type="button" class="m-btn m-btn-primary m-btn-sm m-btn-full" onclick="mCloseModal()">إغلاق</button>`);
   }
 
   function mLogoutDemo() {
-    mShowToast('تم تسجيل الخروج بنجاح');
-  }
-
-  function mShowToast(msg) {
-    pushAlert({ title: 'لوحة التاجر', body: msg, target: 'merchant', forMerchant: true });
+    alert('تم تسجيل الخروج بنجاح');
   }
 
   function escapeHtml(str) {
