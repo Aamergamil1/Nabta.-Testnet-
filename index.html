@@ -1859,10 +1859,13 @@
 </div>
 
 <script>
+  const DEFAULT_SELLER_USERNAME = "nabta_merchant";
+
   let catalogItems = [
     {
       id: 101,
       name: "فول سوداني نقاوة محمص",
+      sellerUsername: "nabta_merchant",
       priceNum: 0.01,
       priceText: "0.01 π",
       category: "plants",
@@ -1877,6 +1880,7 @@
     {
       id: 102,
       name: "طماطم مزرعة طازجة",
+      sellerUsername: "nabta_merchant",
       priceNum: 0.02,
       priceText: "0.02 π",
       category: "plants",
@@ -1891,6 +1895,7 @@
     {
       id: 201,
       name: "أبقار ومواشي مرعى طبيعي",
+      sellerUsername: "nabta_merchant",
       priceNum: 1.5,
       priceText: "1.5 π",
       category: "animals",
@@ -1905,6 +1910,7 @@
     {
       id: 202,
       name: "عسل نحل طبيعي من المزرعة",
+      sellerUsername: "nabta_merchant",
       priceNum: 0.1,
       priceText: "0.1 π",
       category: "animals",
@@ -1919,6 +1925,7 @@
     {
       id: 301,
       name: "منظومة ري بالتنقيط للمزارع",
+      sellerUsername: "nabta_merchant",
       priceNum: 0.25,
       priceText: "0.25 π",
       category: "inputs",
@@ -1933,6 +1940,7 @@
     {
       id: 302,
       name: "تربة زراعية وأسمدة عضوية",
+      sellerUsername: "nabta_merchant",
       priceNum: 0.05,
       priceText: "0.05 π",
       category: "inputs",
@@ -1947,6 +1955,7 @@
     {
       id: 401,
       name: "مزاد محصول حبوب موسمي",
+      sellerUsername: "nabta_merchant",
       priceNum: 2.0,
       priceText: "2 π",
       category: "auctions",
@@ -1961,6 +1970,7 @@
     {
       id: 501,
       name: "تأجير جرار ومعدات حرث زراعي",
+      sellerUsername: "nabta_merchant",
       priceNum: 0.3,
       priceText: "0.3 π / يوم",
       category: "services",
@@ -1975,6 +1985,7 @@
     {
       id: 502,
       name: "نقل وشحن محاصيل زراعية",
+      sellerUsername: "nabta_merchant",
       priceNum: 0.4,
       priceText: "0.4 π / رحلة",
       category: "services",
@@ -1989,6 +2000,7 @@
     {
       id: 601,
       name: "أفضل موعد لزراعة القمح هذا الموسم؟",
+      sellerUsername: "nabta_merchant",
       priceNum: 0,
       priceText: "34 مشاركة",
       category: "community",
@@ -2025,6 +2037,56 @@
   let userOrders = [];
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
+
+  // ==================== دوال توحيد أسماء البائع والمشتري ====================
+  function cleanUsername(val) {
+    if (!val || typeof val !== "string") return "";
+    const trimmed = val.trim();
+    if (!trimmed) return "";
+    if (trimmed.toLowerCase() === "unknown_buyer" || trimmed.toLowerCase() === "unknown") {
+      return "";
+    }
+    return trimmed;
+  }
+
+  function getOrderBuyerName(order) {
+    const meta = order && typeof order.metadata === "object" && order.metadata ? order.metadata : {};
+    const direct =
+      cleanUsername(order?.buyer_username) ||
+      cleanUsername(order?.buyerUsername) ||
+      cleanUsername(order?.buyer) ||
+      cleanUsername(meta.buyer_username) ||
+      cleanUsername(meta.buyerUsername) ||
+      cleanUsername(meta.buyer);
+
+    if (direct) return direct;
+    if (piAuthenticatedUser) return piAuthenticatedUser;
+    return "مشتري Testnet";
+  }
+
+  function getOrderSellerName(order) {
+    const meta = order && typeof order.metadata === "object" && order.metadata ? order.metadata : {};
+    const direct =
+      cleanUsername(order?.seller_username) ||
+      cleanUsername(order?.sellerUsername) ||
+      cleanUsername(order?.seller) ||
+      cleanUsername(order?.merchant_username) ||
+      cleanUsername(meta.seller_username) ||
+      cleanUsername(meta.sellerUsername) ||
+      cleanUsername(meta.seller);
+
+    if (direct) return direct;
+
+    const itemId = order?.item_id || meta.productId;
+    if (itemId) {
+      const matchedItem = catalogItems.find(it => String(it.id) === String(itemId));
+      if (matchedItem && cleanUsername(matchedItem.sellerUsername)) {
+        return cleanUsername(matchedItem.sellerUsername);
+      }
+    }
+
+    return DEFAULT_SELLER_USERNAME;
+  }
 
   // ==================== نظام التقييمات والمراجعات ====================
   let activeReviewProductId = null;
@@ -2303,12 +2365,15 @@
     }
     const scopes = ["username", "payments"];
     const auth = await window.Pi.authenticate(scopes, handleIncompletePayment);
-    piAuthenticatedUser = auth?.user?.username || "PiTestnetUser";
+    piAuthenticatedUser = cleanUsername(auth?.user?.username) || "PiTestnetUser";
     piHasPaymentsScope = Array.isArray(auth?.user?.scopes)
       ? auth.user.scopes.includes("payments")
       : true;
     if (!piHasPaymentsScope) {
       throw new Error("لم يتم منح صلاحية المدفوعات (payments) في Pi Browser.");
+    }
+    if (Array.isArray(merchantEscrowOrders) && merchantEscrowOrders.length) {
+      renderMerchantEscrowOrders(merchantEscrowOrders);
     }
     return true;
   }
@@ -2497,6 +2562,7 @@
   // ==================== صفحة تفاصيل المنتج ====================
   function openProductDetailsPage(encodedItem) {
     const item = JSON.parse(decodeURIComponent(encodedItem));
+    const sellerLabel = cleanUsername(item.sellerUsername) || DEFAULT_SELLER_USERNAME;
     document.getElementById("detailsPageTitle").textContent = item.name;
 
     let galleryHTML = "";
@@ -2544,6 +2610,7 @@
     document.getElementById("productDetailsBody").innerHTML = `
       ${galleryHTML}
       <div class="details-meta-row"><strong>السعر:</strong> <span style="color:var(--secondary);font-weight:800;">${item.priceText}</span></div>
+      <div class="details-meta-row"><strong>البائع:</strong> <strong>@${sellerLabel}</strong></div>
       ${item.qty ? `<div class="details-meta-row"><strong>المتوفر:</strong> ${item.qty}</div>` : ""}
       ${item.location ? `<div class="details-meta-row"><strong>الموقع الجغرافي:</strong> ${item.location}</div>` : ""}
       ${item.chip ? `<div class="details-meta-row"><strong>القسم الفرعي:</strong> ${item.chip}</div>` : ""}
@@ -2561,9 +2628,13 @@
 
   function openBuyModal(encodedItem) {
     currentBuyingItem = JSON.parse(decodeURIComponent(encodedItem));
+    const sellerLabel = cleanUsername(currentBuyingItem.sellerUsername) || DEFAULT_SELLER_USERNAME;
+    const buyerPreview = piAuthenticatedUser || "سيُحدد من محفظة Pi";
     document.getElementById("buyQty").value = 1;
     document.getElementById("buySummary").innerHTML = `
       <div><strong>المنتج:</strong> ${currentBuyingItem.name}</div>
+      <div><strong>البائع:</strong> <strong>@${sellerLabel}</strong></div>
+      <div><strong>المشتري:</strong> <strong>${buyerPreview}</strong></div>
       <div><strong>سعر الوحدة:</strong> ${currentBuyingItem.priceText}</div>
       <div><strong>الموقع:</strong> ${currentBuyingItem.location || "غير محدد"}</div>
       <div style="font-size:11px;color:#9a7d0a;margin-top:3px;"><strong>الشبكة:</strong> Pi Testnet (دفع تجريبي)</div>
@@ -2589,6 +2660,7 @@
     const unitPrice = parseFloat(currentBuyingItem.priceNum || 0);
     const totalNum = parseFloat((qty * unitPrice).toFixed(4));
     const totalLabel = `${totalNum} π`;
+    const sellerUsername = cleanUsername(currentBuyingItem.sellerUsername) || DEFAULT_SELLER_USERNAME;
 
     const payBtn = document.getElementById("piPaySubmitBtn");
     payBtn.disabled = true;
@@ -2597,6 +2669,7 @@
     let txHashOrId = "";
     try {
       await ensurePiPaymentsAuth();
+      const buyerUsername = cleanUsername(piAuthenticatedUser) || "PiTestnetUser";
       payBtn.textContent = "بانتظار تأكيد المحفظة...";
 
       await new Promise((resolve, reject) => {
@@ -2607,6 +2680,8 @@
             metadata: {
               productId: currentBuyingItem.id,
               productName: currentBuyingItem.name,
+              buyer_username: buyerUsername,
+              seller_username: sellerUsername,
               qty,
               address,
               network: "testnet"
@@ -2619,7 +2694,11 @@
               const res = await fetch("/api/pi/approve", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ paymentId })
+                body: JSON.stringify({
+                  paymentId,
+                  buyer_username: buyerUsername,
+                  seller_username: sellerUsername
+                })
               });
               if (!res.ok) {
                 const errData = await res.json().catch(() => ({}));
@@ -2632,7 +2711,12 @@
               const res = await fetch("/api/pi/complete", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ paymentId, txid })
+                body: JSON.stringify({
+                  paymentId,
+                  txid,
+                  buyer_username: buyerUsername,
+                  seller_username: sellerUsername
+                })
               });
               if (!res.ok) {
                 const errData = await res.json().catch(() => ({}));
@@ -2660,10 +2744,13 @@
     }
 
     const orderId = "ORD-" + String(Date.now()).slice(-5);
+    const recordedBuyer = cleanUsername(piAuthenticatedUser) || "PiTestnetUser";
     userOrders.unshift({
       id: orderId,
       txId: txHashOrId || "TESTNET-TX",
       productName: currentBuyingItem.name,
+      buyerUsername: recordedBuyer,
+      sellerUsername,
       qty,
       address,
       status: "قيد التجهيز والشحن",
@@ -2680,7 +2767,7 @@
 
     pushAlert({
       title: `طلب جديد (${orderId})`,
-      body: `${currentBuyingItem.name} (${totalLabel}) — حالة الشحن: قيد التجهيز.`,
+      body: `${currentBuyingItem.name} (${totalLabel}) — المشتري: @${recordedBuyer}.`,
       target: "orders",
       forMerchant: true
     });
@@ -2699,7 +2786,8 @@
             <span>${o.productName}</span>
             <span>${o.totalText}</span>
           </div>
-          <div style="color:var(--text-muted);margin-top:3px;">الكمية: ${o.qty} | العنوان: ${o.address}</div>
+          <div style="color:var(--text-muted);margin-top:3px;">المشتري: <strong>@${o.buyerUsername}</strong> | البائع: <strong>@${o.sellerUsername}</strong></div>
+          <div style="color:var(--text-muted);margin-top:2px;">الكمية: ${o.qty} | العنوان: ${o.address}</div>
           <div style="font-size:11px;color:#d35400;font-weight:700;margin-top:2px;">الحالة: ${o.status || "قيد التجهيز"}</div>
           <div style="font-size:10.5px;color:var(--secondary);margin-top:2px;">رقم الطلب: ${o.id} | مرجع Testnet: ${o.txId} • ${o.time}</div>
         </div>
@@ -2828,7 +2916,8 @@
       const amount = getOrderGrossAmount(ord);
       const isHeld = String(ord.status || "").toLowerCase() === "held_in_escrow";
       const statusLabel = isHeld ? "بانتظار تأكيد QR" : "تم تحرير الضمان";
-      const buyer = ord.buyer_username || "مشتري Testnet";
+      const buyer = getOrderBuyerName(ord);
+      const seller = getOrderSellerName(ord);
 
       return `
         <div class="task-card">
@@ -2837,7 +2926,7 @@
             <span class="tag-pill ${isHeld ? "tag-escrow" : "tag-auction"}">${statusLabel}</span>
           </div>
           <div class="product-meta-line">
-            المبلغ: <strong>Test π ${formatPiNumber(amount)}</strong> | المشتري: <strong>${buyer}</strong>
+            المبلغ: <strong>Test π ${formatPiNumber(amount)}</strong> | المشتري: <strong>${buyer}</strong> | البائع: <strong>${seller}</strong>
             ${ord.qr_code ? ` | رمز QR: <strong>${ord.qr_code}</strong>` : ""}
           </div>
           ${
@@ -2940,6 +3029,7 @@
       auctions: ["مزادات", "📢"]
     };
 
+    const sellerName = cleanUsername(piAuthenticatedUser) || DEFAULT_SELLER_USERNAME;
     const wrap = document.getElementById("merchantQuickListings");
     const card = document.createElement("article");
     card.className = "merchant-item-card";
@@ -2947,7 +3037,7 @@
       <div>
         <span class="tag-pill tag-escrow">${labels[type][0]}</span>
         <div class="merchant-item-title" style="margin-top:4px;">${labels[type][1]} ${title}</div>
-        <div class="merchant-item-meta">عرض سريع • متاح</div>
+        <div class="merchant-item-meta">بواسطة @${sellerName} • متاح</div>
         <div class="merchant-item-price">${price}</div>
       </div>
       <div class="card-actions">
@@ -2962,6 +3052,7 @@
     catalogItems.unshift({
       id: Date.now(),
       name: title,
+      sellerUsername: sellerName,
       category: type,
       chip: defaultChip,
       qty: "متاح",
@@ -3010,7 +3101,7 @@
         orderId: selectedQrOrder?.id || "",
         paymentId: selectedQrOrder?.payment_id || "",
         confirmDelivery: true,
-        actorUsername: piAuthenticatedUser || "merchant"
+        actorUsername: cleanUsername(piAuthenticatedUser) || DEFAULT_SELLER_USERNAME
       };
 
       const res = await fetch("/api/escrow/release", {
@@ -3187,9 +3278,11 @@
     const desc = document.getElementById("prodDesc").value.trim();
     if (!name || !category || !chip || !qty || isNaN(priceNum) || !location || !desc) return;
 
+    const sellerName = cleanUsername(piAuthenticatedUser) || DEFAULT_SELLER_USERNAME;
     const newItem = {
       id: Date.now(),
       name,
+      sellerUsername: sellerName,
       category,
       chip,
       qty: `${qty} وحدة`,
