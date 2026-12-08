@@ -1326,6 +1326,24 @@
       flex-wrap: wrap;
     }
 
+    .m-upload-box {
+      border: 1.5px dashed var(--primary);
+      background: #faf7fc;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .m-upload-preview {
+      width: 84px;
+      height: 84px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #fff;
+      display: block;
+    }
+
     .m-qr-verify-card {
       background: #faf7fc;
       border: 1.5px solid #dec7ef;
@@ -1895,20 +1913,6 @@
     return trimmed;
   }
 
-  function getOrderSellerName(order) {
-    const meta = order && typeof order.metadata === "object" && order.metadata ? order.metadata : {};
-    const direct =
-      cleanUsername(order?.seller_username) ||
-      cleanUsername(order?.sellerUsername) ||
-      cleanUsername(order?.seller) ||
-      cleanUsername(order?.merchant_username) ||
-      cleanUsername(meta.seller_username) ||
-      cleanUsername(meta.sellerUsername) ||
-      cleanUsername(meta.seller);
-
-    return direct || DEFAULT_SELLER_USERNAME;
-  }
-
   function syncOrdersCounter() {
     const topCount = document.getElementById("ordersCount");
     const bottomBadge = document.getElementById("bottomOrdersBadge");
@@ -1929,26 +1933,6 @@
   ];
   let liveAlertTimer = null;
   let pendingAlertTarget = null;
-
-  function showLiveAlertBanner(alertObj) {
-    const toast = document.getElementById("liveAlertToast");
-    const textEl = document.getElementById("liveAlertText");
-    const openBtn = document.getElementById("liveAlertOpenBtn");
-    if (!toast || !textEl) return;
-    textEl.textContent = `${alertObj.title}: ${alertObj.body}`;
-    pendingAlertTarget = alertObj.target || "my-orders";
-    openBtn.onclick = () => {
-      alertObj.read = true;
-      updateAlertsBadges();
-      dismissLiveAlert();
-      if (pendingAlertTarget === "my-orders" || pendingAlertTarget === "orders") navigateTo("my-orders");
-      else if (pendingAlertTarget === "merchant") navigateTo("merchant");
-      else openAlertsHistoryModal();
-    };
-    toast.classList.add("show");
-    if (liveAlertTimer) clearTimeout(liveAlertTimer);
-    liveAlertTimer = setTimeout(() => dismissLiveAlert(), 5500);
-  }
 
   function dismissLiveAlert() {
     const toast = document.getElementById("liveAlertToast");
@@ -2193,7 +2177,7 @@
     const sellerLabel = cleanUsername(item.sellerUsername) || DEFAULT_SELLER_USERNAME;
     document.getElementById("detailsPageTitle").textContent = item.name;
     const galleryHTML = item.photo
-      ? `<img src="${item.photo}" alt="${escapeAttr(item.name)}" class="details-hero-img">`
+      ? `<img src="${item.photo}" alt="${escapeAttr(item.name)}" class="details-hero-img" onerror="this.outerHTML='<div class=\\'details-icon-box\\'>${getCategoryIcon(item.category)}</div>';">`
       : `<div class="details-icon-box">${item.icon || getCategoryIcon(item.category)}</div>`;
 
     document.getElementById("productDetailsBody").innerHTML = `
@@ -2543,13 +2527,74 @@
   }
 
   function mSaveState() {
-    localStorage.setItem(M_STORAGE_KEY, JSON.stringify(mState));
+    try {
+      localStorage.setItem(M_STORAGE_KEY, JSON.stringify(mState));
+    } catch (_) {
+      alert("تعذر حفظ البيانات محلياً بسبب حجم الصور. اختر صورة أصغر أو رابط صورة.");
+    }
     mUpdateHeader();
   }
 
   let mState = mLoadState();
   let mCurrentRoute = 'dashboard';
-  let mWizard = { name: '', category: 'نباتات', unit: 'kg', weightValue: 1, pricePi: '', stock: 10 };
+  let mWizard = { name: '', category: 'نباتات', unit: 'kg', weightValue: 1, pricePi: '', stock: 10, image: '' };
+  let mPendingEditImage = '';
+
+  function compressImageFileToDataUrl(file, maxWidth = 600, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type.startsWith("image/")) {
+        reject(new Error("يرجى اختيار ملف صورة صالح."));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = () => reject(new Error("تعذر قراءة الصورة المختارة."));
+        img.src = reader.result;
+      };
+      reader.onerror = () => reject(new Error("تعذر فتح ملف الصورة."));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleWizardImageUpload(inputEl) {
+    const file = inputEl?.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFileToDataUrl(file);
+      mWizard.image = dataUrl;
+      mRender();
+    } catch (err) {
+      alert(err.message || "تعذر رفع الصورة.");
+    }
+  }
+
+  async function handleEditImageUpload(inputEl, index) {
+    const file = inputEl?.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFileToDataUrl(file);
+      mPendingEditImage = dataUrl;
+      const urlInput = document.getElementById("editProdImageUrl");
+      if (urlInput) urlInput.value = dataUrl;
+      const previewEl = document.getElementById("editProdPreview");
+      if (previewEl) {
+        previewEl.src = dataUrl;
+        previewEl.style.display = "block";
+      }
+    } catch (err) {
+      alert(err.message || "تعذر رفع الصورة.");
+    }
+  }
 
   const M_ROUTE_META = {
     'dashboard': { title: 'لوحة تحكم التاجر', path: '/merchant-dashboard', nav: 'dashboard', fab: true },
@@ -2701,7 +2746,7 @@
         <div class="m-h-scroll">
           ${mState.products.slice(0, 5).map(p => `
             <div class="m-top-prod-card">
-              <img class="m-top-prod-img" src="${p.image}" alt="${escapeAttr(p.name)}" onerror="this.style.display='none';" />
+              <img class="m-top-prod-img" src="${p.image}" alt="" onerror="this.style.display='none';" />
               <div style="font-size:12.5px;font-weight:800;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.name)}</div>
               <div class="ltr-inline" style="font-size:11.5px;font-weight:700;color:var(--primary);">${p.salesPi} π</div>
               <div style="font-size:10.5px;color:var(--secondary-dark);font-weight:700;">مساهمة <span class="ltr-inline">${p.sharePct}%</span></div>
@@ -2747,11 +2792,29 @@
 
   function mRenderAddProductWizard() {
     return `
-      <div class="m-section-header"><h2 class="m-section-title">إضافة منتج جديد</h2></div>
+      <div class="m-section-header">
+        <h2 class="m-section-title">إضافة منتج جديد</h2>
+        <button type="button" class="m-link-btn" onclick="mNavigate('products')">← قائمة المنتجات</button>
+      </div>
       <div class="m-card">
         <div class="m-form-group">
           <label class="m-form-label">اسم المنتج *</label>
           <input class="m-form-control" type="text" value="${escapeAttr(mWizard.name)}" oninput="mWizard.name = this.value" placeholder="مثال: تمر مجدول درجة أولى" />
+        </div>
+        <div class="m-grid-2">
+          <div class="m-form-group">
+            <label class="m-form-label">القسم</label>
+            <select class="m-form-control" onchange="mWizard.category = this.value">
+              <option value="نباتات" ${mWizard.category === 'نباتات' ? 'selected' : ''}>🌱 نباتات</option>
+              <option value="حيوانات" ${mWizard.category === 'حيوانات' ? 'selected' : ''}>🐄 حيوانات</option>
+              <option value="مدخلات" ${mWizard.category === 'مدخلات' ? 'selected' : ''}>💧 مدخلات</option>
+              <option value="مزادات" ${mWizard.category === 'مزادات' ? 'selected' : ''}>📣 مزادات</option>
+            </select>
+          </div>
+          <div class="m-form-group">
+            <label class="m-form-label">المخزون</label>
+            <input type="number" min="0" class="m-form-control ltr-inline" value="${mWizard.stock}" oninput="mWizard.stock = parseInt(this.value || '0', 10)" />
+          </div>
         </div>
         <div class="m-grid-2">
           <div class="m-form-group">
@@ -2763,6 +2826,19 @@
             <input type="text" class="m-form-control ltr-inline" value="${escapeAttr(mWizard.unit)}" oninput="mWizard.unit = this.value" />
           </div>
         </div>
+
+        <div class="m-upload-box">
+          <label class="m-form-label" for="wizardProdFile">📷 صورة المنتج (من الهاتف أو رابط)</label>
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+            ${mWizard.image ? `<img src="${escapeAttr(mWizard.image)}" alt="" class="m-upload-preview" onerror="this.style.display='none';" />` : `<div class="m-prod-img-wrap" style="width:70px;height:70px;">${mGetCategoryEmoji(mWizard.category)}</div>`}
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+              <input type="file" id="wizardProdFile" accept="image/*" style="font-size:11px;" onchange="handleWizardImageUpload(this)" />
+              ${mWizard.image ? `<button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mWizard.image=''; mRender();">إزالة الصورة</button>` : ''}
+            </div>
+          </div>
+          <input type="text" class="m-form-control ltr-inline" value="${escapeAttr(mWizard.image.startsWith('data:') ? '' : mWizard.image)}" oninput="mWizard.image = this.value.trim()" placeholder="أو الصق رابط صورة مباشر (https://...)" />
+        </div>
+
         <button type="button" class="m-btn m-btn-green m-btn-full" onclick="mPublishProduct()">نشر المنتج الآن</button>
       </div>
     `;
@@ -2773,15 +2849,19 @@
       alert("يرجى إدخال اسم المنتج وسعر صحيح.");
       return;
     }
-    const imgUrl = 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=400&q=80';
+    const imgUrl = (mWizard.image && mWizard.image.trim()) || 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=400&q=80';
+    const catMap = { 'نباتات': 'plants', 'حيوانات': 'animals', 'مدخلات': 'inputs', 'مزادات': 'auctions' };
+    const marketCat = catMap[mWizard.category] || 'plants';
+    const defaultChip = (subpagesChips[marketCat] && subpagesChips[marketCat][0]) || 'البذور والحبوب';
+
     mState.products.unshift({
       id: 'PRD-' + Math.floor(200 + Math.random() * 799),
       name: mWizard.name.trim(),
       category: mWizard.category,
-      unit: mWizard.unit,
+      unit: mWizard.unit || 'kg',
       weightValue: mWizard.weightValue || 1,
       pricePi: Number(mWizard.pricePi),
-      stock: mWizard.stock || 10,
+      stock: Number.isNaN(Number(mWizard.stock)) ? 10 : Number(mWizard.stock),
       unlimited: false,
       active: true,
       salesPi: 0,
@@ -2795,16 +2875,15 @@
       sellerUsername: cleanUsername(piAuthenticatedUser) || DEFAULT_SELLER_USERNAME,
       priceNum: Number(mWizard.pricePi),
       priceText: `${Number(mWizard.pricePi)} π`,
-      category: "plants",
-      chip: "البذور والحبوب",
-      qty: `${mWizard.weightValue || 1} ${mWizard.unit}`,
+      category: marketCat,
+      chip: defaultChip,
+      qty: `${mWizard.weightValue || 1} ${mWizard.unit || 'kg'}`,
       location: mState.merchant.city || "حدائق أكتوبر",
       desc: `منتج ${mWizard.name.trim()} من ${mState.merchant.name}.`,
       photo: imgUrl
     });
     applyFilters();
-    mWizard.name = '';
-    mWizard.pricePi = '';
+    mWizard = { name: '', category: 'نباتات', unit: 'kg', weightValue: 1, pricePi: '', stock: 10, image: '' };
     mNavigate('products');
   }
 
@@ -2861,6 +2940,7 @@
   function mOpenEditProductModal(index) {
     const prod = mState.products[index];
     if (!prod) return;
+    mPendingEditImage = prod.image || '';
     mOpenModal(`
       <div class="modal-header">
         <h3 style="font-size:15px;font-weight:800;color:var(--primary);">تعديل: ${escapeHtml(prod.name)}</h3>
@@ -2874,6 +2954,19 @@
         <label class="m-form-label" for="editProdStock">الكمية المتوفرة في المخزون</label>
         <input type="number" min="0" id="editProdStock" class="m-form-control ltr-inline" value="${escapeAttr(String(prod.stock ?? 0))}" />
       </div>
+
+      <div class="m-upload-box">
+        <label class="m-form-label" for="editProdFile">📷 تغيير صورة المنتج</label>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+          <img id="editProdPreview" src="${escapeAttr(prod.image || '')}" alt="" class="m-upload-preview" style="${prod.image ? '' : 'display:none;'}" onerror="this.style.display='none';" />
+          <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+            <input type="file" id="editProdFile" accept="image/*" style="font-size:11px;" onchange="handleEditImageUpload(this, ${index})" />
+            <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mPendingEditImage=''; document.getElementById('editProdImageUrl').value=''; document.getElementById('editProdPreview').style.display='none';">استخدام الأيقونة الافتراضية</button>
+          </div>
+        </div>
+        <input type="text" id="editProdImageUrl" class="m-form-control ltr-inline" value="${escapeAttr((prod.image || '').startsWith('data:') ? '' : (prod.image || ''))}" oninput="mPendingEditImage = this.value.trim(); const p=document.getElementById('editProdPreview'); if(p){ p.src=this.value.trim(); p.style.display=this.value.trim()?'block':'none'; }" placeholder="أو الصق رابط صورة مباشر (https://...)" />
+      </div>
+
       <div style="display:flex;gap:8px;margin-top:12px;">
         <button type="button" class="m-btn m-btn-green" style="flex:1;" onclick="mSaveEditedProduct(${index})">حفظ التعديلات</button>
         <button type="button" class="m-btn m-btn-outline" onclick="mCloseModal()">إلغاء</button>
@@ -2886,6 +2979,9 @@
     if (!prod) return;
     const newPrice = parseFloat(document.getElementById('editProdPrice').value);
     const newStock = parseInt(document.getElementById('editProdStock').value, 10);
+    const urlInputVal = (document.getElementById('editProdImageUrl')?.value || '').trim();
+    const finalImage = urlInputVal || mPendingEditImage || '';
+
     if (isNaN(newPrice) || newPrice <= 0 || isNaN(newStock) || newStock < 0) {
       alert("يرجى إدخال سعر وكمية صحيحة.");
       return;
@@ -2893,15 +2989,18 @@
     prod.pricePi = newPrice;
     prod.stock = newStock;
     prod.unlimited = false;
+    prod.image = finalImage;
     mSaveState();
 
     const marketItem = catalogItems.find(it => it.name === prod.name);
     if (marketItem) {
       marketItem.priceNum = newPrice;
       marketItem.priceText = `${newPrice} π`;
+      marketItem.photo = finalImage;
       applyFilters();
     }
 
+    mPendingEditImage = '';
     mCloseModal();
     mRender();
   }
