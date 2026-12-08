@@ -1589,12 +1589,12 @@
       <div class="balances-grid">
         <div class="balance-box available">
           <div class="balance-label">الرصيد المتاح</div>
-          <div class="balance-amount" id="availableBalance">Test π 0.00</div>
+          <div class="balance-amount" id="availableBalance">Test π 0</div>
           <div class="balance-note">جاهز للتسوية</div>
         </div>
         <div class="balance-box escrow">
           <div class="balance-label">محجوز (Escrow)</div>
-          <div class="balance-amount" id="escrowBalance">Test π 0.00</div>
+          <div class="balance-amount" id="escrowBalance">Test π 0</div>
           <div class="balance-note">يُحرّر بتأكيد التسليم</div>
         </div>
       </div>
@@ -2738,14 +2738,54 @@
     return "طلب عبر Pi Testnet";
   }
 
+  function getOrderGrossAmount(order) {
+    if (!order || typeof order !== "object") return 0;
+    const candidates = [
+      order.gross_amount,
+      order.amount,
+      order.amount_pi,
+      order.total_amount,
+      order.price_pi
+    ];
+    for (const val of candidates) {
+      if (val !== undefined && val !== null && String(val).trim() !== "") {
+        const num = Number(val);
+        if (Number.isFinite(num)) return num;
+      }
+    }
+    return 0;
+  }
+
+  function getOrderSellerNetAmount(order, grossVal) {
+    if (!order || typeof order !== "object") return grossVal * 0.95;
+    const candidates = [
+      order.seller_amount,
+      order.seller_net_amount,
+      order.net_amount
+    ];
+    for (const val of candidates) {
+      if (val !== undefined && val !== null && String(val).trim() !== "") {
+        const num = Number(val);
+        if (Number.isFinite(num) && num > 0) return num;
+      }
+    }
+    return Number((grossVal * 0.95).toFixed(7));
+  }
+
+  function formatPiNumber(num) {
+    const clean = Number(num || 0);
+    if (!Number.isFinite(clean)) return "0";
+    return clean.toFixed(4).replace(/\.?0+$/, "") || "0";
+  }
+
   function renderMerchantBalancesFromOrders(orders) {
     let heldSum = 0;
     let releasedSum = 0;
     let activeTasksCount = 0;
 
     (orders || []).forEach(ord => {
-      const amountVal = Number(ord.amount || 0);
-      const sellerNet = Number(ord.seller_amount ?? ord.seller_net_amount ?? (amountVal * 0.95));
+      const amountVal = getOrderGrossAmount(ord);
+      const sellerNet = getOrderSellerNetAmount(ord, amountVal);
       const status = String(ord.status || "").toLowerCase();
 
       if (status === "held_in_escrow") {
@@ -2760,8 +2800,8 @@
     const escrowEl = document.getElementById("escrowBalance");
     const tasksCountEl = document.getElementById("merchantTasksCount");
 
-    if (availEl) availEl.textContent = `Test π ${releasedSum.toFixed(2)}`;
-    if (escrowEl) escrowEl.textContent = `Test π ${heldSum.toFixed(2)}`;
+    if (availEl) availEl.textContent = `Test π ${formatPiNumber(releasedSum)}`;
+    if (escrowEl) escrowEl.textContent = `Test π ${formatPiNumber(heldSum)}`;
     if (tasksCountEl) tasksCountEl.textContent = `${activeTasksCount} مهام`;
   }
 
@@ -2785,7 +2825,7 @@
     container.innerHTML = orders.map((ord, idx) => {
       const shortCode = formatOrderIdentifier(ord);
       const title = formatOrderTitle(ord);
-      const amount = Number(ord.amount || 0);
+      const amount = getOrderGrossAmount(ord);
       const isHeld = String(ord.status || "").toLowerCase() === "held_in_escrow";
       const statusLabel = isHeld ? "بانتظار تأكيد QR" : "تم تحرير الضمان";
       const buyer = ord.buyer_username || "مشتري Testnet";
@@ -2797,7 +2837,7 @@
             <span class="tag-pill ${isHeld ? "tag-escrow" : "tag-auction"}">${statusLabel}</span>
           </div>
           <div class="product-meta-line">
-            المبلغ: <strong>Test π ${amount}</strong> | المشتري: <strong>${buyer}</strong>
+            المبلغ: <strong>Test π ${formatPiNumber(amount)}</strong> | المشتري: <strong>${buyer}</strong>
             ${ord.qr_code ? ` | رمز QR: <strong>${ord.qr_code}</strong>` : ""}
           </div>
           ${
