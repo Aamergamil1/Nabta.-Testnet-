@@ -21,9 +21,15 @@
       --text-muted: #7F8C8D;
       --chip-inactive: #E6E6FA;
       --danger: #e74c3c;
+      --danger-bg: #fdecea;
       --warning-bg: #fff8e6;
       --warning-text: #b45309;
+      --info: #2980b9;
+      --info-bg: #ebf5fb;
       --border-color: #e6e8ec;
+      --border: #E5E7EB;
+      --radius: 14px;
+      --shadow: 0 4px 14px rgba(44, 62, 80, 0.06);
     }
 
     * {
@@ -591,17 +597,6 @@
       gap: 8px;
     }
 
-    .btn-quick-add {
-      background-color: var(--secondary);
-      color: #fff;
-      border: none;
-      border-radius: 20px;
-      padding: 6px 12px;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
     .details-card {
       background: var(--card-bg);
       margin: 10px 16px 20px;
@@ -831,215 +826,6 @@
       color: var(--text-muted);
     }
 
-    /* بطاقة الضمان والمحفظة والمهام النشطة في لوحة التاجر */
-    .escrow-card {
-      background: var(--card-bg);
-      border-radius: 18px;
-      padding: 14px;
-      margin: 10px 16px 12px;
-      border: 1px solid var(--border-color);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
-    }
-
-    .escrow-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .escrow-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .commission-pill {
-      font-size: 11px;
-      background: var(--purple-light);
-      color: var(--primary-dark);
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-weight: 800;
-    }
-
-    .balances-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .balance-box {
-      border-radius: 12px;
-      padding: 10px;
-    }
-
-    .balance-box.available {
-      background: var(--green-light);
-      border: 1px solid #b7ebc8;
-    }
-
-    .balance-box.escrow {
-      background: var(--purple-light);
-      border: 1px solid #dec6ee;
-    }
-
-    .balance-label {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-
-    .balance-amount {
-      font-size: 15px;
-      font-weight: 800;
-      margin-top: 2px;
-    }
-
-    .balance-box.available .balance-amount {
-      color: var(--secondary-dark);
-    }
-
-    .balance-box.escrow .balance-amount {
-      color: var(--primary-dark);
-    }
-
-    .balance-note {
-      font-size: 10.5px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .escrow-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .task-card {
-      background: var(--card-bg);
-      border-radius: 14px;
-      padding: 11px 12px;
-      margin: 0 16px 10px;
-      border: 1px solid var(--border-color);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .task-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 12.5px;
-    }
-
-    .tag-pill {
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .tag-escrow {
-      background: var(--purple-light);
-      color: var(--primary-dark);
-    }
-
-    .tag-auction {
-      background: var(--warning-bg);
-      color: var(--warning-text);
-    }
-
-    .merchant-listings-wrap {
-      padding: 0 16px 16px;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .merchant-item-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 14px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    }
-
-    .merchant-item-title {
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .merchant-item-meta {
-      font-size: 10.5px;
-      color: var(--text-muted);
-    }
-
-    .merchant-item-price {
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--secondary-dark);
-    }
-
-    /* لوحة التاجر */
-    .merchant-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      padding: 6px 16px 4px;
-    }
-
-    .stat-box {
-      background: var(--card-bg);
-      border-radius: 14px;
-      padding: 10px 8px;
-      text-align: center;
-      border: 1px solid var(--border-color);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-    }
-
-    .stat-num {
-      font-size: 14.5px;
-      font-weight: 800;
-      color: var(--primary);
-    }
-
-    .stat-label {
-      font-size: 10.5px;
-      color: var(--text-muted);
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    .form-card {
-      background: var(--card-bg);
-      margin: 12px 16px;
-      padding: 16px;
-      border-radius: 18px;
-      border: 1px solid var(--border-color);
-      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
-    }
-
-    .form-title {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: var(--text-main);
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
     .form-group {
       margin-bottom: 13px;
     }
@@ -1052,12 +838,6 @@
       font-weight: 700;
       color: var(--text-main);
       margin-bottom: 5px;
-    }
-
-    .hint {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 600;
     }
 
     .form-control {
@@ -1080,133 +860,6 @@
     textarea.form-control {
       resize: vertical;
       min-height: 70px;
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .upload-box {
-      border: 2px dashed #c8b2d6;
-      background-color: #faf7fc;
-      border-radius: 14px;
-      padding: 13px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .upload-box:hover {
-      border-color: var(--primary);
-      background-color: #f4ecf9;
-    }
-
-    .upload-box input[type="file"] {
-      display: none;
-    }
-
-    .upload-icon {
-      font-size: 24px;
-      display: block;
-      margin-bottom: 3px;
-    }
-
-    .upload-text {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .upload-sub {
-      font-size: 10.5px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .images-preview {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .img-thumb {
-      position: relative;
-      border-radius: 10px;
-      overflow: hidden;
-      height: 70px;
-      border: 1px solid var(--border-color);
-      background: #f1f3f5;
-    }
-
-    .img-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .img-remove {
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 19px;
-      height: 19px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(231, 76, 60, 0.9);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      line-height: 1;
-    }
-
-    .img-badge {
-      position: absolute;
-      bottom: 0;
-      right: 0;
-      left: 0;
-      background: rgba(0, 0, 0, 0.6);
-      color: #fff;
-      font-size: 9px;
-      text-align: center;
-      padding: 1px 0;
-    }
-
-    .video-preview-box {
-      margin-top: 10px;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border-color);
-      background: #000;
-      display: none;
-    }
-
-    .video-preview-box video {
-      width: 100%;
-      max-height: 200px;
-      display: block;
-    }
-
-    .video-meta {
-      background: #fff;
-      padding: 7px 10px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--secondary);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .error-msg {
-      color: var(--danger);
-      font-size: 11.5px;
-      font-weight: 700;
-      margin-top: 5px;
-      min-height: 15px;
     }
 
     .btn-submit {
@@ -1396,6 +1049,639 @@
       font-size: 18px;
       margin-bottom: 2px;
     }
+
+    /* ==================== أنماط لوحة تحكم التاجر الجديدة ==================== */
+    .m-topbar {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .m-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .m-avatar-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-align: right;
+      min-width: 0;
+    }
+
+    .m-avatar-img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary);
+      background: var(--purple-light);
+      flex-shrink: 0;
+    }
+
+    .m-header-titles {
+      min-width: 0;
+    }
+
+    .m-page-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .m-store-name {
+      font-size: 11.5px;
+      color: var(--primary);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .m-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .m-icon-btn {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-light);
+      color: var(--text-main);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .m-badge-count {
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .m-dropdown-menu {
+      position: absolute;
+      top: 40px;
+      left: 0;
+      width: 190px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+      display: none;
+      flex-direction: column;
+      z-index: 60;
+      overflow: hidden;
+    }
+
+    .m-dropdown-menu.open {
+      display: flex;
+    }
+
+    .m-dropdown-item {
+      padding: 10px 12px;
+      background: none;
+      border: none;
+      border-bottom: 1px solid #f1f3f5;
+      text-align: right;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .m-dropdown-item:last-child {
+      border-bottom: none;
+      color: var(--danger);
+    }
+
+    .m-dropdown-item:hover {
+      background: var(--bg-light);
+    }
+
+    .m-route-bar {
+      padding: 6px 14px;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: #f1f3f7;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .m-route-pill {
+      direction: ltr;
+      font-family: monospace;
+      background: #fff;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      color: var(--primary-dark);
+      font-size: 10.5px;
+    }
+
+    .m-container {
+      padding: 12px 14px 20px;
+    }
+
+    .m-section-block {
+      margin-bottom: 16px;
+    }
+
+    .m-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+      gap: 8px;
+    }
+
+    .m-section-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .m-link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .m-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .m-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .m-kpi-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .m-kpi-value {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 5px;
+    }
+
+    .m-kpi-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .m-pos {
+      color: var(--secondary-dark);
+      background: var(--green-light);
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+
+    .m-warn {
+      color: var(--warning-text);
+      background: var(--warning-bg);
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+
+    .m-info-tag {
+      color: var(--info);
+      background: var(--info-bg);
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+
+    .m-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: 0.15s ease;
+    }
+
+    .m-btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .m-btn-green {
+      background: var(--secondary);
+      color: #fff;
+    }
+
+    .m-btn-outline {
+      background: #fff;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .m-btn-sm {
+      padding: 6px 10px;
+      font-size: 11.5px;
+      border-radius: 8px;
+    }
+
+    .m-btn-full {
+      width: 100%;
+    }
+
+    .m-chart-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .m-chart-box canvas {
+      width: 100%;
+      height: 175px;
+      display: block;
+    }
+
+    .m-h-scroll {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .m-top-prod-card {
+      min-width: 155px;
+      max-width: 165px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow);
+    }
+
+    .m-top-prod-img {
+      width: 100%;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: var(--purple-light);
+      margin-bottom: 7px;
+    }
+
+    .m-order-item {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px;
+      margin-bottom: 9px;
+      box-shadow: var(--shadow);
+    }
+
+    .m-order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-size: 12.5px;
+    }
+
+    .m-status-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .m-st-pending {
+      background: #fff3e0;
+      color: #e65100;
+    }
+
+    .m-st-shipped {
+      background: #e3f2fd;
+      color: #1565c0;
+    }
+
+    .m-st-completed {
+      background: #e8f5e9;
+      color: #1b5e20;
+    }
+
+    .m-st-cancelled {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .m-form-group {
+      margin-bottom: 11px;
+    }
+
+    .m-form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .m-form-control,
+    .m-form-select,
+    .m-form-textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12.5px;
+      color: var(--text-main);
+    }
+
+    .m-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .m-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .m-chip.active {
+      background: var(--purple-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .m-stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .m-step-box {
+      padding: 8px 4px;
+      text-align: center;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .m-step-box.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .m-step-box.done {
+      background: var(--green-light);
+      color: var(--secondary-dark);
+      border-color: var(--secondary);
+    }
+
+    .m-media-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .m-media-card {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+      padding-bottom: 4px;
+    }
+
+    .m-media-card img,
+    .m-media-card video {
+      width: 100%;
+      height: 76px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .m-main-tag {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: var(--secondary);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .m-media-actions {
+      display: flex;
+      justify-content: space-around;
+      gap: 2px;
+      padding: 4px 2px 0;
+    }
+
+    .m-media-actions button {
+      border: none;
+      background: var(--bg-light);
+      border-radius: 6px;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 4px;
+      cursor: pointer;
+    }
+
+    .m-collapse-header {
+      width: 100%;
+      background: var(--purple-light);
+      color: var(--primary-dark);
+      border: 1px solid #dec7ef;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-weight: 800;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .m-collapse-body {
+      display: none;
+      padding-top: 4px;
+    }
+
+    .m-collapse-body.open {
+      display: block;
+    }
+
+    .m-fab {
+      position: fixed;
+      bottom: 132px;
+      left: calc(50% - 202px);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      font-size: 24px;
+      font-weight: 700;
+      border: none;
+      box-shadow: 0 8px 20px rgba(142, 68, 173, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 90;
+    }
+
+    @media (max-width: 440px) {
+      .m-fab {
+        left: 16px;
+      }
+    }
+
+    .m-fab.visible {
+      display: flex;
+    }
+
+    .m-subnav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+
+    .m-subnav-btn {
+      border: none;
+      background: none;
+      border-radius: 10px;
+      padding: 6px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .m-subnav-btn span:first-child {
+      font-size: 15px;
+    }
+
+    .m-subnav-btn.active {
+      background: var(--purple-light);
+      color: var(--primary-dark);
+    }
+
+    .m-error-msg {
+      color: var(--danger);
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .m-table-wrap {
+      overflow-x: auto;
+    }
+
+    .m-table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    .m-table-wrap th,
+    .m-table-wrap td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    .m-table-wrap th {
+      background: var(--bg-light);
+      font-weight: 800;
+    }
   </style>
 </head>
 <body>
@@ -1570,159 +1856,67 @@
     <div class="subpage-grid" id="grid-community"></div>
   </section>
 
-  <!-- ==================== لوحة التاجر المدمجة ==================== -->
+  <!-- ==================== لوحة التاجر المعدّلة ==================== -->
   <section id="page-merchant" class="page">
-    <div class="subpage-header">
-      <h2 class="subpage-title">
-        <span>لوحة التاجر 🏪</span>
-        <span id="merchantAlertsBadge" class="alert-pill-badge" style="display:none;">0</span>
-      </h2>
-      <button type="button" class="btn-quick-add" onclick="openQuickAddModal()">+ عرض سريع</button>
-    </div>
-
-    <!-- بطاقة الضمان والمحفظة والعمولات -->
-    <section class="escrow-card">
-      <div class="escrow-top">
-        <span class="escrow-title">محفظة التاجر والضمان (Escrow)</span>
-        <span class="commission-pill">عمولة المنصة: 5%</span>
-      </div>
-      <div class="balances-grid">
-        <div class="balance-box available">
-          <div class="balance-label">الرصيد المتاح</div>
-          <div class="balance-amount" id="availableBalance">Test π 0</div>
-          <div class="balance-note">جاهز للتسوية</div>
-        </div>
-        <div class="balance-box escrow">
-          <div class="balance-label">محجوز (Escrow)</div>
-          <div class="balance-amount" id="escrowBalance">Test π 0</div>
-          <div class="balance-note">يُحرّر بتأكيد التسليم</div>
-        </div>
-      </div>
-      <div class="escrow-actions">
-        <button type="button" class="btn-buy" onclick="openQrModal()">تأكيد تسليم (QR)</button>
-        <button type="button" class="btn-outline-purple" onclick="loadMerchantEscrowOrders()">تحديث الطلبات</button>
-      </div>
-    </section>
-
-    <!-- إحصائيات لوحة التاجر -->
-    <div class="merchant-stats">
-      <div class="stat-box">
-        <div class="stat-num" id="merchantCount">0</div>
-        <div class="stat-label">منتجاتك المرفوعة</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-num">10 صور</div>
-        <div class="stat-label">حد أقصى مضغوط</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-num">30 ثانية</div>
-        <div class="stat-label">حد أقصى للفيديو</div>
-      </div>
-    </div>
-
-    <!-- طلبات ومهام نشطة -->
-    <div class="section-title">
-      <span>طلبات ومهام نشطة</span>
-      <span id="merchantTasksCount" style="font-size: 11px; color: var(--primary);">0 مهام</span>
-    </div>
-
-    <div id="merchantLiveOrdersList">
-      <div class="task-card">
-        <div class="product-meta-line" style="text-align:center;">جاري تحميل طلبات الضمان من قاعدة البيانات...</div>
-      </div>
-    </div>
-
-    <!-- عروض التاجر السريعة -->
-    <div class="section-title">
-      <span>عروض التاجر السريعة</span>
-      <span style="font-size: 11px; color: var(--secondary); cursor: pointer;" onclick="openQuickAddModal()">+ إضافة</span>
-    </div>
-
-    <div class="merchant-listings-wrap" id="merchantQuickListings"></div>
-
-    <!-- نموذج رفع منتج جديد مع ضغط الصور والفيديو -->
-    <form class="form-card" id="productForm" onsubmit="handlePublish(event)">
-      <div class="form-title">
-        <span>نموذج رفع منتج جديد</span>
-        <span style="font-size: 11px; color: #b7950b;">Testnet π</span>
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="prodName"><span>اسم المنتج *</span></label>
-        <input type="text" id="prodName" class="form-control" placeholder="مثال: فول سوداني نقاوة ممتازة" required>
-      </div>
-      <div class="form-group row-2">
-        <div>
-          <label class="form-label" for="prodCategory"><span>الصنف *</span></label>
-          <select id="prodCategory" class="form-control" onchange="updateSubchipOptions()" required>
-            <option value="">اختر الصنف</option>
-            <option value="plants">🌱 النباتات</option>
-            <option value="animals">🐄 الحيوانات</option>
-            <option value="inputs">💧 المدخلات</option>
-            <option value="auctions">📣 المزادات</option>
-            <option value="services">🛠️ الخدمات</option>
-          </select>
-        </div>
-        <div>
-          <label class="form-label" for="prodSubchip"><span>القسم الفرعي *</span></label>
-          <select id="prodSubchip" class="form-control" required>
-            <option value="">اختر القسم الفرعي</option>
-          </select>
-        </div>
-      </div>
-      <div class="form-group row-2">
-        <div>
-          <label class="form-label" for="prodQty"><span>الكمية *</span></label>
-          <input type="number" id="prodQty" class="form-control" min="1" placeholder="مثال: 50" required>
-        </div>
-        <div>
-          <label class="form-label" for="prodPrice"><span>السعر (π) *</span></label>
-          <input type="number" step="0.01" min="0.01" id="prodPrice" class="form-control" placeholder="مثال: 0.01" required>
-        </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="prodLocation"><span>الموقع الجغرافي *</span></label>
-        <input type="text" id="prodLocation" class="form-control" placeholder="مثال: حدائق أكتوبر، الجيزة" required>
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="prodDesc"><span>وصف المنتج *</span></label>
-        <textarea id="prodDesc" class="form-control" placeholder="اكتب تفاصيل الجودة، طريقة التعبئة، أو شروط التسليم..." required></textarea>
-      </div>
-      <div class="form-group">
-        <div class="form-label">
-          <span>صور المنتج (حتى 10 صور)</span>
-          <span class="hint" id="imgCounter">0 / 10</span>
-        </div>
-        <label class="upload-box" for="imagesInput">
-          <span class="upload-icon">🖼️</span>
-          <div class="upload-text">اضغط لاختيار الصور وضغطها تلقائياً</div>
-          <div class="upload-sub">يتم ضغط الصور لتقليل الحجم قبل الرفع</div>
-          <input type="file" id="imagesInput" accept="image/*" multiple onchange="handleImagesUpload(event)">
-        </label>
-        <div class="error-msg" id="imgError"></div>
-        <div class="images-preview" id="imagesPreview"></div>
-      </div>
-      <div class="form-group">
-        <div class="form-label">
-          <span>فيديو قصير للمنتج</span>
-          <span class="hint">الحد الأقصى: 30 ثانية</span>
-        </div>
-        <label class="upload-box" for="videoInput">
-          <span class="upload-icon">🎬</span>
-          <div class="upload-text">اضغط لرفع فيديو قصير (≤ 30 ثانية)</div>
-          <div class="upload-sub">MP4, WebM, MOV</div>
-          <input type="file" id="videoInput" accept="video/*" onchange="handleVideoUpload(event)">
-        </label>
-        <div class="error-msg" id="videoError"></div>
-        <div class="video-preview-box" id="videoPreviewBox">
-          <video id="videoPlayer" controls playsinline></video>
-          <div class="video-meta">
-            <span id="videoDurationText">المدة: 0 ثانية</span>
-            <button type="button" onclick="clearVideo()" style="background:none;border:none;color:#e74c3c;font-weight:800;cursor:pointer;">حذف الفيديو</button>
+    <!-- Top Header الخاص بلوحة التاجر -->
+    <div class="m-topbar">
+      <div class="m-topbar-right">
+        <button type="button" class="m-avatar-btn" onclick="mOpenProfileModal()" title="تعديل الملف الشخصي">
+          <img id="mHeaderAvatar" class="m-avatar-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&q=80" alt="صورة التاجر" />
+          <div class="m-header-titles">
+            <div id="mHeaderPageTitle" class="m-page-title">لوحة تحكم التاجر</div>
+            <div id="mHeaderStoreName" class="m-store-name">مزرعة النخيل والخيرات</div>
           </div>
+        </button>
+      </div>
+
+      <div class="m-topbar-left">
+        <button type="button" class="m-icon-btn" onclick="mOpenNotificationsModal()" title="إشعارات التاجر">
+          🔔
+          <span id="mNotifBadge" class="m-badge-count">3</span>
+        </button>
+
+        <button type="button" class="m-icon-btn" onclick="mToggleMoreMenu(event)" title="خيارات إضافية">⋮</button>
+        <div id="mMoreMenu" class="m-dropdown-menu">
+          <button type="button" class="m-dropdown-item" onclick="mNavigate('settings'); mCloseMoreMenu();">⚙️ إعدادات سريعة</button>
+          <button type="button" class="m-dropdown-item" onclick="mOpenActivityModal(); mCloseMoreMenu();">📋 سجل الأنشطة</button>
+          <button type="button" class="m-dropdown-item" onclick="mLogoutDemo(); mCloseMoreMenu();">🚪 تسجيل الخروج</button>
         </div>
       </div>
-      <button type="submit" class="btn-submit">نشر المنتج في السوق</button>
-    </form>
+    </div>
+
+    <!-- شريط المسار وحالة المسودات -->
+    <div class="m-route-bar">
+      <span id="mDraftIndicator">المسودات: جاهز للحفظ التلقائي</span>
+      <span id="mRoutePath" class="m-route-pill">/merchant-dashboard</span>
+    </div>
+
+    <div class="m-container">
+      <!-- شريط تنقل داخلي سريع لأقسام لوحة التاجر -->
+      <div class="m-subnav">
+        <button type="button" class="m-subnav-btn active" data-mroute="dashboard" onclick="mNavigate('dashboard')">
+          <span>📊</span><span>الرئيسية</span>
+        </button>
+        <button type="button" class="m-subnav-btn" data-mroute="products" onclick="mNavigate('products')">
+          <span>🌿</span><span>المنتجات</span>
+        </button>
+        <button type="button" class="m-subnav-btn" data-mroute="orders" onclick="mNavigate('orders')">
+          <span>📦</span><span>الطلبات</span>
+        </button>
+        <button type="button" class="m-subnav-btn" data-mroute="revenues" onclick="mNavigate('revenues')">
+          <span>💰</span><span>الأرباح</span>
+        </button>
+        <button type="button" class="m-subnav-btn" data-mroute="settings" onclick="mNavigate('settings')">
+          <span>⚙️</span><span>الإعدادات</span>
+        </button>
+      </div>
+
+      <!-- محتوى لوحة التاجر الديناميكي -->
+      <div id="merchantSubApp"></div>
+    </div>
+
+    <!-- زر إضافة منتج عائم (+) داخل لوحة التاجر -->
+    <button type="button" id="mFabAddProduct" class="m-fab" onclick="mNavigate('add-product')" title="إضافة منتج جديد">+</button>
   </section>
 
   <!-- شريط التنقل السفلي الثابت -->
@@ -1745,40 +1939,7 @@
   </nav>
 </div>
 
-<!-- نافذة إضافة عرض سريع للتاجر -->
-<div class="modal-backdrop" id="quickAddModal" onclick="closeModalById('quickAddModal', event)">
-  <div class="modal-card" onclick="event.stopPropagation()">
-    <div class="modal-header">
-      <h3 style="font-size: 15.5px; font-weight: 800; color: var(--primary);">إضافة عرض سريع للتاجر</h3>
-      <button class="modal-close" onclick="closeModalById('quickAddModal')">✕</button>
-    </div>
-    <div class="form-group">
-      <label class="form-label" for="quickType">نوع العرض</label>
-      <select class="form-control" id="quickType" onchange="updateQuickHint()">
-        <option value="plants">نباتات</option>
-        <option value="animals">حيوانات</option>
-        <option value="inputs">مدخلات</option>
-        <option value="services">خدمات</option>
-        <option value="auctions">مزادات</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label class="form-label" for="quickTitle">عنوان العرض</label>
-      <input type="text" class="form-control" id="quickTitle" placeholder="مثال: شتلات زيتون أو علف جاهز">
-    </div>
-    <div class="form-group">
-      <label class="form-label" for="quickPrice">السعر (Pi)</label>
-      <input type="text" class="form-control" id="quickPrice" placeholder="مثال: Test π 3.00">
-    </div>
-    <p class="balance-note" id="quickTypeHint" style="margin-bottom:10px;">حقول النباتات: الصنف، العمر/الحجم، والكمية المتاحة.</p>
-    <div style="display:flex;gap:8px;">
-      <button type="button" class="btn-buy" style="flex:1;padding:9px;" onclick="addQuickMerchantListing()">نشر العرض</button>
-      <button type="button" class="btn-reset-filter" onclick="closeModalById('quickAddModal')">إلغاء</button>
-    </div>
-  </div>
-</div>
-
-<!-- نافذة تأكيد التسليم عبر رمز QR وتحرير الضمان -->
+<!-- نافذة تأكيد التسليم عبر رمز QR وتحرير الضمان (مرتبطة بـ /api/escrow/release) -->
 <div class="modal-backdrop" id="qrModal" onclick="closeModalById('qrModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
@@ -1789,7 +1950,7 @@
       <label class="form-label" for="qrCodeInput">رمز التحقق / QR للطلب</label>
       <input type="text" class="form-control" id="qrCodeInput" placeholder="أدخل رمز التسليم أو نتيجة مسح QR">
     </div>
-    <p class="balance-note" style="margin-bottom:12px;">بتأكيد التسليم يتم تحديث حالة الطلب في قاعدة البيانات ونقل المستحقات بعد خصم العمولة (5%).</p>
+    <p class="product-meta-line" style="margin-bottom:12px;">بتأكيد التسليم يتم تحديث حالة الطلب في قاعدة البيانات ونقل المستحقات بعد خصم العمولة (5%).</p>
     <div style="display:flex;gap:8px;">
       <button type="button" class="btn-buy" style="flex:1;padding:9px;" onclick="confirmEscrowQrDelivery()">تأكيد التسليم</button>
       <button type="button" class="btn-reset-filter" onclick="closeModalById('qrModal')">إغلاق</button>
@@ -1856,6 +2017,11 @@
     </div>
     <div id="ordersListBody" style="font-size: 12.5px; color: var(--text-main);"></div>
   </div>
+</div>
+
+<!-- نافذة منبثقة مخصصة لعمليات لوحة التاجر -->
+<div class="modal-backdrop" id="merchantModalBackdrop" onclick="mCloseModal(event)">
+  <div class="modal-card" id="merchantModalBox" onclick="event.stopPropagation()"></div>
 </div>
 
 <script>
@@ -2257,11 +2423,8 @@
 
   function updateAlertsBadges() {
     const unreadAll = alertsHistory.filter(a => !a.read).length;
-    const unreadMerchant = alertsHistory.filter(a => !a.read && a.forMerchant).length;
-
     const headerBadge = document.getElementById("headerAlertsBadge");
     const barBadge = document.getElementById("barAlertsBadge");
-    const merchantBadge = document.getElementById("merchantAlertsBadge");
     const summaryEl = document.getElementById("alertsUnreadSummary");
 
     [headerBadge, barBadge].forEach(el => {
@@ -2269,11 +2432,6 @@
       el.textContent = unreadAll;
       el.style.display = unreadAll > 0 ? "inline-block" : "none";
     });
-
-    if (merchantBadge) {
-      merchantBadge.textContent = unreadMerchant;
-      merchantBadge.style.display = unreadMerchant > 0 ? "inline-block" : "none";
-    }
 
     if (summaryEl) {
       summaryEl.textContent = `غير مقروء: ${unreadAll}`;
@@ -2802,7 +2960,7 @@
     }
   }
 
-  // ==================== قراءة طلبات الضمان الحقيقية من Supabase ====================
+  // ==================== قراءة طلبات الضمان الحقيقية من Supabase وتأكيد QR ====================
   let merchantEscrowOrders = [];
   let selectedQrOrder = null;
 
@@ -2828,13 +2986,7 @@
 
   function getOrderGrossAmount(order) {
     if (!order || typeof order !== "object") return 0;
-    const candidates = [
-      order.gross_amount,
-      order.amount,
-      order.amount_pi,
-      order.total_amount,
-      order.price_pi
-    ];
+    const candidates = [order.gross_amount, order.amount, order.amount_pi, order.total_amount, order.price_pi];
     for (const val of candidates) {
       if (val !== undefined && val !== null && String(val).trim() !== "") {
         const num = Number(val);
@@ -2846,11 +2998,7 @@
 
   function getOrderSellerNetAmount(order, grossVal) {
     if (!order || typeof order !== "object") return grossVal * 0.95;
-    const candidates = [
-      order.seller_amount,
-      order.seller_net_amount,
-      order.net_amount
-    ];
+    const candidates = [order.seller_amount, order.seller_net_amount, order.net_amount];
     for (const val of candidates) {
       if (val !== undefined && val !== null && String(val).trim() !== "") {
         const num = Number(val);
@@ -2866,43 +3014,14 @@
     return clean.toFixed(4).replace(/\.?0+$/, "") || "0";
   }
 
-  function renderMerchantBalancesFromOrders(orders) {
-    let heldSum = 0;
-    let releasedSum = 0;
-    let activeTasksCount = 0;
-
-    (orders || []).forEach(ord => {
-      const amountVal = getOrderGrossAmount(ord);
-      const sellerNet = getOrderSellerNetAmount(ord, amountVal);
-      const status = String(ord.status || "").toLowerCase();
-
-      if (status === "held_in_escrow") {
-        heldSum += amountVal;
-        activeTasksCount += 1;
-      } else if (status === "released") {
-        releasedSum += sellerNet;
-      }
-    });
-
-    const availEl = document.getElementById("availableBalance");
-    const escrowEl = document.getElementById("escrowBalance");
-    const tasksCountEl = document.getElementById("merchantTasksCount");
-
-    if (availEl) availEl.textContent = `Test π ${formatPiNumber(releasedSum)}`;
-    if (escrowEl) escrowEl.textContent = `Test π ${formatPiNumber(heldSum)}`;
-    if (tasksCountEl) tasksCountEl.textContent = `${activeTasksCount} مهام`;
-  }
-
   function renderMerchantEscrowOrders(orders) {
-    const container = document.getElementById("merchantLiveOrdersList");
+    const container = document.getElementById("mEscrowLiveOrdersList");
     if (!container) return;
-
-    renderMerchantBalancesFromOrders(orders);
 
     if (!Array.isArray(orders) || orders.length === 0) {
       container.innerHTML = `
-        <div class="task-card">
-          <div class="product-meta-line" style="text-align:center;">
+        <div class="m-order-item">
+          <div style="font-size:12px;color:var(--text-muted);text-align:center;">
             لا توجد طلبات مسجلة في جدول <strong>escrow_orders</strong> حالياً.
           </div>
         </div>
@@ -2920,19 +3039,19 @@
       const seller = getOrderSellerName(ord);
 
       return `
-        <div class="task-card">
-          <div class="task-top">
+        <div class="m-order-item">
+          <div class="m-order-top">
             <strong>طلب #${shortCode} — ${title}</strong>
-            <span class="tag-pill ${isHeld ? "tag-escrow" : "tag-auction"}">${statusLabel}</span>
+            <span class="m-status-badge ${isHeld ? "m-st-pending" : "m-st-completed"}">${statusLabel}</span>
           </div>
-          <div class="product-meta-line">
+          <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">
             المبلغ: <strong>Test π ${formatPiNumber(amount)}</strong> | المشتري: <strong>${buyer}</strong> | البائع: <strong>${seller}</strong>
             ${ord.qr_code ? ` | رمز QR: <strong>${ord.qr_code}</strong>` : ""}
           </div>
           ${
             isHeld
-              ? `<button type="button" class="btn-buy" onclick="openQrModalForOrder(${idx})">إدخال / مسح رمز QR لتحرير الدفعة</button>`
-              : `<div class="product-meta-line" style="color:var(--secondary-dark);font-weight:700;">✓ تم تحرير هذه الدفعة بنجاح</div>`
+              ? `<button type="button" class="m-btn m-btn-green m-btn-sm m-btn-full" onclick="openQrModalForOrder(${idx})">إدخال / مسح رمز QR لتحرير الدفعة</button>`
+              : `<div style="font-size:11.5px;color:var(--secondary-dark);font-weight:700;">✓ تم تحرير هذه الدفعة بنجاح</div>`
           }
         </div>
       `;
@@ -2940,15 +3059,7 @@
   }
 
   async function loadMerchantEscrowOrders() {
-    const container = document.getElementById("merchantLiveOrdersList");
-    if (container && !merchantEscrowOrders.length) {
-      container.innerHTML = `
-        <div class="task-card">
-          <div class="product-meta-line" style="text-align:center;">جاري تحميل طلبات الضمان من قاعدة البيانات...</div>
-        </div>
-      `;
-    }
-
+    const container = document.getElementById("mEscrowLiveOrdersList");
     try {
       const sellerParam = piAuthenticatedUser ? `&seller=${encodeURIComponent(piAuthenticatedUser)}` : "";
       const res = await fetch(`/api/escrow/orders?limit=25${sellerParam}`);
@@ -2962,22 +3073,16 @@
       renderMerchantEscrowOrders(merchantEscrowOrders);
     } catch (err) {
       console.warn("Escrow orders fetch warning:", err);
-      renderMerchantBalancesFromOrders(merchantEscrowOrders);
       if (container) {
         container.innerHTML = `
-          <div class="task-card">
-            <div class="product-meta-line" style="text-align:center;color:var(--danger);">
+          <div class="m-order-item">
+            <div style="font-size:12px;color:var(--danger);text-align:center;">
               تعذر قراءة طلبات الضمان حالياً. تأكد من إضافة /api/escrow/orders ونشر التحديث على Vercel.
             </div>
           </div>
         `;
       }
     }
-  }
-
-  // ==================== الضمان (Escrow) وQR والعرض السريع للتاجر ====================
-  function openQuickAddModal() {
-    document.getElementById("quickAddModal").classList.add("open");
   }
 
   function openQrModalForOrder(orderIndex) {
@@ -2998,94 +3103,6 @@
       o => String(o.status || "").toLowerCase() === "held_in_escrow"
     );
     openQrModalForOrder(firstHeldIndex >= 0 ? firstHeldIndex : 0);
-  }
-
-  function updateQuickHint() {
-    const val = document.getElementById("quickType").value;
-    const hints = {
-      plants: "حقول النباتات: الصنف، العمر/الحجم، والكمية المتاحة.",
-      animals: "حقول الحيوانات: النوع والسلالة، العمر، الوزن/العدد، والحالة الصحية.",
-      inputs: "حقول المدخلات: وحدة القياس والعبوة، الكمية، وتاريخ الصلاحية إن وجد.",
-      services: "حقول الخدمات: نوع التسعير، نطاق التغطية، والمواعيد المتاحة.",
-      auctions: "حقول المزادات: السعر الابتدائي، الحد الأدنى للزيادة، ومدة المزاد."
-    };
-    document.getElementById("quickTypeHint").textContent = hints[val];
-  }
-
-  function addQuickMerchantListing() {
-    const type = document.getElementById("quickType").value;
-    const title = document.getElementById("quickTitle").value.trim();
-    const price = document.getElementById("quickPrice").value.trim() || "Test π 1.00";
-    if (!title) {
-      alert("يرجى إدخال عنوان العرض أولًا.");
-      return;
-    }
-
-    const labels = {
-      plants: ["نباتات", "🌱"],
-      animals: ["حيوانات", "🐄"],
-      inputs: ["مدخلات", "💧"],
-      services: ["خدمات", "🛠️"],
-      auctions: ["مزادات", "📢"]
-    };
-
-    const sellerName = cleanUsername(piAuthenticatedUser) || DEFAULT_SELLER_USERNAME;
-    const wrap = document.getElementById("merchantQuickListings");
-    const card = document.createElement("article");
-    card.className = "merchant-item-card";
-    card.innerHTML = `
-      <div>
-        <span class="tag-pill tag-escrow">${labels[type][0]}</span>
-        <div class="merchant-item-title" style="margin-top:4px;">${labels[type][1]} ${title}</div>
-        <div class="merchant-item-meta">بواسطة @${sellerName} • متاح</div>
-        <div class="merchant-item-price">${price}</div>
-      </div>
-      <div class="card-actions">
-        <button type="button" class="btn-buy" onclick="alert('تم تحديث بيانات العرض.')">تعديل</button>
-        <button type="button" class="btn-details" onclick="toggleMerchantCardStatus(this)">إيقاف مؤقت</button>
-      </div>
-    `;
-    wrap.prepend(card);
-
-    const parsedNum = parseFloat(price.replace(/[^\d.]/g, "")) || 1;
-    const defaultChip = (subpagesChips[type] && subpagesChips[type][0]) || "عام";
-    catalogItems.unshift({
-      id: Date.now(),
-      name: title,
-      sellerUsername: sellerName,
-      category: type,
-      chip: defaultChip,
-      qty: "متاح",
-      priceNum: parsedNum,
-      priceText: price,
-      location: "حدائق أكتوبر",
-      desc: "عرض سريع مضاف من لوحة التاجر.",
-      icon: labels[type][1],
-      images: [],
-      video: null,
-      isAuction: type === "auctions"
-    });
-    applyFilters();
-
-    document.getElementById("quickTitle").value = "";
-    document.getElementById("quickPrice").value = "";
-    closeModalById("quickAddModal");
-    pushAlert({
-      title: "تمت إضافة عرض سريع",
-      body: `أضفت "${title}" (${price}) إلى عروض التاجر والسوق.`,
-      target: "merchant",
-      forMerchant: true
-    });
-  }
-
-  function toggleMerchantCardStatus(btn) {
-    if (btn.textContent === "إيقاف مؤقت") {
-      btn.textContent = "إعادة تفعيل";
-      btn.style.backgroundColor = "#7F8C8D";
-    } else {
-      btn.textContent = "إيقاف مؤقت";
-      btn.style.backgroundColor = "";
-    }
   }
 
   async function confirmEscrowQrDelivery() {
@@ -3134,193 +3151,1465 @@
     }
   }
 
-  // ==================== رفع وضغط الصور والفيديو في لوحة التاجر ====================
-  const MAX_IMAGES = 10;
-  const MAX_VIDEO_SECONDS = 30;
-  let compressedImages = [];
-  let selectedVideo = null;
-  let merchantUploadedCount = 0;
+  // ==================== كود لوحة التاجر المعدّلة ====================
+  const M_STORAGE_KEY = 'nabta_afro_merchant_v1';
+  const M_DRAFT_KEY = 'nabta_afro_product_draft_v1';
 
-  function updateSubchipOptions() {
-    const cat = document.getElementById("prodCategory").value;
-    const subSelect = document.getElementById("prodSubchip");
-    const chips = subpagesChips[cat] || [];
-    subSelect.innerHTML = `<option value="">اختر القسم الفرعي</option>` +
-      chips.map(c => `<option value="${c}">${c}</option>`).join("");
+  const M_DEFAULT_STATE = {
+    merchant: {
+      name: 'مزرعة النخيل والخيرات',
+      owner: 'عامر علي',
+      phone: '+20 100 000 0000',
+      city: 'حدائق أكتوبر',
+      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&q=80'
+    },
+    stats: {
+      totalSalesPi: 4820.5,
+      monthChangePct: 18.4,
+      newOrdersWeek: { pending: 6, shipped: 11 },
+      availablePi: 1245.0,
+      minWithdrawPi: 50,
+      avgRating: 4.8,
+      newReviewsCount: 7,
+      totalViews: 19420,
+      topCountries: ['مصر (54%)', 'السعودية (21%)', 'الإمارات (14%)', 'السودان (11%)'],
+      dailySales30: [
+        110, 125, 95, 140, 165, 150, 180, 130, 155, 190,
+        175, 210, 160, 185, 220, 195, 240, 215, 205, 250,
+        230, 260, 225, 275, 245, 290, 265, 310, 285, 330
+      ],
+      monthlyRevenue: [
+        { month: 'يوليو', gross: 2900, net: 2755, prev: 2400 },
+        { month: 'أغسطس', gross: 3350, net: 3182.5, prev: 2755 },
+        { month: 'سبتمبر', gross: 3800, net: 3610, prev: 3182.5 },
+        { month: 'أكتوبر', gross: 4070, net: 3866.5, prev: 3610 },
+        { month: 'نوفمبر', gross: 4820.5, net: 4579.48, prev: 3866.5 }
+      ]
+    },
+    products: [
+      {
+        id: 'PRD-101',
+        name: 'تمر مجدول فاخر',
+        category: 'نباتات',
+        subcategories: ['تمور', 'محاصيل'],
+        unit: 'kg',
+        weightValue: 5,
+        pricePi: 45,
+        comparePricePi: 52,
+        stock: 38,
+        unlimited: false,
+        salesPi: 1620,
+        sharePct: 33.6,
+        image: 'https://images.unsplash.com/photo-1590080876355-0ef22c030c57?w=400&q=80'
+      },
+      {
+        id: 'PRD-102',
+        name: 'أغنام برقي منتقاة',
+        category: 'حيوانات',
+        subcategories: ['أغنام وماعز'],
+        unit: 'head',
+        weightValue: 42,
+        pricePi: 320,
+        comparePricePi: null,
+        stock: 3,
+        unlimited: false,
+        salesPi: 1280,
+        sharePct: 26.5,
+        image: 'https://images.unsplash.com/photo-1484557985045-edf25e08da73?w=400&q=80'
+      },
+      {
+        id: 'PRD-103',
+        name: 'سماد عضوي مخمّر',
+        category: 'مدخلات',
+        subcategories: ['أسمدة'],
+        unit: 'bag',
+        weightValue: 25,
+        pricePi: 18,
+        comparePricePi: 22,
+        stock: 4,
+        unlimited: false,
+        salesPi: 940,
+        sharePct: 19.5,
+        image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80'
+      },
+      {
+        id: 'PRD-104',
+        name: 'مزاد شتلات زيتون أربيكوينا',
+        category: 'مزادات',
+        subcategories: ['مزاد محاصيل/شتلات'],
+        unit: 'lot',
+        weightValue: 100,
+        pricePi: 550,
+        comparePricePi: null,
+        stock: 2,
+        unlimited: false,
+        salesPi: 980.5,
+        sharePct: 20.4,
+        image: 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=400&q=80'
+      }
+    ],
+    orders: [
+      {
+        id: 'ORD-8841',
+        customer: 'محمود حسن',
+        country: 'مصر',
+        date: '2026-12-08',
+        productName: 'تمر مجدول فاخر',
+        productImg: 'https://images.unsplash.com/photo-1590080876355-0ef22c030c57?w=120&q=80',
+        category: 'نباتات',
+        spec: '5 kg',
+        amountPi: 45,
+        status: 'pending'
+      },
+      {
+        id: 'ORD-8840',
+        customer: 'سارة المنصور',
+        country: 'السعودية',
+        date: '2026-12-07',
+        productName: 'أغنام برقي منتقاة',
+        productImg: 'https://images.unsplash.com/photo-1484557985045-edf25e08da73?w=120&q=80',
+        category: 'حيوانات',
+        spec: '1 head (42 kg)',
+        amountPi: 320,
+        status: 'shipped'
+      },
+      {
+        id: 'ORD-8839',
+        customer: 'يوسف إبراهيم',
+        country: 'الإمارات',
+        date: '2026-12-06',
+        productName: 'سماد عضوي مخمّر',
+        productImg: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=120&q=80',
+        category: 'مدخلات',
+        spec: '25 kg / bag',
+        amountPi: 36,
+        status: 'completed'
+      }
+    ],
+    withdrawals: [
+      { id: 'WDR-301', date: '2026-12-01', amountPi: 400, status: 'completed', wallet: 'Pi Mainnet Wallet' },
+      { id: 'WDR-302', date: '2026-12-05', amountPi: 250, status: 'pending', wallet: 'Pi Mainnet Wallet' }
+    ],
+    reviews: [
+      {
+        id: 'REV-11',
+        customer: 'كريم عبد الله',
+        productName: 'تمر مجدول فاخر',
+        category: 'نباتات',
+        rating: 5,
+        date: '2026-12-07',
+        comment: 'جودة ممتازة والتغليف محكم جداً.',
+        reply: 'شكراً لك أستاذ كريم، نسعد بخدمتك دائماً.'
+      },
+      {
+        id: 'REV-10',
+        customer: 'هدى سالم',
+        productName: 'سماد عضوي مخمّر',
+        category: 'مدخلات',
+        rating: 4,
+        date: '2026-12-04',
+        comment: 'نتائج واضحة على الشتلات خلال أسبوعين.',
+        reply: ''
+      }
+    ],
+    notifications: [
+      { id: 1, type: 'order', text: 'طلب جديد #ORD-8841 بقيمة 45 π بانتظار التأكيد', time: 'منذ 15 دقيقة', unread: true },
+      { id: 2, type: 'stock', text: 'تنبيه انخفاض المخزون: أغنام برقي منتقاة (متبقي 3)', time: 'منذ ساعة', unread: true },
+      { id: 3, type: 'review', text: 'تقييم جديد (5 نجوم) على تمر مجدول فاخر', time: 'منذ 3 ساعات', unread: true }
+    ],
+    activities: [
+      'تسجيل الدخول إلى لوحة تحكم التاجر',
+      'تحديث حالة الطلب #ORD-8840 إلى "تم الشحن"',
+      'استلام دفعة سحب #WDR-301 بقيمة 400 π'
+    ],
+    settings: {
+      autoAcceptOrders: false,
+      lowStockAlert: true,
+      escrowQrEnabled: true,
+      language: 'ar'
+    }
+  };
+
+  function mLoadState() {
+    try {
+      const raw = localStorage.getItem(M_STORAGE_KEY);
+      return raw ? { ...M_DEFAULT_STATE, ...JSON.parse(raw) } : structuredClone(M_DEFAULT_STATE);
+    } catch {
+      return structuredClone(M_DEFAULT_STATE);
+    }
   }
 
-  function compressImageFile(file, maxWidth = 1000, quality = 0.72) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          let width = img.width;
-          let height = img.height;
-          if (width > maxWidth) {
-            height = Math.round((height * maxWidth) / width);
-            width = maxWidth;
-          }
-          const canvas = document.createElement("canvas");
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL("image/jpeg", quality);
-          const kbSize = Math.max(1, Math.round(((dataUrl.length * 3) / 4) / 1024));
-          resolve({ dataUrl, kbSize });
-        };
-        img.onerror = reject;
-        img.src = e.target.result;
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
+  function mSaveState() {
+    localStorage.setItem(M_STORAGE_KEY, JSON.stringify(mState));
+    mUpdateHeader();
+  }
+
+  let mState = mLoadState();
+  let mCurrentRoute = 'dashboard';
+
+  let mWizard = {
+    step: 1,
+    media: [],
+    name: '',
+    description: '',
+    category: 'نباتات',
+    subcategories: ['محاصيل'],
+    unit: 'kg',
+    weightValue: 1,
+    animalKind: 'live',
+    byproductUnit: 'L',
+    inputKind: 'solid',
+    liquidUnit: 'L',
+    auctionKind: 'weight',
+    auctionStartPi: 100,
+    auctionMinIncPi: 5,
+    auctionDurationHours: 48,
+    auctionStartAt: '',
+    auctionEndAt: '',
+    pricePi: '',
+    comparePricePi: '',
+    stock: 10,
+    unlimited: false,
+    deliveryDays: '2 - 4 أيام عمل',
+    returnPolicy: 'إرجاع خلال 24 ساعة في حال وجود تلف أو مخالفة للمواصفات',
+    materials: '',
+    extraWeightKg: 0
+  };
+
+  const M_SUBCATEGORIES_BY_CAT = {
+    'نباتات': ['محاصيل', 'تمور', 'مكسرات', 'أعشاب وعطور', 'شتلات وأشجار'],
+    'حيوانات': ['أغنام وماعز', 'أبقار وإبل', 'دواجن وطيور', 'ألبان ومنتجاتها', 'بيض وعسل'],
+    'مدخلات': ['بذور', 'أسمدة', 'أعلاف', 'مبيدات عضوية', 'معدات ري صغيرة'],
+    'مزادات': ['مزاد محاصيل/شتلات', 'مزاد مواشي', 'مزاد شحنات/لوتات', 'مزاد منتجات موسمية']
+  };
+
+  const M_ROUTE_META = {
+    'dashboard': { title: 'لوحة تحكم التاجر', path: '/merchant-dashboard', nav: 'dashboard', fab: true },
+    'add-product': { title: 'إضافة منتج جديد', path: '/merchant-dashboard/add-product', nav: 'products', fab: false },
+    'products': { title: 'إدارة المنتجات', path: '/merchant-dashboard/products', nav: 'products', fab: false },
+    'orders': { title: 'إدارة الطلبات', path: '/merchant-dashboard/orders', nav: 'orders', fab: false },
+    'revenues': { title: 'الإيرادات والدفعات', path: '/merchant-dashboard/revenues', nav: 'revenues', fab: false },
+    'reviews': { title: 'التقييمات والآراء', path: '/merchant-dashboard/reviews', nav: 'products', fab: false },
+    'settings': { title: 'الإعدادات', path: '/merchant-dashboard/settings', nav: 'settings', fab: false }
+  };
+
+  function mLogActivity(text) {
+    mState.activities.unshift(`${text} (${new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })})`);
+    if (mState.activities.length > 25) mState.activities.pop();
+    mSaveState();
+  }
+
+  function mStatusBadge(status) {
+    const map = {
+      pending: ['m-st-pending', 'قيد الانتظار'],
+      shipped: ['m-st-shipped', 'تم الشحن'],
+      completed: ['m-st-completed', 'مكتمل'],
+      cancelled: ['m-st-cancelled', 'ملغي']
+    };
+    const [cls, label] = map[status] || ['m-st-pending', status];
+    return `<span class="m-status-badge ${cls}">${label}</span>`;
+  }
+
+  function mUpdateHeader() {
+    const meta = M_ROUTE_META[mCurrentRoute] || M_ROUTE_META.dashboard;
+    const titleEl = document.getElementById('mHeaderPageTitle');
+    const storeEl = document.getElementById('mHeaderStoreName');
+    const avatarEl = document.getElementById('mHeaderAvatar');
+    const pathEl = document.getElementById('mRoutePath');
+    if (titleEl) titleEl.textContent = meta.title;
+    if (storeEl) storeEl.textContent = mState.merchant.name;
+    if (avatarEl) avatarEl.src = mState.merchant.avatar;
+    if (pathEl) pathEl.textContent = meta.path;
+
+    const unread = mState.notifications.filter(n => n.unread).length;
+    const badge = document.getElementById('mNotifBadge');
+    if (badge) {
+      badge.textContent = unread;
+      badge.style.display = unread > 0 ? 'flex' : 'none';
+    }
+
+    const fab = document.getElementById('mFabAddProduct');
+    if (fab) {
+      fab.classList.toggle('visible', activePage === 'merchant' && !!meta.fab);
+    }
+
+    document.querySelectorAll('#page-merchant .m-subnav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mroute === meta.nav);
     });
   }
 
-  async function handleImagesUpload(event) {
-    const files = Array.from(event.target.files || []);
-    const errorEl = document.getElementById("imgError");
-    errorEl.textContent = "";
-    if (!files.length) return;
+  function mNavigate(route) {
+    mCurrentRoute = route;
+    mUpdateHeader();
+    mRender();
+  }
 
-    const availableSlots = MAX_IMAGES - compressedImages.length;
-    if (availableSlots <= 0) {
-      errorEl.textContent = `تم الوصول للحد الأقصى (${MAX_IMAGES} صور).`;
-      event.target.value = "";
+  function mToggleMoreMenu(e) {
+    e.stopPropagation();
+    document.getElementById('mMoreMenu')?.classList.toggle('open');
+  }
+
+  function mCloseMoreMenu() {
+    document.getElementById('mMoreMenu')?.classList.remove('open');
+  }
+
+  document.addEventListener('click', () => mCloseMoreMenu());
+
+  function mRender() {
+    const app = document.getElementById('merchantSubApp');
+    if (!app) return;
+    switch (mCurrentRoute) {
+      case 'dashboard':
+        app.innerHTML = mRenderDashboard();
+        mDrawSalesChart();
+        loadMerchantEscrowOrders();
+        break;
+      case 'add-product':
+        app.innerHTML = mRenderAddProductWizard();
+        break;
+      case 'products':
+        app.innerHTML = mRenderProductsPage();
+        break;
+      case 'orders':
+        app.innerHTML = mRenderOrdersPage();
+        loadMerchantEscrowOrders();
+        break;
+      case 'revenues':
+        app.innerHTML = mRenderRevenuesPage();
+        mDrawRevenueChart();
+        break;
+      case 'reviews':
+        app.innerHTML = mRenderReviewsPage();
+        break;
+      case 'settings':
+        app.innerHTML = mRenderSettingsPage();
+        break;
+      default:
+        app.innerHTML = mRenderDashboard();
+        mDrawSalesChart();
+    }
+  }
+
+  function mRenderDashboard() {
+    const lowStockProducts = mState.products.filter(p => !p.unlimited && p.stock < 5);
+    const activeProductsCount = mState.products.filter(p => p.unlimited || p.stock > 0).length;
+    const recentOrders = mState.orders.slice(0, 4);
+
+    return `
+      <!-- الصف الأول: 4 بطاقات أساسية -->
+      <section class="m-section-block">
+        <div class="m-grid-2">
+          <div class="m-card">
+            <div class="m-kpi-label">إجمالي المبيعات (π)</div>
+            <div class="m-kpi-value">${mState.stats.totalSalesPi.toLocaleString('en-US')} π</div>
+            <div class="m-kpi-sub">
+              <span class="m-pos">▲ +${mState.stats.monthChangePct}% هذا الشهر</span>
+            </div>
+          </div>
+
+          <div class="m-card" onclick="mNavigate('orders')" style="cursor:pointer;">
+            <div class="m-kpi-label">الطلبات الجديدة هذا الأسبوع</div>
+            <div class="m-kpi-value">${mState.stats.newOrdersWeek.pending + mState.stats.newOrdersWeek.shipped}</div>
+            <div class="m-kpi-sub">
+              <span class="m-warn">انتظار: ${mState.stats.newOrdersWeek.pending}</span>
+              <span class="m-info-tag">مشحون: ${mState.stats.newOrdersWeek.shipped}</span>
+            </div>
+          </div>
+
+          <div class="m-card" onclick="mNavigate('products')" style="cursor:pointer;">
+            <div class="m-kpi-label">المنتجات النشطة</div>
+            <div class="m-kpi-value">${activeProductsCount}</div>
+            <div class="m-kpi-sub">
+              <span class="m-warn">⚠️ منخفض المخزون (&lt;5): ${lowStockProducts.length}</span>
+            </div>
+          </div>
+
+          <div class="m-card">
+            <div class="m-kpi-label">رصيد π المتاح للسحب</div>
+            <div class="m-kpi-value">${mState.stats.availablePi.toLocaleString('en-US')} π</div>
+            <button type="button" class="m-btn m-btn-green m-btn-sm m-btn-full" onclick="mNavigate('revenues')">سحب الأرباح</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- الصف الثاني: مؤشرات إضافية مختصرة -->
+      <section class="m-section-block">
+        <div class="m-grid-2">
+          <div class="m-card" onclick="mNavigate('reviews')" style="cursor:pointer;">
+            <div class="m-kpi-label">متوسط التقييم</div>
+            <div class="m-kpi-value">⭐ ${mState.stats.avgRating} / 5</div>
+            <div class="m-kpi-sub"><span class="m-pos">+${mState.stats.newReviewsCount} تقييمات جديدة</span></div>
+          </div>
+
+          <div class="m-card">
+            <div class="m-kpi-label">إجمالي المشاهدات</div>
+            <div class="m-kpi-value">👁️ ${mState.stats.totalViews.toLocaleString('en-US')}</div>
+            <div class="m-kpi-sub" style="color:var(--text-muted);">
+              ${mState.stats.topCountries.slice(0, 2).join(' • ')}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- الضمان (Escrow) وتحرير QR الفعلي -->
+      <section class="m-section-block">
+        <div class="m-section-header">
+          <h2 class="m-section-title">طلبات الضمان (Escrow) وتأكيد QR</h2>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="loadMerchantEscrowOrders()">تحديث</button>
+            <button type="button" class="m-btn m-btn-green m-btn-sm" onclick="openQrModal()">تأكيد QR</button>
+          </div>
+        </div>
+        <div id="mEscrowLiveOrdersList">
+          <div class="m-order-item">
+            <div style="font-size:12px;color:var(--text-muted);text-align:center;">جاري تحميل طلبات الضمان من قاعدة البيانات...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- مخطط المبيعات لآخر 30 يومًا -->
+      <section class="m-section-block">
+        <div class="m-section-header">
+          <h2 class="m-section-title">مخطط المبيعات (آخر 30 يومًا)</h2>
+          <span style="font-size:10.5px;color:var(--text-muted);">قيمة المبيعات اليومية بـ π</span>
+        </div>
+        <div class="m-chart-box">
+          <canvas id="mSales30Chart" width="420" height="175"></canvas>
+        </div>
+      </section>
+
+      <!-- أفضل المنتجات مبيعًا -->
+      <section class="m-section-block">
+        <div class="m-section-header">
+          <h2 class="m-section-title">أفضل المنتجات مبيعًا</h2>
+          <button type="button" class="m-link-btn" onclick="mNavigate('products')">عرض الكل</button>
+        </div>
+        <div class="m-h-scroll">
+          ${mState.products.slice(0, 5).map(p => `
+            <div class="m-top-prod-card">
+              <img class="m-top-prod-img" src="${p.image}" alt="${p.name}" />
+              <div style="font-size:12.5px;font-weight:800;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</div>
+              <div style="font-size:11.5px;font-weight:700;color:var(--primary);">${p.salesPi} π</div>
+              <div style="font-size:10.5px;color:var(--secondary-dark);font-weight:700;">مساهمة ${p.sharePct}%</div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <!-- الطلبات الأخيرة -->
+      <section class="m-section-block">
+        <div class="m-section-header">
+          <h2 class="m-section-title">الطلبات الأخيرة</h2>
+          <button type="button" class="m-link-btn" onclick="mNavigate('orders')">إدارة الطلبات</button>
+        </div>
+        ${recentOrders.map(o => `
+          <div class="m-order-item">
+            <div class="m-order-top">
+              <strong>#${o.id} • ${o.customer}</strong>
+              ${mStatusBadge(o.status)}
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);">
+              <span>${o.productName} (${o.spec})</span>
+              <strong style="color:var(--text-main);">${o.amountPi} π</strong>
+            </div>
+          </div>
+        `).join('')}
+      </section>
+    `;
+  }
+
+  function mDrawSalesChart() {
+    const canvas = document.getElementById('mSales30Chart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const data = mState.stats.dailySales30;
+    const w = canvas.width;
+    const h = canvas.height;
+    const pad = { top: 14, right: 10, bottom: 22, left: 34 };
+    const plotW = w - pad.left - pad.right;
+    const plotH = h - pad.top - pad.bottom;
+
+    ctx.clearRect(0, 0, w, h);
+
+    const maxVal = Math.max(...data) * 1.15;
+    const minVal = 0;
+
+    ctx.strokeStyle = '#eceff4';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.top + (plotH / 4) * i;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(w - pad.right, y);
+      ctx.stroke();
+
+      const val = Math.round(maxVal - ((maxVal - minVal) / 4) * i);
+      ctx.fillStyle = '#7F8C8D';
+      ctx.font = '10px Cairo';
+      ctx.fillText(val, 2, y + 3);
+    }
+
+    const points = data.map((v, idx) => {
+      const x = pad.left + (idx / (data.length - 1)) * plotW;
+      const y = pad.top + plotH - ((v - minVal) / (maxVal - minVal)) * plotH;
+      return { x, y };
+    });
+
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, pad.top + plotH);
+    points.forEach(pt => ctx.lineTo(pt.x, pt.y));
+    ctx.lineTo(points[points.length - 1].x, pad.top + plotH);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(39, 174, 96, 0.16)';
+    ctx.fill();
+
+    ctx.beginPath();
+    points.forEach((pt, idx) => {
+      if (idx === 0) ctx.moveTo(pt.x, pt.y);
+      else ctx.lineTo(pt.x, pt.y);
+    });
+    ctx.strokeStyle = '#8E44AD';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#7F8C8D';
+    ctx.font = '10px Cairo';
+    ctx.fillText('يوم 1', pad.left, h - 5);
+    ctx.fillText('يوم 15', pad.left + plotW * 0.44, h - 5);
+    ctx.fillText('يوم 30', w - pad.right - 28, h - 5);
+  }
+
+  function mRenderAddProductWizard() {
+    const hasDraft = !!localStorage.getItem(M_DRAFT_KEY);
+
+    return `
+      <div class="m-section-header">
+        <h2 class="m-section-title">إضافة منتج جديد</h2>
+        ${hasDraft ? `<button type="button" class="m-link-btn" onclick="mRestoreDraft()">استعادة المسودة</button>` : ''}
+      </div>
+
+      <div class="m-stepper">
+        <div class="m-step-box ${mWizard.step === 1 ? 'active' : mWizard.step > 1 ? 'done' : ''}">1. الصور والفئة</div>
+        <div class="m-step-box ${mWizard.step === 2 ? 'active' : mWizard.step > 2 ? 'done' : ''}">2. الوحدة والسعر</div>
+        <div class="m-step-box ${mWizard.step === 3 ? 'active' : ''}">3. التفاصيل والنشر</div>
+      </div>
+
+      <div class="m-card">
+        ${mWizard.step === 1 ? mRenderWizardStep1() : ''}
+        ${mWizard.step === 2 ? mRenderWizardStep2() : ''}
+        ${mWizard.step === 3 ? mRenderWizardStep3() : ''}
+
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:14px;">
+          ${mWizard.step > 1
+            ? `<button type="button" class="m-btn m-btn-outline" onclick="mPrevStep()">السابق</button>`
+            : `<button type="button" class="m-btn m-btn-outline" onclick="mNavigate('dashboard')">إلغاء</button>`
+          }
+          ${mWizard.step < 3
+            ? `<button type="button" class="m-btn m-btn-primary" onclick="mNextStep()">التالي</button>`
+            : `<button type="button" class="m-btn m-btn-green" onclick="mPublishProduct()">نشر المنتج الآن</button>`
+          }
+        </div>
+      </div>
+    `;
+  }
+
+  function mRenderWizardStep1() {
+    const subOptions = M_SUBCATEGORIES_BY_CAT[mWizard.category] || [];
+    return `
+      <div class="m-form-group">
+        <label class="m-form-label">الصور (حتى 5 صور) وفيديو قصير (60 ثانية أو أقل)</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <label class="m-btn m-btn-outline m-btn-sm" style="cursor:pointer;">
+            📷 إضافة صور
+            <input type="file" accept="image/*" multiple hidden onchange="mHandleMediaUpload(event, 'image')" />
+          </label>
+          <label class="m-btn m-btn-outline m-btn-sm" style="cursor:pointer;">
+            🎥 فيديو (≤60ث)
+            <input type="file" accept="video/*" hidden onchange="mHandleMediaUpload(event, 'video')" />
+          </label>
+          <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mAddDemoPhoto()">+ صورة تجريبية</button>
+        </div>
+        <div id="m-err-media" class="m-error-msg"></div>
+
+        <div class="m-media-grid">
+          ${mWizard.media.map((m, idx) => `
+            <div class="m-media-card">
+              ${m.isMain ? `<span class="m-main-tag">رئيسية</span>` : ''}
+              ${m.type === 'video'
+                ? `<video src="${m.url}" controls></video>`
+                : `<img src="${m.url}" alt="وسائط" />`
+              }
+              <div class="m-media-actions">
+                ${m.type === 'image' && !m.isMain ? `<button type="button" onclick="mSetMainImage(${idx})">رئيسية</button>` : ''}
+                ${idx > 0 ? `<button type="button" onclick="mMoveMedia(${idx}, -1)">◀</button>` : ''}
+                ${idx < mWizard.media.length - 1 ? `<button type="button" onclick="mMoveMedia(${idx}, 1)">▶</button>` : ''}
+                <button type="button" style="color:var(--danger);" onclick="mRemoveMedia(${idx})">✕</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="m-form-group">
+        <label class="m-form-label">اسم المنتج *</label>
+        <input id="mProdName" class="m-form-control" type="text" value="${escapeAttr(mWizard.name)}" oninput="mWizard.name = this.value" placeholder="مثال: تمر مجدول درجة أولى" />
+        <div id="m-err-name" class="m-error-msg"></div>
+      </div>
+
+      <div class="m-form-group">
+        <label class="m-form-label">وصف مختصر</label>
+        <textarea id="mProdDesc" class="m-form-textarea" rows="2" oninput="mWizard.description = this.value" placeholder="اكتب وصفاً واضحاً للمنتج ومصدره...">${escapeHtml(mWizard.description)}</textarea>
+      </div>
+
+      <div class="m-form-group">
+        <label class="m-form-label">الفئة الرئيسية (اختيار واحد)</label>
+        <div class="m-chips-wrap">
+          ${Object.keys(M_SUBCATEGORIES_BY_CAT).map(cat => `
+            <button type="button" class="m-chip ${mWizard.category === cat ? 'active' : ''}" onclick="mSelectMainCategory('${cat}')">${cat}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="m-form-group">
+        <label class="m-form-label">الفئات الفرعية (اختيار متعدد)</label>
+        <div class="m-chips-wrap">
+          ${subOptions.map(sub => {
+            const active = mWizard.subcategories.includes(sub);
+            return `<button type="button" class="m-chip ${active ? 'active' : ''}" onclick="mToggleSubcategory('${sub}')">${sub}</button>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function mRenderWizardStep2() {
+    let unitSectionHtml = '';
+
+    if (mWizard.category === 'نباتات') {
+      unitSectionHtml = `
+        <div class="m-form-group">
+          <label class="m-form-label">وحدة النباتات</label>
+          <div class="m-chips-wrap">
+            <button type="button" class="m-chip ${mWizard.unit === 'kg' ? 'active' : ''}" onclick="mWizard.unit='kg'; mRender()">كيلوغرام (kg)</button>
+            <button type="button" class="m-chip ${mWizard.unit === 'g' ? 'active' : ''}" onclick="mWizard.unit='g'; mRender()">جرام (g)</button>
+            <button type="button" class="m-chip ${mWizard.unit === 't' ? 'active' : ''}" onclick="mWizard.unit='t'; mRender()">طن متري (t)</button>
+          </div>
+        </div>
+        <div class="m-form-group">
+          <label class="m-form-label">قيمة الوزن لكل وحدة (${mWizard.unit})</label>
+          <input type="number" step="0.01" class="m-form-control" value="${mWizard.weightValue}" oninput="mWizard.weightValue = parseFloat(this.value) || 0" />
+        </div>
+      `;
+    } else if (mWizard.category === 'حيوانات') {
+      unitSectionHtml = `
+        <div class="m-form-group">
+          <label class="m-form-label">نوع الطرح الحيواني</label>
+          <div class="m-chips-wrap">
+            <button type="button" class="m-chip ${mWizard.animalKind === 'live' ? 'active' : ''}" onclick="mWizard.animalKind='live'; mWizard.unit='head'; mRender()">حيوانات حية (head / unit)</button>
+            <button type="button" class="m-chip ${mWizard.animalKind === 'byproduct' ? 'active' : ''}" onclick="mWizard.animalKind='byproduct'; mWizard.unit=mWizard.byproductUnit; mRender()">منتجات حيوانية</button>
+          </div>
+        </div>
+        ${mWizard.animalKind === 'live' ? `
+          <div class="m-grid-2">
+            <div class="m-form-group">
+              <label class="m-form-label">الوحدة</label>
+              <select class="m-form-select" onchange="mWizard.unit = this.value">
+                <option value="head" ${mWizard.unit === 'head' ? 'selected' : ''}>رأس (head)</option>
+                <option value="unit" ${mWizard.unit === 'unit' ? 'selected' : ''}>وحدة (unit)</option>
+              </select>
+            </div>
+            <div class="m-form-group">
+              <label class="m-form-label">الوزن التقريبي (kg)</label>
+              <input type="number" step="0.1" class="m-form-control" value="${mWizard.weightValue}" oninput="mWizard.weightValue = parseFloat(this.value) || 0" />
+            </div>
+          </div>
+        ` : `
+          <div class="m-grid-2">
+            <div class="m-form-group">
+              <label class="m-form-label">وحدة المنتج الحيواني</label>
+              <select class="m-form-select" onchange="mWizard.byproductUnit = this.value; mWizard.unit = this.value">
+                <option value="L" ${mWizard.byproductUnit === 'L' ? 'selected' : ''}>لتر (L)</option>
+                <option value="kg" ${mWizard.byproductUnit === 'kg' ? 'selected' : ''}>كيلوغرام (kg)</option>
+                <option value="pcs" ${mWizard.byproductUnit === 'pcs' ? 'selected' : ''}>عدد / قطع (pcs)</option>
+                <option value="dozen" ${mWizard.byproductUnit === 'dozen' ? 'selected' : ''}>دستة (dozen)</option>
+              </select>
+            </div>
+            <div class="m-form-group">
+              <label class="m-form-label">حجم / وزن العبوة أو العدد</label>
+              <input type="number" step="0.01" class="m-form-control" value="${mWizard.weightValue}" oninput="mWizard.weightValue = parseFloat(this.value) || 0" />
+            </div>
+          </div>
+        `}
+      `;
+    } else if (mWizard.category === 'مدخلات') {
+      unitSectionHtml = `
+        <div class="m-form-group">
+          <label class="m-form-label">طبيعة المدخل الزراعي</label>
+          <div class="m-chips-wrap">
+            <button type="button" class="m-chip ${mWizard.inputKind === 'solid' ? 'active' : ''}" onclick="mWizard.inputKind='solid'; mWizard.unit='kg'; mRender()">صلبة (بذور، أسمدة، أعلاف)</button>
+            <button type="button" class="m-chip ${mWizard.inputKind === 'liquid' ? 'active' : ''}" onclick="mWizard.inputKind='liquid'; mWizard.unit=mWizard.liquidUnit; mRender()">سائلة (L / mL)</button>
+          </div>
+        </div>
+        ${mWizard.inputKind === 'solid' ? `
+          <div class="m-form-group">
+            <label class="m-form-label">الوحدة وأزرار الوزن السريعة</label>
+            <div class="m-chips-wrap" style="margin-bottom:6px;">
+              <button type="button" class="m-chip ${mWizard.unit === 'kg' ? 'active' : ''}" onclick="mWizard.unit='kg'; mRender()">kg</button>
+              <button type="button" class="m-chip ${mWizard.unit === 't' ? 'active' : ''}" onclick="mWizard.unit='t'; mRender()">t</button>
+              <button type="button" class="m-chip ${mWizard.unit === 'bag' ? 'active' : ''}" onclick="mWizard.unit='bag'; mRender()">bag</button>
+            </div>
+            <div class="m-chips-wrap" style="margin-bottom:6px;">
+              <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mWizard.weightValue=25; mRender()">25 كجم</button>
+              <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mWizard.weightValue=50; mRender()">50 كجم</button>
+              <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mWizard.weightValue=100; mRender()">100 كجم</button>
+            </div>
+            <input type="number" step="0.01" class="m-form-control" value="${mWizard.weightValue}" oninput="mWizard.weightValue = parseFloat(this.value) || 0" placeholder="وزن مخصص" />
+          </div>
+        ` : `
+          <div class="m-grid-2">
+            <div class="m-form-group">
+              <label class="m-form-label">الوحدة السائلة</label>
+              <select class="m-form-select" onchange="mWizard.liquidUnit = this.value; mWizard.unit = this.value">
+                <option value="L" ${mWizard.liquidUnit === 'L' ? 'selected' : ''}>لتر (L)</option>
+                <option value="mL" ${mWizard.liquidUnit === 'mL' ? 'selected' : ''}>مليلتر (mL)</option>
+              </select>
+            </div>
+            <div class="m-form-group">
+              <label class="m-form-label">السعة</label>
+              <input type="number" step="0.01" class="m-form-control" value="${mWizard.weightValue}" oninput="mWizard.weightValue = parseFloat(this.value) || 0" />
+            </div>
+          </div>
+        `}
+      `;
+    } else if (mWizard.category === 'مزادات') {
+      unitSectionHtml = `
+        <div class="m-form-group">
+          <label class="m-form-label">طبيعة الطرح في المزاد</label>
+          <div class="m-chips-wrap">
+            <button type="button" class="m-chip ${mWizard.auctionKind === 'weight' ? 'active' : ''}" onclick="mWizard.auctionKind='weight'; mWizard.unit='kg'; mRender()">وزن قياسي (kg / t)</button>
+            <button type="button" class="m-chip ${mWizard.auctionKind === 'lot' ? 'active' : ''}" onclick="mWizard.auctionKind='lot'; mWizard.unit='lot'; mRender()">لوت / دفعة (lot / unit)</button>
+          </div>
+        </div>
+        <div class="m-grid-2">
+          <div class="m-form-group">
+            <label class="m-form-label">الوحدة</label>
+            <select class="m-form-select" onchange="mWizard.unit = this.value">
+              ${mWizard.auctionKind === 'weight'
+                ? `<option value="kg">kg</option><option value="t">t</option>`
+                : `<option value="lot">لوت (lot)</option><option value="unit">وحدة (unit)</option>`
+              }
+            </select>
+          </div>
+          <div class="m-form-group">
+            <label class="m-form-label">الوزن أو عدد الوحدات</label>
+            <input type="number" step="0.01" class="m-form-control" value="${mWizard.weightValue}" oninput="mWizard.weightValue = parseFloat(this.value) || 0" />
+          </div>
+        </div>
+        <div class="m-grid-2">
+          <div class="m-form-group">
+            <label class="m-form-label">سعر البدء (π)</label>
+            <input type="number" step="0.01" class="m-form-control" value="${mWizard.auctionStartPi}" oninput="mWizard.auctionStartPi = parseFloat(this.value) || 0" />
+          </div>
+          <div class="m-form-group">
+            <label class="m-form-label">الحد الأدنى للزيادة (π)</label>
+            <input type="number" step="0.01" class="m-form-control" value="${mWizard.auctionMinIncPi}" oninput="mWizard.auctionMinIncPi = parseFloat(this.value) || 0" />
+          </div>
+        </div>
+      `;
+    }
+
+    const discountPct = (mWizard.comparePricePi && mWizard.pricePi && Number(mWizard.comparePricePi) > Number(mWizard.pricePi))
+      ? Math.round(((Number(mWizard.comparePricePi) - Number(mWizard.pricePi)) / Number(mWizard.comparePricePi)) * 100)
+      : 0;
+
+    return `
+      ${unitSectionHtml}
+
+      <div class="m-grid-2">
+        <div class="m-form-group">
+          <label class="m-form-label">السعر بالـ π *</label>
+          <input type="number" step="0.01" class="m-form-control" value="${mWizard.pricePi}" oninput="mWizard.pricePi = this.value; mRender()" placeholder="0.00" />
+          <div id="m-err-price" class="m-error-msg"></div>
+        </div>
+        <div class="m-form-group">
+          <label class="m-form-label">السعر قبل الخصم (π)</label>
+          <input type="number" step="0.01" class="m-form-control" value="${mWizard.comparePricePi}" oninput="mWizard.comparePricePi = this.value; mRender()" placeholder="اختياري" />
+        </div>
+      </div>
+
+      ${discountPct > 0 ? `
+        <div class="m-form-group">
+          <span class="m-pos">نسبة الخصم التلقائية: ${discountPct}%</span>
+        </div>
+      ` : ''}
+
+      <div class="m-form-group">
+        <label class="m-form-label">الكمية المتوفرة بالمخزون</label>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="number" class="m-form-control" ${mWizard.unlimited ? 'disabled' : ''} value="${mWizard.stock}" oninput="mWizard.stock = parseInt(this.value) || 0; mRender()" />
+          <label style="font-size:11.5px;font-weight:700;white-space:nowrap;">
+            <input type="checkbox" ${mWizard.unlimited ? 'checked' : ''} onchange="mWizard.unlimited = this.checked; mRender()" /> غير محدود
+          </label>
+        </div>
+        ${!mWizard.unlimited && mWizard.stock < 5 ? `<div class="m-warn" style="margin-top:6px;">⚠️ تنبيه: الكمية أقل من 5 وحدات</div>` : ''}
+      </div>
+    `;
+  }
+
+  function mRenderWizardStep3() {
+    return `
+      <button type="button" class="m-collapse-header" onclick="mToggleCollapse('mExtraDetailsBox')">
+        <span>تفاصيل إضافية (مدة التوصيل، الإرجاع، المكونات، الأبعاد)</span>
+        <span>▼</span>
+      </button>
+
+      <div id="mExtraDetailsBox" class="m-collapse-body open">
+        <div class="m-form-group">
+          <label class="m-form-label">مدة التوصيل</label>
+          <input type="text" class="m-form-control" value="${escapeAttr(mWizard.deliveryDays)}" oninput="mWizard.deliveryDays = this.value" />
+        </div>
+        <div class="m-form-group">
+          <label class="m-form-label">سياسة الإرجاع</label>
+          <input type="text" class="m-form-control" value="${escapeAttr(mWizard.returnPolicy)}" oninput="mWizard.returnPolicy = this.value" />
+        </div>
+        <div class="m-form-group">
+          <label class="m-form-label">المكونات / المواد</label>
+          <input type="text" class="m-form-control" value="${escapeAttr(mWizard.materials)}" oninput="mWizard.materials = this.value" placeholder="مثال: طبيعي 100%" />
+        </div>
+        <div class="m-form-group">
+          <label class="m-form-label">الأبعاد / الوزن التفصيلي</label>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:5px;">
+            الأساسي: <strong>${mWizard.weightValue} ${mWizard.unit}</strong>
+          </div>
+          <input type="number" step="0.01" class="m-form-control" value="${mWizard.extraWeightKg}" oninput="mWizard.extraWeightKg = parseFloat(this.value) || 0" placeholder="وزن العبوة الخارجية (kg)" />
+        </div>
+      </div>
+
+      <div class="m-card" style="background:var(--bg-light);">
+        <div style="font-size:12.5px;font-weight:800;margin-bottom:5px;">ملخص النشر</div>
+        <div style="font-size:12px;">الاسم: <strong>${escapeHtml(mWizard.name || '—')}</strong></div>
+        <div style="font-size:12px;">الفئة: <strong>${mWizard.category}</strong> (${mWizard.subcategories.join('، ') || 'بدون فرعية'})</div>
+        <div style="font-size:12px;">الوحدة والسعر: <strong>${mWizard.weightValue} ${mWizard.unit}</strong> — <strong>${mWizard.pricePi || 0} π</strong></div>
+      </div>
+    `;
+  }
+
+  function mHandleMediaUpload(event, type) {
+    const files = Array.from(event.target.files || []);
+    for (const file of files) {
+      if (type === 'image') {
+        const imgCount = mWizard.media.filter(m => m.type === 'image').length;
+        if (imgCount >= 5) {
+          mShowToast('الحد الأقصى 5 صور فقط');
+          break;
+        }
+        const url = URL.createObjectURL(file);
+        const hasMain = mWizard.media.some(m => m.isMain);
+        mWizard.media.push({ type: 'image', url, isMain: !hasMain });
+      } else if (type === 'video') {
+        const url = URL.createObjectURL(file);
+        const vid = document.createElement('video');
+        vid.preload = 'metadata';
+        vid.onloadedmetadata = () => {
+          if (vid.duration > 60) {
+            mShowToast('مدة الفيديو يجب ألا تتجاوز 60 ثانية');
+            return;
+          }
+          mWizard.media = mWizard.media.filter(m => m.type !== 'video');
+          mWizard.media.push({ type: 'video', url, isMain: false });
+          mRender();
+        };
+        vid.src = url;
+        return;
+      }
+    }
+    mRender();
+  }
+
+  function mAddDemoPhoto() {
+    const imgCount = mWizard.media.filter(m => m.type === 'image').length;
+    if (imgCount >= 5) return mShowToast('الحد الأقصى 5 صور');
+    const samples = [
+      'https://images.unsplash.com/photo-1590080876355-0ef22c030c57?w=400&q=80',
+      'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=400&q=80',
+      'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80'
+    ];
+    const url = samples[imgCount % samples.length];
+    const hasMain = mWizard.media.some(m => m.isMain);
+    mWizard.media.push({ type: 'image', url, isMain: !hasMain });
+    mRender();
+  }
+
+  function mSetMainImage(idx) {
+    mWizard.media.forEach((m, i) => {
+      if (m.type === 'image') m.isMain = (i === idx);
+    });
+    mRender();
+  }
+
+  function mMoveMedia(idx, dir) {
+    const target = idx + dir;
+    if (target < 0 || target >= mWizard.media.length) return;
+    const temp = mWizard.media[idx];
+    mWizard.media[idx] = mWizard.media[target];
+    mWizard.media[target] = temp;
+    mRender();
+  }
+
+  function mRemoveMedia(idx) {
+    const removedMain = mWizard.media[idx]?.isMain;
+    mWizard.media.splice(idx, 1);
+    if (removedMain) {
+      const firstImg = mWizard.media.find(m => m.type === 'image');
+      if (firstImg) firstImg.isMain = true;
+    }
+    mRender();
+  }
+
+  function mSelectMainCategory(cat) {
+    mWizard.category = cat;
+    mWizard.subcategories = [];
+    if (cat === 'نباتات') mWizard.unit = 'kg';
+    else if (cat === 'حيوانات') mWizard.unit = mWizard.animalKind === 'live' ? 'head' : mWizard.byproductUnit;
+    else if (cat === 'مدخلات') mWizard.unit = mWizard.inputKind === 'solid' ? 'kg' : mWizard.liquidUnit;
+    else if (cat === 'مزادات') mWizard.unit = mWizard.auctionKind === 'weight' ? 'kg' : 'lot';
+    mRender();
+  }
+
+  function mToggleSubcategory(sub) {
+    if (mWizard.subcategories.includes(sub)) {
+      mWizard.subcategories = mWizard.subcategories.filter(s => s !== sub);
+    } else {
+      mWizard.subcategories.push(sub);
+    }
+    mRender();
+  }
+
+  function mNextStep() {
+    if (mWizard.step === 1 && !mWizard.name.trim()) {
+      const el = document.getElementById('m-err-name');
+      if (el) el.textContent = 'اسم المنتج مطلوب قبل الانتقال للخطوة التالية';
+      return;
+    }
+    if (mWizard.step === 2 && (!mWizard.pricePi || Number(mWizard.pricePi) <= 0)) {
+      const el = document.getElementById('m-err-price');
+      if (el) el.textContent = 'يرجى إدخال سعر صحيح بالـ π';
+      return;
+    }
+    mWizard.step++;
+    mRender();
+  }
+
+  function mPrevStep() {
+    if (mWizard.step > 1) {
+      mWizard.step--;
+      mRender();
+    }
+  }
+
+  function mToggleCollapse(id) {
+    document.getElementById(id)?.classList.toggle('open');
+  }
+
+  function mMapCategoryToMarketKey(arCat) {
+    if (arCat === 'نباتات') return 'plants';
+    if (arCat === 'حيوانات') return 'animals';
+    if (arCat === 'مدخلات') return 'inputs';
+    if (arCat === 'مزادات') return 'auctions';
+    return 'plants';
+  }
+
+  function mPublishProduct() {
+    if (!mWizard.name.trim()) {
+      mWizard.step = 1;
+      mRender();
+      mShowToast('يرجى إدخال اسم المنتج');
+      return;
+    }
+    if (!mWizard.pricePi || Number(mWizard.pricePi) <= 0) {
+      mWizard.step = 2;
+      mRender();
+      mShowToast('يرجى إدخال السعر بالـ π');
       return;
     }
 
-    const toProcess = files.slice(0, availableSlots);
-    if (files.length > availableSlots) {
-      errorEl.textContent = `تمت إضافة ${availableSlots} صور فقط (الحد الأقصى 10 صور).`;
-    }
+    const mainMedia = mWizard.media.find(m => m.isMain && m.type === 'image')
+      || mWizard.media.find(m => m.type === 'image')
+      || { url: 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=400&q=80' };
 
-    for (const file of toProcess) {
-      try {
-        compressedImages.push(await compressImageFile(file));
-      } catch (_) {
-        errorEl.textContent = "تعذر ضغط إحدى الصور.";
-      }
-    }
-    renderImagesPreview();
-    event.target.value = "";
-  }
-
-  function removeImage(idx) {
-    compressedImages.splice(idx, 1);
-    document.getElementById("imgError").textContent = "";
-    renderImagesPreview();
-  }
-
-  function renderImagesPreview() {
-    document.getElementById("imgCounter").textContent = `${compressedImages.length} / ${MAX_IMAGES}`;
-    document.getElementById("imagesPreview").innerHTML = compressedImages.map((img, idx) => `
-      <div class="img-thumb">
-        <img src="${img.dataUrl}" alt="صورة ${idx + 1}">
-        <button type="button" class="img-remove" onclick="removeImage(${idx})">×</button>
-        <div class="img-badge">${img.kbSize} KB</div>
-      </div>
-    `).join("");
-  }
-
-  function handleVideoUpload(event) {
-    const file = event.target.files && event.target.files[0];
-    const errorEl = document.getElementById("videoError");
-    errorEl.textContent = "";
-    if (!file) return;
-
-    const tempUrl = URL.createObjectURL(file);
-    const tempVideo = document.createElement("video");
-    tempVideo.preload = "metadata";
-    tempVideo.src = tempUrl;
-
-    tempVideo.onloadedmetadata = () => {
-      const duration = Math.round(tempVideo.duration);
-      if (duration > MAX_VIDEO_SECONDS) {
-        URL.revokeObjectURL(tempUrl);
-        selectedVideo = null;
-        document.getElementById("videoPreviewBox").style.display = "none";
-        errorEl.textContent = `مدة الفيديو (${duration} ثانية) تتجاوز الحد المسموح (30 ثانية).`;
-        event.target.value = "";
-        return;
-      }
-      selectedVideo = { file, url: tempUrl, duration };
-      document.getElementById("videoPlayer").src = tempUrl;
-      document.getElementById("videoDurationText").textContent = `المدة: ${duration} ثانية (مقبول)`;
-      document.getElementById("videoPreviewBox").style.display = "block";
+    const newProd = {
+      id: 'PRD-' + Math.floor(200 + Math.random() * 799),
+      name: mWizard.name.trim(),
+      category: mWizard.category,
+      subcategories: mWizard.subcategories,
+      unit: mWizard.unit,
+      weightValue: mWizard.weightValue || 1,
+      pricePi: Number(mWizard.pricePi),
+      comparePricePi: mWizard.comparePricePi ? Number(mWizard.comparePricePi) : null,
+      stock: mWizard.unlimited ? 999 : (mWizard.stock || 0),
+      unlimited: !!mWizard.unlimited,
+      salesPi: 0,
+      sharePct: 0,
+      image: mainMedia.url
     };
 
-    tempVideo.onerror = () => {
-      URL.revokeObjectURL(tempUrl);
-      errorEl.textContent = "تعذر قراءة ملف الفيديو.";
-      event.target.value = "";
-    };
-  }
+    mState.products.unshift(newProd);
+    localStorage.removeItem(M_DRAFT_KEY);
+    mLogActivity(`إضافة منتج جديد: ${newProd.name}`);
+    mSaveState();
 
-  function clearVideo() {
-    if (selectedVideo && selectedVideo.url) URL.revokeObjectURL(selectedVideo.url);
-    selectedVideo = null;
-    document.getElementById("videoInput").value = "";
-    document.getElementById("videoError").textContent = "";
-    document.getElementById("videoPlayer").removeAttribute("src");
-    document.getElementById("videoPreviewBox").style.display = "none";
-  }
-
-  function handlePublish(event) {
-    event.preventDefault();
-    const name = document.getElementById("prodName").value.trim();
-    const category = document.getElementById("prodCategory").value;
-    const chip = document.getElementById("prodSubchip").value;
-    const qty = document.getElementById("prodQty").value;
-    const priceNum = parseFloat(document.getElementById("prodPrice").value);
-    const location = document.getElementById("prodLocation").value.trim();
-    const desc = document.getElementById("prodDesc").value.trim();
-    if (!name || !category || !chip || !qty || isNaN(priceNum) || !location || !desc) return;
-
-    const sellerName = cleanUsername(piAuthenticatedUser) || DEFAULT_SELLER_USERNAME;
-    const newItem = {
+    // مزامنة المنتج الجديد مع كتالوج السوق الرئيسي
+    const marketCat = mMapCategoryToMarketKey(mWizard.category);
+    const defaultChip = (subpagesChips[marketCat] && subpagesChips[marketCat][0]) || 'البذور والحبوب';
+    catalogItems.unshift({
       id: Date.now(),
-      name,
-      sellerUsername: sellerName,
-      category,
-      chip,
-      qty: `${qty} وحدة`,
-      priceNum,
-      priceText: `${priceNum} π`,
-      location,
-      desc,
-      icon: getCategoryIcon(category),
-      images: [...compressedImages],
-      video: selectedVideo ? { ...selectedVideo } : null,
-      isAuction: category === "auctions"
-    };
-
-    catalogItems.unshift(newItem);
-    merchantUploadedCount += 1;
-    document.getElementById("merchantCount").textContent = merchantUploadedCount;
-
-    activeChipByPage[category] = chip;
-    event.target.reset();
-    document.getElementById("prodSubchip").innerHTML = `<option value="">اختر القسم الفرعي</option>`;
-    compressedImages = [];
-    renderImagesPreview();
-    selectedVideo = null;
-    document.getElementById("videoInput").value = "";
-    document.getElementById("videoPlayer").removeAttribute("src");
-    document.getElementById("videoPreviewBox").style.display = "none";
-
+      name: newProd.name,
+      sellerUsername: cleanUsername(piAuthenticatedUser) || DEFAULT_SELLER_USERNAME,
+      priceNum: newProd.pricePi,
+      priceText: `${newProd.pricePi} π`,
+      category: marketCat,
+      chip: defaultChip,
+      qty: `${newProd.weightValue} ${newProd.unit}`,
+      location: mState.merchant.city || 'حدائق أكتوبر',
+      desc: mWizard.description.trim() || `منتج ${newProd.name} من ${mState.merchant.name}.`,
+      photo: mainMedia.url,
+      images: [],
+      video: null,
+      isAuction: marketCat === 'auctions'
+    });
     applyFilters();
+
+    mWizard.step = 1;
+    mWizard.name = '';
+    mWizard.description = '';
+    mWizard.pricePi = '';
+    mWizard.comparePricePi = '';
+    mWizard.media = [];
+
+    mShowToast('تم نشر المنتج في لوحة التاجر والسوق!');
     pushAlert({
-      title: "تم نشر منتج جديد",
-      body: `أضفت "${name}" (${priceNum} π) في ${location}.`,
-      target: "merchant",
+      title: 'تم نشر منتج جديد',
+      body: `أضفت "${newProd.name}" (${newProd.pricePi} π) إلى السوق.`,
+      target: 'merchant',
       forMerchant: true
     });
-    alert("تم نشر المنتج بنجاح وسيظهر في الصفحة الرئيسية وفي صفحته الفرعية وفي البحث والتصفية!");
-    navigateTo("home");
+    mNavigate('products');
   }
 
+  setInterval(() => {
+    if (activePage === 'merchant' && mCurrentRoute === 'add-product' && (mWizard.name || mWizard.pricePi || mWizard.media.length)) {
+      const serializable = { ...mWizard, media: mWizard.media.filter(m => !m.url.startsWith('blob:')) };
+      localStorage.setItem(M_DRAFT_KEY, JSON.stringify(serializable));
+      const ind = document.getElementById('mDraftIndicator');
+      if (ind) ind.textContent = `تم حفظ المسودة تلقائياً (${new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })})`;
+    }
+  }, 30000);
+
+  function mRestoreDraft() {
+    const raw = localStorage.getItem(M_DRAFT_KEY);
+    if (!raw) return;
+    mWizard = { ...mWizard, ...JSON.parse(raw) };
+    mShowToast('تمت استعادة المسودة المحفوظة');
+    mRender();
+  }
+
+  function mRenderProductsPage() {
+    return `
+      <div class="m-section-header">
+        <h2 class="m-section-title">المنتجات (${mState.products.length})</h2>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mNavigate('reviews')">⭐ التقييمات</button>
+          <button type="button" class="m-btn m-btn-primary m-btn-sm" onclick="mNavigate('add-product')">+ منتج جديد</button>
+        </div>
+      </div>
+      ${mState.products.map(p => `
+        <div class="m-order-item">
+          <div style="display:flex;gap:10px;align-items:center;">
+            <img src="${p.image}" alt="${p.name}" style="width:54px;height:54px;border-radius:10px;object-fit:cover;" />
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:800;font-size:13px;">${p.name}</div>
+              <div style="font-size:11px;color:var(--text-muted);">${p.category} • ${p.weightValue} ${p.unit}</div>
+              <div style="margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <strong style="color:var(--primary);font-size:12.5px;">${p.pricePi} π</strong>
+                ${p.unlimited
+                  ? `<span class="m-pos">مخزون غير محدود</span>`
+                  : (p.stock < 5
+                    ? `<span class="m-warn">منخفض (${p.stock})</span>`
+                    : `<span class="m-info-tag">متوفر: ${p.stock}</span>`)
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    `;
+  }
+
+  function mRenderOrdersPage() {
+    const q = (document.getElementById('mOrderSearch')?.value || '').toLowerCase();
+    const stFilter = document.getElementById('mOrderStatusFilter')?.value || 'all';
+    const catFilter = document.getElementById('mOrderCatFilter')?.value || 'all';
+
+    const filtered = mState.orders.filter(o => {
+      const matchQ = !q || o.id.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q);
+      const matchSt = stFilter === 'all' || o.status === stFilter;
+      const matchCat = catFilter === 'all' || o.category === catFilter;
+      return matchQ && matchSt && matchCat;
+    });
+
+    return `
+      <div class="m-section-header">
+        <h2 class="m-section-title">إدارة الطلبات</h2>
+        <button type="button" class="m-btn m-btn-green m-btn-sm" onclick="openQrModal()">تأكيد QR</button>
+      </div>
+
+      <div class="m-card m-section-block">
+        <div class="m-form-group">
+          <input id="mOrderSearch" class="m-form-control" type="text" placeholder="بحث برقم الطلب أو اسم العميل..." oninput="mRender()" />
+        </div>
+        <div class="m-grid-2">
+          <select id="mOrderStatusFilter" class="m-form-select" onchange="mRender()">
+            <option value="all">كل الحالات</option>
+            <option value="pending">قيد الانتظار</option>
+            <option value="shipped">تم الشحن</option>
+            <option value="completed">مكتمل</option>
+            <option value="cancelled">ملغي</option>
+          </select>
+          <select id="mOrderCatFilter" class="m-form-select" onchange="mRender()">
+            <option value="all">كل الفئات</option>
+            <option value="نباتات">نباتات</option>
+            <option value="حيوانات">حيوانات</option>
+            <option value="مدخلات">مدخلات</option>
+            <option value="مزادات">مزادات</option>
+          </select>
+        </div>
+      </div>
+
+      ${filtered.map(o => `
+        <div class="m-order-item">
+          <div class="m-order-top">
+            <div>
+              <strong>#${o.id}</strong> • <span>${o.customer}</span>
+              <div style="font-size:11px;color:var(--text-muted);">${o.date} — ${o.country}</div>
+            </div>
+            ${mStatusBadge(o.status)}
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:9px;">
+            <img src="${o.productImg}" alt="${o.productName}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;" />
+            <div style="flex:1;">
+              <div style="font-size:12.5px;font-weight:700;">${o.productName}</div>
+              <div style="font-size:11.5px;color:var(--text-muted);">${o.spec} • <strong>${o.amountPi} π</strong></div>
+            </div>
+          </div>
+          <div class="m-chips-wrap">
+            <button type="button" class="m-btn m-btn-green m-btn-sm" onclick="mUpdateOrderStatus('${o.id}', 'completed')">تأكيد</button>
+            <button type="button" class="m-btn m-btn-primary m-btn-sm" onclick="mUpdateOrderStatus('${o.id}', 'shipped')">تحديث الشحن</button>
+            <button type="button" class="m-btn m-btn-outline m-btn-sm" style="color:var(--danger);" onclick="mUpdateOrderStatus('${o.id}', 'cancelled')">إلغاء</button>
+            <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mShowToast('تم تجهيز فاتورة الطلب #${o.id}')">فاتورة</button>
+            <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mShowToast('تم إرسال إشعار للعميل ${o.customer}')">إشعار</button>
+          </div>
+        </div>
+      `).join('') || `<div class="m-card">لا توجد طلبات مطابقة للبحث.</div>`}
+    `;
+  }
+
+  function mUpdateOrderStatus(orderId, newStatus) {
+    const ord = mState.orders.find(o => o.id === orderId);
+    if (!ord) return;
+    ord.status = newStatus;
+    mLogActivity(`تحديث حالة الطلب #${orderId} إلى ${newStatus}`);
+    mSaveState();
+    mShowToast(`تم تحديث الطلب #${orderId}`);
+    mRender();
+  }
+
+  function mRenderRevenuesPage() {
+    const gross = mState.stats.totalSalesPi;
+    const net = +(gross * 0.95).toFixed(2);
+    const avail = mState.stats.availablePi;
+
+    return `
+      <div class="m-section-header">
+        <h2 class="m-section-title">الإيرادات والدفعات</h2>
+      </div>
+
+      <div class="m-grid-2 m-section-block">
+        <div class="m-card">
+          <div class="m-kpi-label">إجمالي الإيرادات</div>
+          <div class="m-kpi-value">${gross.toLocaleString('en-US')} π</div>
+        </div>
+        <div class="m-card">
+          <div class="m-kpi-label">الصافي بعد العمولات (5%)</div>
+          <div class="m-kpi-value" style="color:var(--secondary-dark);">${net.toLocaleString('en-US')} π</div>
+        </div>
+      </div>
+
+      <div class="m-card m-section-block">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <div class="m-kpi-label">الرصيد المتاح للسحب</div>
+            <div class="m-kpi-value">${avail.toLocaleString('en-US')} π</div>
+            <div class="m-warn">الحد الأدنى للسحب: ${mState.stats.minWithdrawPi} π</div>
+          </div>
+          <button type="button" class="m-btn m-btn-green" onclick="mRequestWithdrawal()">طلب سحب</button>
+        </div>
+      </div>
+
+      <div class="m-section-block">
+        <div class="m-section-header">
+          <h3 class="m-section-title">الأداء الشهري ومقارنة الشهر السابق</h3>
+        </div>
+        <div class="m-chart-box">
+          <canvas id="mRevenueBarChart" width="420" height="175"></canvas>
+        </div>
+      </div>
+
+      <div class="m-card">
+        <h3 class="m-section-title" style="margin-bottom:8px;">سجل السحوبات</h3>
+        <div class="m-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الرقم</th>
+                <th>التاريخ</th>
+                <th>المبلغ</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${mState.withdrawals.map(w => `
+                <tr>
+                  <td>#${w.id}</td>
+                  <td>${w.date}</td>
+                  <td><strong>${w.amountPi} π</strong></td>
+                  <td>${mStatusBadge(w.status)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function mRequestWithdrawal() {
+    const minP = mState.stats.minWithdrawPi;
+    if (mState.stats.availablePi < minP) {
+      return mShowToast(`الرصيد أقل من الحد الأدنى (${minP} π)`);
+    }
+    const amount = Math.min(100, mState.stats.availablePi);
+    mState.stats.availablePi = +(mState.stats.availablePi - amount).toFixed(2);
+    mState.withdrawals.unshift({
+      id: 'WDR-' + Math.floor(400 + Math.random() * 599),
+      date: '2026-12-08',
+      amountPi: amount,
+      status: 'pending',
+      wallet: 'Pi Mainnet Wallet'
+    });
+    mLogActivity(`طلب سحب أرباح بقيمة ${amount} π`);
+    mSaveState();
+    mShowToast(`تم إرسال طلب سحب ${amount} π`);
+    mRender();
+  }
+
+  function mDrawRevenueChart() {
+    const canvas = document.getElementById('mRevenueBarChart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const items = mState.stats.monthlyRevenue;
+    const w = canvas.width;
+    const h = canvas.height;
+    const pad = { top: 16, right: 12, bottom: 24, left: 36 };
+    const plotW = w - pad.left - pad.right;
+    const plotH = h - pad.top - pad.bottom;
+    const maxVal = Math.max(...items.map(i => Math.max(i.gross, i.prev))) * 1.15;
+
+    ctx.clearRect(0, 0, w, h);
+
+    const groupW = plotW / items.length;
+    items.forEach((it, idx) => {
+      const x0 = pad.left + idx * groupW + groupW * 0.16;
+      const barW = groupW * 0.28;
+
+      const prevH = (it.prev / maxVal) * plotH;
+      const currH = (it.gross / maxVal) * plotH;
+
+      ctx.fillStyle = '#d6c2e6';
+      ctx.fillRect(x0, pad.top + plotH - prevH, barW, prevH);
+
+      ctx.fillStyle = '#8E44AD';
+      ctx.fillRect(x0 + barW + 4, pad.top + plotH - currH, barW, currH);
+
+      ctx.fillStyle = '#2C3E50';
+      ctx.font = '10.5px Cairo';
+      ctx.fillText(it.month, x0, h - 6);
+    });
+  }
+
+  function mRenderReviewsPage() {
+    return `
+      <div class="m-section-header">
+        <h2 class="m-section-title">التقييمات</h2>
+        <span class="m-pos">⭐ ${mState.stats.avgRating} (${mState.reviews.length} تقييمات)</span>
+      </div>
+
+      ${mState.reviews.map(r => `
+        <div class="m-order-item">
+          <div class="m-order-top">
+            <strong>${r.customer}</strong>
+            <span style="color:#f39c12;font-weight:800;">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">المنتج: ${r.productName} • ${r.date}</div>
+          <p style="font-size:12.5px;margin-bottom:8px;">${r.comment}</p>
+          ${r.reply
+            ? `<div style="background:var(--green-light);padding:8px 10px;border-radius:8px;font-size:11.5px;color:var(--secondary-dark);"><strong>ردك:</strong> ${r.reply}</div>`
+            : `<div style="display:flex;gap:6px;">
+                 <input id="m-reply-${r.id}" class="m-form-control" type="text" placeholder="اكتب رداً مباشراً على التقييم..." />
+                 <button type="button" class="m-btn m-btn-primary m-btn-sm" onclick="mSendReviewReply('${r.id}')">رد</button>
+               </div>`
+          }
+        </div>
+      `).join('')}
+    `;
+  }
+
+  function mSendReviewReply(revId) {
+    const inp = document.getElementById('m-reply-' + revId);
+    if (!inp || !inp.value.trim()) return mShowToast('اكتب نص الرد أولاً');
+    const rev = mState.reviews.find(r => r.id === revId);
+    if (!rev) return;
+    rev.reply = inp.value.trim();
+    mLogActivity(`الرد على تقييم ${rev.customer}`);
+    mSaveState();
+    mShowToast('تم نشر الرد');
+    mRender();
+  }
+
+  function mRenderSettingsPage() {
+    return `
+      <div class="m-section-header">
+        <h2 class="m-section-title">الإعدادات والمتجر</h2>
+        <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mNavigate('reviews')">⭐ التقييمات</button>
+      </div>
+
+      <div class="m-card m-section-block">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong>بيانات المتجر والملف الشخصي</strong>
+          <button type="button" class="m-btn m-btn-primary m-btn-sm" onclick="mOpenProfileModal()">تعديل</button>
+        </div>
+        <div style="font-size:12.5px;">اسم المتجر: <strong>${mState.merchant.name}</strong></div>
+        <div style="font-size:12.5px;">المسؤول: <strong>${mState.merchant.owner}</strong></div>
+        <div style="font-size:12.5px;">المدينة: <strong>${mState.merchant.city}</strong></div>
+      </div>
+
+      <div class="m-card">
+        <strong style="display:block;margin-bottom:8px;">تفضيلات التشغيل</strong>
+        <label style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;">
+          <span>تنبيهات انخفاض المخزون (أقل من 5)</span>
+          <input type="checkbox" ${mState.settings.lowStockAlert ? 'checked' : ''} onchange="mState.settings.lowStockAlert = this.checked; mSaveState();" />
+        </label>
+        <label style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;">
+          <span>تفعيل تحقق QR للتسليم والضمان (Escrow)</span>
+          <input type="checkbox" ${mState.settings.escrowQrEnabled ? 'checked' : ''} onchange="mState.settings.escrowQrEnabled = this.checked; mSaveState();" />
+        </label>
+        <label style="display:flex;justify-content:space-between;padding:8px 0;font-size:12.5px;">
+          <span>قبول الطلبات تلقائياً</span>
+          <input type="checkbox" ${mState.settings.autoAcceptOrders ? 'checked' : ''} onchange="mState.settings.autoAcceptOrders = this.checked; mSaveState();" />
+        </label>
+      </div>
+    `;
+  }
+
+  function mOpenModal(html) {
+    document.getElementById('merchantModalBox').innerHTML = html;
+    document.getElementById('merchantModalBackdrop').classList.add('open');
+  }
+
+  function mCloseModal(e) {
+    if (e && e.target !== document.getElementById('merchantModalBackdrop')) return;
+    document.getElementById('merchantModalBackdrop').classList.remove('open');
+  }
+
+  function mOpenProfileModal() {
+    mOpenModal(`
+      <h3 style="margin-bottom:12px;font-size:15px;font-weight:800;">تعديل الملف الشخصي للمتجر</h3>
+      <div class="m-form-group">
+        <label class="m-form-label">اسم التاجر / المتجر</label>
+        <input id="mEditStoreName" class="m-form-control" value="${escapeAttr(mState.merchant.name)}" />
+      </div>
+      <div class="m-form-group">
+        <label class="m-form-label">المدينة / المنطقة</label>
+        <input id="mEditStoreCity" class="m-form-control" value="${escapeAttr(mState.merchant.city)}" />
+      </div>
+      <div class="m-form-group">
+        <label class="m-form-label">رابط الصورة الشخصية (48×48px)</label>
+        <input id="mEditAvatarUrl" class="m-form-control" value="${escapeAttr(mState.merchant.avatar)}" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mCloseModal()">إلغاء</button>
+        <button type="button" class="m-btn m-btn-primary m-btn-sm" onclick="mSaveProfileModal()">حفظ</button>
+      </div>
+    `);
+  }
+
+  function mSaveProfileModal() {
+    mState.merchant.name = document.getElementById('mEditStoreName').value.trim() || mState.merchant.name;
+    mState.merchant.city = document.getElementById('mEditStoreCity').value.trim() || mState.merchant.city;
+    mState.merchant.avatar = document.getElementById('mEditAvatarUrl').value.trim() || mState.merchant.avatar;
+    mLogActivity('تحديث بيانات الملف الشخصي للمتجر');
+    mSaveState();
+    mCloseModal();
+    mShowToast('تم حفظ بيانات الملف الشخصي');
+  }
+
+  function mOpenNotificationsModal() {
+    mState.notifications.forEach(n => n.unread = false);
+    mSaveState();
+    mOpenModal(`
+      <h3 style="margin-bottom:12px;font-size:15px;font-weight:800;">إشعارات التاجر</h3>
+      ${mState.notifications.map(n => `
+        <div class="m-order-item">
+          <div style="font-size:12.5px;font-weight:700;">${n.text}</div>
+          <div style="font-size:10.5px;color:var(--text-muted);margin-top:3px;">${n.time}</div>
+        </div>
+      `).join('')}
+      <button type="button" class="m-btn m-btn-primary m-btn-sm m-btn-full" onclick="mCloseModal()">إغلاق</button>
+    `);
+  }
+
+  function mOpenActivityModal() {
+    mOpenModal(`
+      <h3 style="margin-bottom:12px;font-size:15px;font-weight:800;">سجل الأنشطة</h3>
+      ${mState.activities.map(a => `
+        <div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;">• ${a}</div>
+      `).join('')}
+      <button type="button" class="m-btn m-btn-primary m-btn-sm m-btn-full" style="margin-top:10px;" onclick="mCloseModal()">إغلاق</button>
+    `);
+  }
+
+  function mLogoutDemo() {
+    mLogActivity('تسجيل الخروج من الجلسة');
+    mShowToast('تم تسجيل الخروج بنجاح');
+  }
+
+  function mShowToast(msg) {
+    pushAlert({
+      title: 'لوحة التاجر',
+      body: msg,
+      target: 'merchant',
+      forMerchant: true
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function escapeAttr(str) {
+    return escapeHtml(str);
+  }
+
+  // ==================== التنقل الرئيسي بين صفحات التطبيق ====================
   function navigateTo(pageKey) {
     if (pageKey !== activePage) {
       previousPage = activePage;
@@ -3335,11 +4624,16 @@
     if (activeNav) activeNav.classList.add("active");
 
     if (pageKey === "home") {
+      mUpdateHeader();
       applyFilters();
     } else if (pageKey === "merchant") {
-      loadMerchantEscrowOrders();
+      mUpdateHeader();
+      mRender();
     } else if (pageKey !== "product-details") {
+      mUpdateHeader();
       initSubpage(pageKey);
+    } else {
+      mUpdateHeader();
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -3353,6 +4647,7 @@
   }
 
   updateAlertsBadges();
+  mUpdateHeader();
   applyFilters();
 </script>
 </body>
