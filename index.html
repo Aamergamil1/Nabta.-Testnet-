@@ -1636,24 +1636,19 @@
       </div>
     </div>
 
-    <!-- طلبات ومهام نشطة (مرتبطة بـ /api/escrow/orders) -->
+    <!-- طلبات ومهام نشطة -->
     <div class="section-title">
-      <span>طلبات الضمان (Escrow)</span>
+      <span>طلبات ومهام نشطة</span>
       <div style="display:flex;align-items:center;gap:6px;">
-        <span id="escrowOrdersCountLabel" style="font-size: 11px; color: var(--primary);">جاري التحميل...</span>
+        <span id="merchantTasksCount" style="font-size: 11px; color: var(--primary);">0 مهام</span>
         <button type="button" class="btn-refresh-orders" onclick="loadEscrowOrdersFromApi(true)">↻ تحديث</button>
       </div>
     </div>
 
-    <div id="escrowOrdersContainer"></div>
-
-    <div class="task-card">
-      <div class="task-top">
-        <strong>مزاد نشط — عجول تسمين</strong>
-        <span class="tag-pill tag-auction">ينتهي خلال 3 ساعات</span>
+    <div id="merchantLiveOrdersList">
+      <div class="task-card">
+        <div class="product-meta-line" style="text-align:center;">جاري تحميل طلبات الضمان من قاعدة البيانات...</div>
       </div>
-      <div class="product-meta-line">أعلى مزايدة حالية: <strong>Test π 18.00</strong> من 6 مزايدات.</div>
-      <button type="button" class="btn-details" onclick="navigateTo('auctions')">متابعة المزاد</button>
     </div>
 
     <!-- عروض التاجر السريعة -->
@@ -2113,23 +2108,38 @@
   }
 
   function renderEscrowOrders() {
-    const container = document.getElementById("escrowOrdersContainer");
-    const countLabel = document.getElementById("escrowOrdersCountLabel");
+    const container = document.getElementById("merchantLiveOrdersList");
+    const tasksCountEl = document.getElementById("merchantTasksCount");
     if (!container) return;
 
-    countLabel.textContent = `${escrowOrdersList.length} طلبات`;
+    const activeTasksCount = escrowOrdersList.filter(o => !isOrderReleased(o.status)).length + 1;
+    if (tasksCountEl) {
+      tasksCountEl.textContent = `${activeTasksCount} مهام`;
+    }
+
+    const auctionCardHTML = `
+      <div class="task-card">
+        <div class="task-top">
+          <strong>مزاد نشط — عجول تسمين</strong>
+          <span class="tag-pill tag-auction">ينتهي خلال 3 ساعات</span>
+        </div>
+        <div class="product-meta-line">أعلى مزايدة حالية: <strong>Test π 18.00</strong> من 6 مزايدات.</div>
+        <button type="button" class="btn-details" onclick="navigateTo('auctions')">متابعة المزاد</button>
+      </div>
+    `;
 
     if (!escrowOrdersList.length) {
       container.innerHTML = `
         <div class="task-card">
-          <div class="product-meta-line" style="text-align:center;">لا توجد طلبات ضمان مسجلة حالياً في Supabase.</div>
+          <div class="product-meta-line" style="text-align:center;">لا توجد طلبات ضمان مسجلة حالياً في قاعدة البيانات.</div>
         </div>
+        ${auctionCardHTML}
       `;
       recalculateEscrowBalances();
       return;
     }
 
-    container.innerHTML = escrowOrdersList.map((ord, idx) => {
+    const ordersHTML = escrowOrdersList.map((ord, idx) => {
       const id = ord.id ?? ord.order_id ?? `ORD-${idx + 1}`;
       const title = ord.product_name || ord.title || ord.item_name || "طلب زراعي";
       const amount = parseFloat(ord.amount ?? ord.total_amount ?? 0) || 0;
@@ -2156,12 +2166,13 @@
       `;
     }).join("");
 
+    container.innerHTML = ordersHTML + auctionCardHTML;
     recalculateEscrowBalances();
   }
 
   async function loadEscrowOrdersFromApi(showToastOnRefresh = false) {
-    const countLabel = document.getElementById("escrowOrdersCountLabel");
-    if (countLabel) countLabel.textContent = "جاري التحديث...";
+    const tasksCountEl = document.getElementById("merchantTasksCount");
+    if (tasksCountEl) tasksCountEl.textContent = "جاري التحديث...";
 
     try {
       const sellerParam = encodeURIComponent(piAuthenticatedUser || "nabta_seller");
@@ -2186,11 +2197,9 @@
         }
       } else {
         renderEscrowOrders();
-        if (countLabel) countLabel.textContent = `${escrowOrdersList.length} طلبات (محلي)`;
       }
     } catch (_) {
       renderEscrowOrders();
-      if (countLabel) countLabel.textContent = `${escrowOrdersList.length} طلبات (محلي)`;
     }
   }
 
