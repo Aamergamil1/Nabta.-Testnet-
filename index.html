@@ -955,22 +955,6 @@
       color: var(--warning-text);
     }
 
-    .tag-released {
-      background: var(--green-light);
-      color: var(--secondary-dark);
-    }
-
-    .btn-refresh-orders {
-      background: var(--purple-light);
-      color: var(--primary-dark);
-      border: 1px solid #d7bde2;
-      border-radius: 12px;
-      padding: 3px 9px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
     .merchant-listings-wrap {
       padding: 0 16px 16px;
       display: grid;
@@ -1605,18 +1589,18 @@
       <div class="balances-grid">
         <div class="balance-box available">
           <div class="balance-label">الرصيد المتاح</div>
-          <div class="balance-amount" id="availableBalance">Test π 12.50</div>
+          <div class="balance-amount" id="availableBalance">Test π 0.00</div>
           <div class="balance-note">جاهز للتسوية</div>
         </div>
         <div class="balance-box escrow">
           <div class="balance-label">محجوز (Escrow)</div>
-          <div class="balance-amount" id="escrowBalance">Test π 4.25</div>
+          <div class="balance-amount" id="escrowBalance">Test π 0.00</div>
           <div class="balance-note">يُحرّر بتأكيد التسليم</div>
         </div>
       </div>
       <div class="escrow-actions">
         <button type="button" class="btn-buy" onclick="openQrModal()">تأكيد تسليم (QR)</button>
-        <button type="button" class="btn-outline-purple" onclick="loadEscrowOrdersFromApi(true)">تحديث طلبات الضمان</button>
+        <button type="button" class="btn-outline-purple" onclick="loadMerchantEscrowOrders()">تحديث الطلبات</button>
       </div>
     </section>
 
@@ -1639,10 +1623,7 @@
     <!-- طلبات ومهام نشطة -->
     <div class="section-title">
       <span>طلبات ومهام نشطة</span>
-      <div style="display:flex;align-items:center;gap:6px;">
-        <span id="merchantTasksCount" style="font-size: 11px; color: var(--primary);">0 مهام</span>
-        <button type="button" class="btn-refresh-orders" onclick="loadEscrowOrdersFromApi(true)">↻ تحديث</button>
-      </div>
+      <span id="merchantTasksCount" style="font-size: 11px; color: var(--primary);">0 مهام</span>
     </div>
 
     <div id="merchantLiveOrdersList">
@@ -1657,33 +1638,7 @@
       <span style="font-size: 11px; color: var(--secondary); cursor: pointer;" onclick="openQuickAddModal()">+ إضافة</span>
     </div>
 
-    <div class="merchant-listings-wrap" id="merchantQuickListings">
-      <article class="merchant-item-card">
-        <div>
-          <span class="tag-pill tag-escrow">نباتات</span>
-          <div class="merchant-item-title" style="margin-top:4px;">🍋 شتلات ليمون بلدي</div>
-          <div class="merchant-item-meta">8 أشهر • متاح: 40</div>
-          <div class="merchant-item-price">Test π 1.50</div>
-        </div>
-        <div class="card-actions">
-          <button type="button" class="btn-buy" onclick="alert('تم تحديث بيانات العرض.')">تعديل</button>
-          <button type="button" class="btn-details" onclick="toggleMerchantCardStatus(this)">إيقاف مؤقت</button>
-        </div>
-      </article>
-
-      <article class="merchant-item-card">
-        <div>
-          <span class="tag-pill tag-escrow">مدخلات</span>
-          <div class="merchant-item-title" style="margin-top:4px;">🌾 سماد عضوي معالج</div>
-          <div class="merchant-item-meta">25 كجم • متاح: 18</div>
-          <div class="merchant-item-price">Test π 2.75</div>
-        </div>
-        <div class="card-actions">
-          <button type="button" class="btn-buy" onclick="alert('تم تحديث بيانات العرض.')">تعديل</button>
-          <button type="button" class="btn-details" onclick="toggleMerchantCardStatus(this)">إيقاف مؤقت</button>
-        </div>
-      </article>
-    </div>
+    <div class="merchant-listings-wrap" id="merchantQuickListings"></div>
 
     <!-- نموذج رفع منتج جديد مع ضغط الصور والفيديو -->
     <form class="form-card" id="productForm" onsubmit="handlePublish(event)">
@@ -1831,14 +1786,10 @@
       <button class="modal-close" onclick="closeModalById('qrModal')">✕</button>
     </div>
     <div class="form-group">
-      <label class="form-label" for="qrOrderSelect">اختر الطلب</label>
-      <select class="form-control" id="qrOrderSelect"></select>
-    </div>
-    <div class="form-group">
       <label class="form-label" for="qrCodeInput">رمز التحقق / QR للطلب</label>
       <input type="text" class="form-control" id="qrCodeInput" placeholder="أدخل رمز التسليم أو نتيجة مسح QR">
     </div>
-    <p class="balance-note" id="qrReleaseInfo" style="margin-bottom:12px;">بتأكيد التسليم يتم نقل قيمة الطلب من الضمان إلى الرصيد المتاح بعد خصم العمولة (5%).</p>
+    <p class="balance-note" style="margin-bottom:12px;">بتأكيد التسليم يتم تحديث حالة الطلب في قاعدة البيانات ونقل المستحقات بعد خصم العمولة (5%).</p>
     <div style="display:flex;gap:8px;">
       <button type="button" class="btn-buy" style="flex:1;padding:9px;" onclick="confirmEscrowQrDelivery()">تأكيد التسليم</button>
       <button type="button" class="btn-reset-filter" onclick="closeModalById('qrModal')">إغلاق</button>
@@ -2074,134 +2025,6 @@
   let userOrders = [];
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
-
-  // ==================== طلبات الضمان من /api/escrow/orders ====================
-  let baseAvailablePi = 12.50;
-  let escrowOrdersList = [
-    {
-      id: "1042",
-      product_name: "شتلات مانجو",
-      amount: 4.25,
-      status: "escrow_held",
-      buyer_username: "pi_buyer_test",
-      seller_username: "nabta_seller"
-    }
-  ];
-
-  function isOrderReleased(status) {
-    const s = String(status || "").toLowerCase();
-    return s.includes("released") || s.includes("completed") || s.includes("delivered") || s.includes("محرر");
-  }
-
-  function recalculateEscrowBalances() {
-    const heldSum = escrowOrdersList
-      .filter(o => !isOrderReleased(o.status))
-      .reduce((acc, o) => acc + (parseFloat(o.amount) || 0), 0);
-
-    const releasedSum = escrowOrdersList
-      .filter(o => isOrderReleased(o.status))
-      .reduce((acc, o) => acc + (parseFloat(o.amount) || 0) * 0.95, 0);
-
-    const totalAvailable = baseAvailablePi + releasedSum;
-    document.getElementById("availableBalance").textContent = `Test π ${totalAvailable.toFixed(2)}`;
-    document.getElementById("escrowBalance").textContent = `Test π ${heldSum.toFixed(2)}`;
-  }
-
-  function renderEscrowOrders() {
-    const container = document.getElementById("merchantLiveOrdersList");
-    const tasksCountEl = document.getElementById("merchantTasksCount");
-    if (!container) return;
-
-    const activeTasksCount = escrowOrdersList.filter(o => !isOrderReleased(o.status)).length + 1;
-    if (tasksCountEl) {
-      tasksCountEl.textContent = `${activeTasksCount} مهام`;
-    }
-
-    const auctionCardHTML = `
-      <div class="task-card">
-        <div class="task-top">
-          <strong>مزاد نشط — عجول تسمين</strong>
-          <span class="tag-pill tag-auction">ينتهي خلال 3 ساعات</span>
-        </div>
-        <div class="product-meta-line">أعلى مزايدة حالية: <strong>Test π 18.00</strong> من 6 مزايدات.</div>
-        <button type="button" class="btn-details" onclick="navigateTo('auctions')">متابعة المزاد</button>
-      </div>
-    `;
-
-    if (!escrowOrdersList.length) {
-      container.innerHTML = `
-        <div class="task-card">
-          <div class="product-meta-line" style="text-align:center;">لا توجد طلبات ضمان مسجلة حالياً في قاعدة البيانات.</div>
-        </div>
-        ${auctionCardHTML}
-      `;
-      recalculateEscrowBalances();
-      return;
-    }
-
-    const ordersHTML = escrowOrdersList.map((ord, idx) => {
-      const id = ord.id ?? ord.order_id ?? `ORD-${idx + 1}`;
-      const title = ord.product_name || ord.title || ord.item_name || "طلب زراعي";
-      const amount = parseFloat(ord.amount ?? ord.total_amount ?? 0) || 0;
-      const released = isOrderReleased(ord.status);
-      const statusText = released ? "تم تحرير الضمان" : "بانتظار تأكيد QR";
-      const badgeClass = released ? "tag-released" : "tag-escrow";
-      const buyerText = ord.buyer_username ? ` • المشتري: @${ord.buyer_username}` : "";
-
-      return `
-        <div class="task-card">
-          <div class="task-top">
-            <strong>طلب #${id} — ${title}</strong>
-            <span class="tag-pill ${badgeClass}">${statusText}</span>
-          </div>
-          <div class="product-meta-line">
-            قيمة الطلب: <strong>Test π ${amount.toFixed(2)}</strong>${buyerText}
-          </div>
-          ${
-            !released
-              ? `<button type="button" class="btn-buy" onclick="openQrModal('${String(id).replace(/'/g, "\\'")}')">إدخال / مسح رمز QR لتحرير الدفعة</button>`
-              : `<div style="font-size:11px;color:var(--secondary-dark);font-weight:700;">✓ تم تحويل المستحقات (بعد خصم 5%)</div>`
-          }
-        </div>
-      `;
-    }).join("");
-
-    container.innerHTML = ordersHTML + auctionCardHTML;
-    recalculateEscrowBalances();
-  }
-
-  async function loadEscrowOrdersFromApi(showToastOnRefresh = false) {
-    const tasksCountEl = document.getElementById("merchantTasksCount");
-    if (tasksCountEl) tasksCountEl.textContent = "جاري التحديث...";
-
-    try {
-      const sellerParam = encodeURIComponent(piAuthenticatedUser || "nabta_seller");
-      const res = await fetch(`/api/escrow/orders?seller=${sellerParam}&limit=25`, {
-        method: "GET",
-        headers: { "Content-Type": "application/json" }
-      });
-      const data = await res.json().catch(() => null);
-
-      if (res.ok && data && data.success && Array.isArray(data.orders)) {
-        if (data.orders.length > 0) {
-          escrowOrdersList = data.orders;
-        }
-        renderEscrowOrders();
-        if (showToastOnRefresh) {
-          pushAlert({
-            title: "تم تحديث طلبات الضمان",
-            body: `تم جلب ${data.orders.length} طلب من قاعدة البيانات.`,
-            target: "merchant",
-            forMerchant: true
-          });
-        }
-      } else {
-        renderEscrowOrders();
-      }
-    } catch (_) {
-      renderEscrowOrders();
-    }
-  }
 
   // ==================== نظام التقييمات والمراجعات ====================
   let activeReviewProductId = null;
@@ -2504,7 +2327,9 @@
         target: "home",
         forMerchant: false
       });
-      loadEscrowOrdersFromApi(false);
+      if (activePage === "merchant") {
+        loadMerchantEscrowOrders();
+      }
     } catch (err) {
       console.warn("Pi auth error:", err);
       statusEl.textContent = "⚠️ شبكة التست (Testnet): افتح داخل Pi Browser";
@@ -2781,6 +2606,7 @@
             memo: `Nabta Testnet order: ${currentBuyingItem.name} (x${qty})`,
             metadata: {
               productId: currentBuyingItem.id,
+              productName: currentBuyingItem.name,
               qty,
               address,
               network: "testnet"
@@ -2850,6 +2676,7 @@
     payBtn.disabled = false;
     payBtn.textContent = "π دفع تجريبي عبر Pi Testnet";
     closeModalById("buyModal");
+    loadMerchantEscrowOrders();
 
     pushAlert({
       title: `طلب جديد (${orderId})`,
@@ -2858,7 +2685,6 @@
       forMerchant: true
     });
 
-    loadEscrowOrdersFromApi(false);
     alert(`تم إتمام الدفع وتسجيل الطلب (${totalLabel}) بنجاح على Testnet!`);
   }
 
@@ -2888,29 +2714,161 @@
     }
   }
 
+  // ==================== قراءة طلبات الضمان الحقيقية من Supabase ====================
+  let merchantEscrowOrders = [];
+  let selectedQrOrder = null;
+
+  function formatOrderIdentifier(order) {
+    if (!order) return "طلب";
+    const metaOrderId = order.metadata && typeof order.metadata === "object"
+      ? (order.metadata.order_id || order.metadata.orderId || "")
+      : "";
+    if (metaOrderId) return String(metaOrderId);
+    if (order.id) return String(order.id).slice(0, 8);
+    return "ORDER";
+  }
+
+  function formatOrderTitle(order) {
+    if (!order) return "طلب منتج";
+    if (order.item_title) return String(order.item_title);
+    if (order.metadata && typeof order.metadata === "object" && order.metadata.productName) {
+      return String(order.metadata.productName);
+    }
+    if (order.item_id) return `منتج (${order.item_id})`;
+    return "طلب عبر Pi Testnet";
+  }
+
+  function renderMerchantBalancesFromOrders(orders) {
+    let heldSum = 0;
+    let releasedSum = 0;
+    let activeTasksCount = 0;
+
+    (orders || []).forEach(ord => {
+      const amountVal = Number(ord.amount || 0);
+      const sellerNet = Number(ord.seller_amount ?? ord.seller_net_amount ?? (amountVal * 0.95));
+      const status = String(ord.status || "").toLowerCase();
+
+      if (status === "held_in_escrow") {
+        heldSum += amountVal;
+        activeTasksCount += 1;
+      } else if (status === "released") {
+        releasedSum += sellerNet;
+      }
+    });
+
+    const availEl = document.getElementById("availableBalance");
+    const escrowEl = document.getElementById("escrowBalance");
+    const tasksCountEl = document.getElementById("merchantTasksCount");
+
+    if (availEl) availEl.textContent = `Test π ${releasedSum.toFixed(2)}`;
+    if (escrowEl) escrowEl.textContent = `Test π ${heldSum.toFixed(2)}`;
+    if (tasksCountEl) tasksCountEl.textContent = `${activeTasksCount} مهام`;
+  }
+
+  function renderMerchantEscrowOrders(orders) {
+    const container = document.getElementById("merchantLiveOrdersList");
+    if (!container) return;
+
+    renderMerchantBalancesFromOrders(orders);
+
+    if (!Array.isArray(orders) || orders.length === 0) {
+      container.innerHTML = `
+        <div class="task-card">
+          <div class="product-meta-line" style="text-align:center;">
+            لا توجد طلبات مسجلة في جدول <strong>escrow_orders</strong> حالياً.
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = orders.map((ord, idx) => {
+      const shortCode = formatOrderIdentifier(ord);
+      const title = formatOrderTitle(ord);
+      const amount = Number(ord.amount || 0);
+      const isHeld = String(ord.status || "").toLowerCase() === "held_in_escrow";
+      const statusLabel = isHeld ? "بانتظار تأكيد QR" : "تم تحرير الضمان";
+      const buyer = ord.buyer_username || "مشتري Testnet";
+
+      return `
+        <div class="task-card">
+          <div class="task-top">
+            <strong>طلب #${shortCode} — ${title}</strong>
+            <span class="tag-pill ${isHeld ? "tag-escrow" : "tag-auction"}">${statusLabel}</span>
+          </div>
+          <div class="product-meta-line">
+            المبلغ: <strong>Test π ${amount}</strong> | المشتري: <strong>${buyer}</strong>
+            ${ord.qr_code ? ` | رمز QR: <strong>${ord.qr_code}</strong>` : ""}
+          </div>
+          ${
+            isHeld
+              ? `<button type="button" class="btn-buy" onclick="openQrModalForOrder(${idx})">إدخال / مسح رمز QR لتحرير الدفعة</button>`
+              : `<div class="product-meta-line" style="color:var(--secondary-dark);font-weight:700;">✓ تم تحرير هذه الدفعة بنجاح</div>`
+          }
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function loadMerchantEscrowOrders() {
+    const container = document.getElementById("merchantLiveOrdersList");
+    if (container && !merchantEscrowOrders.length) {
+      container.innerHTML = `
+        <div class="task-card">
+          <div class="product-meta-line" style="text-align:center;">جاري تحميل طلبات الضمان من قاعدة البيانات...</div>
+        </div>
+      `;
+    }
+
+    try {
+      const sellerParam = piAuthenticatedUser ? `&seller=${encodeURIComponent(piAuthenticatedUser)}` : "";
+      const res = await fetch(`/api/escrow/orders?limit=25${sellerParam}`);
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "تعذر جلب طلبات الضمان.");
+      }
+
+      merchantEscrowOrders = Array.isArray(data.orders) ? data.orders : [];
+      renderMerchantEscrowOrders(merchantEscrowOrders);
+    } catch (err) {
+      console.warn("Escrow orders fetch warning:", err);
+      renderMerchantBalancesFromOrders(merchantEscrowOrders);
+      if (container) {
+        container.innerHTML = `
+          <div class="task-card">
+            <div class="product-meta-line" style="text-align:center;color:var(--danger);">
+              تعذر قراءة طلبات الضمان حالياً. تأكد من إضافة /api/escrow/orders ونشر التحديث على Vercel.
+            </div>
+          </div>
+        `;
+      }
+    }
+  }
+
   // ==================== الضمان (Escrow) وQR والعرض السريع للتاجر ====================
   function openQuickAddModal() {
     document.getElementById("quickAddModal").classList.add("open");
   }
 
-  function openQrModal(preselectedId = "") {
-    const selectEl = document.getElementById("qrOrderSelect");
-    const heldOrders = escrowOrdersList.filter(o => !isOrderReleased(o.status));
-    if (selectEl) {
-      if (!heldOrders.length) {
-        selectEl.innerHTML = `<option value="">لا توجد طلبات قيد الضمان</option>`;
-      } else {
-        selectEl.innerHTML = heldOrders.map(o => {
-          const id = o.id ?? o.order_id;
-          const amt = parseFloat(o.amount ?? o.total_amount ?? 0) || 0;
-          return `<option value="${id}">طلب #${id} — ${o.product_name || "طلب"} (Test π ${amt.toFixed(2)})</option>`;
-        }).join("");
-        if (preselectedId) {
-          selectEl.value = String(preselectedId);
-        }
-      }
+  function openQrModalForOrder(orderIndex) {
+    const ord = merchantEscrowOrders[orderIndex] || null;
+    selectedQrOrder = ord;
+    const inputEl = document.getElementById("qrCodeInput");
+    if (inputEl) {
+      inputEl.value = ord && ord.qr_code ? String(ord.qr_code) : "";
+      inputEl.placeholder = ord && ord.qr_code
+        ? `رمز الطلب: ${ord.qr_code}`
+        : "أدخل رمز التسليم أو نتيجة مسح QR";
     }
     document.getElementById("qrModal").classList.add("open");
+  }
+
+  function openQrModal() {
+    const firstHeldIndex = merchantEscrowOrders.findIndex(
+      o => String(o.status || "").toLowerCase() === "held_in_escrow"
+    );
+    openQrModalForOrder(firstHeldIndex >= 0 ? firstHeldIndex : 0);
   }
 
   function updateQuickHint() {
@@ -2999,29 +2957,50 @@
     }
   }
 
-  function confirmEscrowQrDelivery() {
+  async function confirmEscrowQrDelivery() {
     const code = document.getElementById("qrCodeInput").value.trim();
-    const selectedOrderId = document.getElementById("qrOrderSelect")?.value;
-    if (!code) {
+    if (!code && !selectedQrOrder) {
       alert("يرجى إدخال رمز QR أو رمز التأكيد.");
       return;
     }
 
-    const targetOrder = escrowOrdersList.find(o => String(o.id ?? o.order_id) === String(selectedOrderId));
-    if (targetOrder) {
-      targetOrder.status = "released";
-    }
+    try {
+      const payload = {
+        qr_code: code || (selectedQrOrder?.qr_code || ""),
+        orderId: selectedQrOrder?.id || "",
+        paymentId: selectedQrOrder?.payment_id || "",
+        confirmDelivery: true,
+        actorUsername: piAuthenticatedUser || "merchant"
+      };
 
-    renderEscrowOrders();
-    document.getElementById("qrCodeInput").value = "";
-    closeModalById("qrModal");
-    pushAlert({
-      title: "تم تحرير دفعة الضمان (QR)",
-      body: `تم التحقق من الرمز (${code}) ونقل المستحقات بعد خصم العمولة (5%).`,
-      target: "merchant",
-      forMerchant: true
-    });
-    alert("تم تأكيد التسليم وتحديث الرصيد المتاح بعد خصم العمولة.");
+      const res = await fetch("/api/escrow/release", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        alert(data.error || "تعذر تأكيد رمز QR وتحرير الضمان.");
+        return;
+      }
+
+      document.getElementById("qrCodeInput").value = "";
+      selectedQrOrder = null;
+      closeModalById("qrModal");
+
+      await loadMerchantEscrowOrders();
+
+      pushAlert({
+        title: "تم تحرير دفعة الضمان (QR)",
+        body: `تم التحقق من الرمز (${code}) وتحديث حالة الطلب في قاعدة البيانات.`,
+        target: "merchant",
+        forMerchant: true
+      });
+      alert("تم تأكيد التسليم وتحديث الطلب والأرصدة من قاعدة البيانات!");
+    } catch (err) {
+      alert(err?.message || "حدث خطأ أثناء تحرير الضمان.");
+    }
   }
 
   // ==================== رفع وضغط الصور والفيديو في لوحة التاجر ====================
@@ -3225,7 +3204,7 @@
     if (pageKey === "home") {
       applyFilters();
     } else if (pageKey === "merchant") {
-      loadEscrowOrdersFromApi(false);
+      loadMerchantEscrowOrders();
     } else if (pageKey !== "product-details") {
       initSubpage(pageKey);
     }
@@ -3240,8 +3219,6 @@
     }
   }
 
-  renderEscrowOrders();
-  loadEscrowOrdersFromApi(false);
   updateAlertsBadges();
   applyFilters();
 </script>
