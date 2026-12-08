@@ -1989,7 +1989,6 @@
     }
   ];
   let liveAlertTimer = null;
-  let pendingAlertTarget = null;
 
   function dismissLiveAlert() {
     const toast = document.getElementById("liveAlertToast");
@@ -2900,6 +2899,7 @@
       alert("يرجى إدخال اسم المنتج وسعر صحيح.");
       return;
     }
+
     const imgUrl = (mWizard.image && mWizard.image.trim()) || 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=400&q=80';
     const catMap = { 'نباتات': 'plants', 'حيوانات': 'animals', 'مدخلات': 'inputs', 'مزادات': 'auctions' };
     const marketCat = catMap[mWizard.category] || 'plants';
@@ -2937,15 +2937,16 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
-        alert("تعذر حفظ المنتج في Supabase. تأكد من إنشاء جدول products ونشر /api/products.");
+        const detail = typeof data.error === "string" ? data.error : JSON.stringify(data.error || {});
+        alert(`تعذر حفظ المنتج (${res.status}): ${detail || "تأكد من /api/products وجدول products"}`);
         return;
       }
       await syncProductsFromSupabase();
       mWizard = { name: '', category: 'نباتات', unit: 'kg', weightValue: 1, pricePi: '', stock: 10, image: '' };
       mNavigate('products');
       alert("تم نشر المنتج وحفظ صورته في Supabase وسيظهر لكل المستخدمين!");
-    } catch (_) {
-      alert("حدث خطأ أثناء الاتصال بقاعدة البيانات.");
+    } catch (err) {
+      alert(`تعذر الاتصال بـ /api/products: ${err?.message || "خطأ في الشبكة"}`);
     }
   }
 
