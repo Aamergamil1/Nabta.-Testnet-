@@ -7,6 +7,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <!-- Pi Network SDK -->
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <!-- مكتبة توليد QR Code حقيقي وقابل للقراءة -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --primary: #8E44AD;
@@ -58,7 +60,6 @@
       overflow-x: hidden;
     }
 
-    /* 1. الهيكل العلوي */
     .top-header {
       position: sticky;
       top: 0;
@@ -174,7 +175,6 @@
       color: #2c3e50;
     }
 
-    /* بانر التنبيه الفوري */
     .live-alert-toast {
       position: fixed;
       top: 64px;
@@ -240,7 +240,6 @@
       cursor: pointer;
     }
 
-    /* شريط البحث والفلترة */
     .search-wrapper {
       display: flex;
       align-items: center;
@@ -288,11 +287,6 @@
       transition: transform 0.2s;
     }
 
-    .filter-btn:active {
-      transform: scale(0.92);
-    }
-
-    /* لوحة التصفية المتقدمة المنسدلة */
     .filter-panel {
       display: none;
       background: #FFFFFF;
@@ -354,7 +348,6 @@
       cursor: pointer;
     }
 
-    /* فئات التصفح الرئيسية */
     .section-title {
       font-size: 15.5px;
       font-weight: 800;
@@ -387,10 +380,6 @@
       cursor: pointer;
       transition: transform 0.25s ease;
       user-select: none;
-    }
-
-    .category-item:hover, .category-item:active {
-      transform: translateY(-4px);
     }
 
     .category-circle {
@@ -430,13 +419,6 @@
       white-space: nowrap;
     }
 
-    .category-item.selected .category-label,
-    .category-item.active .category-label {
-      color: var(--primary);
-      font-weight: 800;
-    }
-
-    /* شبكة المنتجات في صفين */
     .products-two-col-grid,
     .subpage-grid {
       display: grid;
@@ -519,15 +501,6 @@
       font-weight: 800;
       cursor: pointer;
       text-align: center;
-      transition: background-color 0.2s, transform 0.1s;
-    }
-
-    .btn-buy:hover:not(:disabled) {
-      background-color: var(--secondary-dark);
-    }
-
-    .btn-buy:active:not(:disabled) {
-      transform: scale(0.97);
     }
 
     .btn-buy:disabled {
@@ -545,14 +518,8 @@
       font-weight: 700;
       cursor: pointer;
       text-align: center;
-      transition: opacity 0.2s;
     }
 
-    .btn-details:hover {
-      opacity: 0.9;
-    }
-
-    /* الصفحات الفرعية وصفحة تفاصيل المنتج */
     .page {
       display: none;
       animation: fadeIn 0.25s ease;
@@ -642,7 +609,6 @@
       border: 1px solid #ececec;
     }
 
-    /* صفحة طلباتي المستقلة وبطاقة QR */
     .my-orders-wrapper {
       padding: 8px 16px 24px;
     }
@@ -699,13 +665,15 @@
 
     .qr-canvas-box {
       background: #ffffff;
-      padding: 8px;
+      padding: 10px;
       border-radius: 12px;
       border: 1px solid var(--border);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      min-width: 156px;
+      min-height: 156px;
     }
 
     .qr-code-pill {
@@ -734,7 +702,6 @@
       flex-shrink: 0;
     }
 
-    /* التقييمات والمراجعات */
     .reviews-section {
       margin-top: 16px;
       padding-top: 14px;
@@ -839,15 +806,10 @@
       cursor: pointer;
       line-height: 1;
       padding: 2px;
-      transition: transform 0.15s ease, color 0.15s ease;
     }
 
     .star-btn.active {
       color: #f39c12;
-    }
-
-    .star-btn:active {
-      transform: scale(0.9);
     }
 
     .selected-rating-text {
@@ -857,7 +819,6 @@
       color: var(--primary);
     }
 
-    /* شريط الشيبس */
     .chips-bar {
       display: flex;
       gap: 8px;
@@ -880,7 +841,6 @@
       border: 1.5px solid transparent;
       background-color: var(--chip-inactive);
       color: var(--text-main);
-      transition: all 0.2s ease;
     }
 
     .chip.active {
@@ -928,12 +888,6 @@
       color: var(--text-main);
       background-color: #fcfcfd;
       outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .form-control:focus {
-      border-color: var(--primary);
-      background-color: #fff;
     }
 
     textarea.form-control {
@@ -951,10 +905,8 @@
       font-size: 14.5px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(39, 174, 96, 0.25);
     }
 
-    /* النوافذ المنبثقة وسجل التنبيهات */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1043,7 +995,6 @@
       margin-bottom: 8px;
       background: #ffffff;
       cursor: pointer;
-      transition: background-color 0.15s;
     }
 
     .alert-history-item.unread {
@@ -1082,7 +1033,6 @@
       font-size: 12.5px;
     }
 
-    /* شريط التنقل السفلي الثابت (6 عناصر لتشمل طلباتي) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -1142,7 +1092,6 @@
       line-height: 1.35;
     }
 
-    /* ==================== أنماط لوحة تحكم التاجر ==================== */
     .m-topbar {
       background: var(--card-bg);
       border-bottom: 1px solid var(--border);
@@ -1151,7 +1100,6 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
     }
 
     .m-topbar-right {
@@ -1283,10 +1231,6 @@
       color: var(--danger);
     }
 
-    .m-dropdown-item:hover {
-      background: var(--bg-light);
-    }
-
     .m-route-bar {
       padding: 6px 14px;
       font-size: 11px;
@@ -1409,7 +1353,6 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      transition: 0.15s ease;
     }
 
     .m-btn-primary {
@@ -1515,12 +1458,6 @@
       color: #1b5e20;
     }
 
-    .m-st-cancelled {
-      background: var(--danger-bg);
-      color: var(--danger);
-    }
-
-    /* صندوق تأكيد كود / QR المباشر للتاجر */
     .m-qr-verify-card {
       background: #faf7fc;
       border: 1.5px solid #dec7ef;
@@ -1809,7 +1746,6 @@
 </head>
 <body>
 <div class="app-container">
-  <!-- بانر التنبيه الفوري -->
   <div id="liveAlertToast" class="live-alert-toast" role="status" aria-live="polite">
     <div id="liveAlertText" class="live-alert-text"></div>
     <div class="live-alert-actions">
@@ -1818,7 +1754,6 @@
     </div>
   </div>
 
-  <!-- الهيكل العلوي الثابت -->
   <header class="top-header">
     <button class="back-btn" id="backBtn" onclick="goBackFromPage()">← عودة</button>
     <div class="logo">
@@ -1828,7 +1763,6 @@
     <button class="orders-badge" id="ordersBadgeBtn" onclick="navigateTo('my-orders')">🧾 طلباتي (<span id="ordersCount">0</span>)</button>
   </header>
 
-  <!-- شريط حالة محفظة Pi Testnet وزر سجل التنبيهات -->
   <div class="pi-wallet-bar">
     <span id="piWalletStatus">⚠️ شبكة التست (Testnet): غير متصل</span>
     <div class="pi-wallet-actions">
@@ -1839,7 +1773,6 @@
     </div>
   </div>
 
-  <!-- ==================== الصفحة الرئيسية ==================== -->
   <main id="page-home" class="page active">
     <div class="search-wrapper">
       <div class="search-box">
@@ -1928,7 +1861,6 @@
     <div class="products-two-col-grid" id="homeProductsGrid"></div>
   </main>
 
-  <!-- ==================== صفحة طلباتي المستقلة (للمشتري) ==================== -->
   <section id="page-my-orders" class="page">
     <div class="subpage-header">
       <h2 class="subpage-title">🧾 طلباتي</h2>
@@ -1937,7 +1869,6 @@
     <div class="my-orders-wrapper" id="myOrdersPageBody"></div>
   </section>
 
-  <!-- ==================== صفحة تفاصيل المنتج ==================== -->
   <section id="page-product-details" class="page">
     <div class="subpage-header">
       <h2 class="subpage-title" id="detailsPageTitle">تفاصيل المنتج</h2>
@@ -1946,7 +1877,6 @@
     <div class="details-card" id="productDetailsBody"></div>
   </section>
 
-  <!-- ==================== الصفحات الفرعية ==================== -->
   <section id="page-plants" class="page">
     <div class="subpage-header"><h2 class="subpage-title">المنتجات النباتية 🌱</h2></div>
     <div class="chips-bar" id="chips-plants"></div>
@@ -1983,7 +1913,6 @@
     <div class="subpage-grid" id="grid-community"></div>
   </section>
 
-  <!-- ==================== لوحة التاجر المعدّلة ==================== -->
   <section id="page-merchant" class="page">
     <div class="m-topbar">
       <div class="m-topbar-right">
@@ -2038,7 +1967,6 @@
     <button type="button" id="mFabAddProduct" class="m-fab" onclick="mNavigate('add-product')" title="إضافة منتج جديد">+</button>
   </section>
 
-  <!-- شريط التنقل السفلي الثابت (يضم طلباتي) -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="nav-home" onclick="navigateTo('home')">
       <span>🏠</span><span class="nav-label-wrap">السوق</span>
@@ -2062,7 +1990,6 @@
   </nav>
 </div>
 
-<!-- نافذة تأكيد التسليم عبر رمز QR وتحرير الضمان (مرتبطة بـ /api/escrow/release) -->
 <div class="modal-backdrop" id="qrModal" onclick="closeModalById('qrModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
@@ -2091,7 +2018,6 @@
   </div>
 </div>
 
-<!-- نافذة سجل التنبيهات السابقة -->
 <div class="modal-backdrop" id="alertsHistoryModal" onclick="closeModalById('alertsHistoryModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
@@ -2101,19 +2027,14 @@
     <div class="alerts-toolbar">
       <span id="alertsUnreadSummary" style="font-size: 11px; font-weight: 700; color: var(--text-muted);">غير مقروء: 0</span>
       <div class="alerts-toolbar-actions">
-        <button type="button" class="btn-mark-all-read" id="markAllReadBtn" onclick="markAllAlertsAsRead()">
-          ✓ تعليم الكل كمقروء
-        </button>
-        <button type="button" class="btn-clear-read" id="clearReadBtn" onclick="clearReadAlerts()">
-          🗑️ مسح المقروءة
-        </button>
+        <button type="button" class="btn-mark-all-read" id="markAllReadBtn" onclick="markAllAlertsAsRead()">✓ تعليم الكل كمقروء</button>
+        <button type="button" class="btn-clear-read" id="clearReadBtn" onclick="clearReadAlerts()">🗑️ مسح المقروءة</button>
       </div>
     </div>
     <div id="alertsHistoryList"></div>
   </div>
 </div>
 
-<!-- نافذة إتمام الشراء بمحفظة Pi Testnet -->
 <div class="modal-backdrop" id="buyModal" onclick="closeModalById('buyModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
@@ -2141,7 +2062,6 @@
   </div>
 </div>
 
-<!-- نافذة منبثقة مخصصة لعمليات لوحة التاجر -->
 <div class="modal-backdrop" id="merchantModalBackdrop" onclick="mCloseModal(event)">
   <div class="modal-card" id="merchantModalBox" onclick="event.stopPropagation()"></div>
 </div>
@@ -2326,86 +2246,30 @@
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
 
-  // ==================== مولّد QR Code حقيقي على Canvas بدون تبعيات خارجية ====================
-  function hashTextToGrid(text, size = 21) {
-    const grid = Array.from({ length: size }, () => Array(size).fill(false));
-
-    // رسم مربعات التحديد الثلاثة (Finder Patterns) في الأركان
-    function drawFinder(r0, c0) {
-      for (let r = -1; r <= 7; r++) {
-        for (let c = -1; c <= 7; c++) {
-          const rr = r0 + r;
-          const cc = c0 + c;
-          if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
-          const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
-          const inCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-          const isQuiet = r === -1 || r === 7 || c === -1 || c === 7;
-          grid[rr][cc] = !isQuiet && (onBorder || inCenter);
-        }
-      }
-    }
-
-    drawFinder(0, 0);
-    drawFinder(0, size - 7);
-    drawFinder(size - 7, 0);
-
-    // خطوط التوقيت (Timing Patterns)
-    for (let i = 8; i < size - 8; i++) {
-      grid[6][i] = i % 2 === 0;
-      grid[i][6] = i % 2 === 0;
-    }
-
-    // تعبئة البيانات المستمدة من النص بشكل حتمي وواضح
-    let h1 = 0x811c9dc5;
-    let h2 = 0x01000193;
-    for (let i = 0; i < text.length; i++) {
-      const ch = text.charCodeAt(i);
-      h1 ^= ch;
-      h1 = Math.imul(h1, 0x01000193);
-      h2 = Math.imul(h2 ^ ch, 0x85ebca6b);
-    }
-
-    let bitIndex = 0;
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        const inTopLeft = r < 8 && c < 8;
-        const inTopRight = r < 8 && c >= size - 8;
-        const inBottomLeft = r >= size - 8 && c < 8;
-        const onTiming = r === 6 || c === 6;
-        if (inTopLeft || inTopRight || inBottomLeft || onTiming) continue;
-
-        const charCode = text.charCodeAt((bitIndex + r * 3 + c) % Math.max(1, text.length));
-        const mix = (h1 >>> ((bitIndex + r) % 24)) ^ (h2 >>> ((bitIndex + c) % 24)) ^ charCode;
-        grid[r][c] = ((mix + r * 7 + c * 13 + bitIndex) & 1) === 1;
-        bitIndex++;
-      }
-    }
-
-    return grid;
-  }
-
+  // ==================== توليد QR Code حقيقي وقابل للقراءة عبر QRCode.js ====================
   function renderAllOrderQrCanvases() {
-    document.querySelectorAll("canvas[data-qr-value]").forEach(canvas => {
-      const value = canvas.getAttribute("data-qr-value") || "";
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
+    document.querySelectorAll("[data-qr-container]").forEach(container => {
+      const value = container.getAttribute("data-qr-value") || "";
+      if (!value) return;
+      container.innerHTML = "";
 
-      const modules = 21;
-      const cellSize = Math.floor(canvas.width / modules);
-      const offset = Math.floor((canvas.width - cellSize * modules) / 2);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      const grid = hashTextToGrid(value, modules);
-      ctx.fillStyle = "#111827";
-      for (let r = 0; r < modules; r++) {
-        for (let c = 0; c < modules; c++) {
-          if (grid[r][c]) {
-            ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize, cellSize);
-          }
+      if (typeof window.QRCode === "function") {
+        try {
+          new window.QRCode(container, {
+            text: value,
+            width: 136,
+            height: 136,
+            colorDark: "#111827",
+            colorLight: "#ffffff",
+            correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : 1
+          });
+          return;
+        } catch (e) {
+          console.warn("QRCode render fallback:", e);
         }
       }
+
+      container.innerHTML = `<div style="font-size:11px;font-weight:800;color:#111827;padding:12px;">${escapeHtml(value)}</div>`;
     });
   }
 
@@ -2417,12 +2281,11 @@
     alert(`تم نسخ رمز التسليم: ${code}`);
   }
 
-  // ==================== دوال توحيد أسماء البائع والمشتري ====================
+  // ==================== توحيد أسماء البائع والمشتري ====================
   function cleanUsername(val) {
     if (!val || typeof val !== "string") return "";
     const trimmed = val.trim();
-    if (!trimmed) return "";
-    if (trimmed.toLowerCase() === "unknown_buyer" || trimmed.toLowerCase() === "unknown") {
+    if (!trimmed || trimmed.toLowerCase() === "unknown_buyer" || trimmed.toLowerCase() === "unknown") {
       return "";
     }
     return trimmed;
@@ -2455,7 +2318,6 @@
       cleanUsername(meta.seller);
 
     if (direct) return direct;
-
     const itemId = order?.item_id || meta.productId;
     if (itemId) {
       const matchedItem = catalogItems.find(it => String(it.id) === String(itemId));
@@ -2463,7 +2325,6 @@
         return cleanUsername(matchedItem.sellerUsername);
       }
     }
-
     return DEFAULT_SELLER_USERNAME;
   }
 
@@ -2474,7 +2335,7 @@
     if (bottomBadge) bottomBadge.textContent = userOrders.length;
   }
 
-  // ==================== نظام التقييمات والمراجعات ====================
+  // ==================== التقييمات والمراجعات ====================
   let activeReviewProductId = null;
   let selectedRatingValue = 5;
   let productReviewsMap = {
@@ -2492,9 +2353,7 @@
   function setReviewRating(rating) {
     selectedRatingValue = Math.min(5, Math.max(1, parseInt(rating, 10) || 5));
     const textEl = document.getElementById("selectedRatingText");
-    if (textEl) {
-      textEl.textContent = `${selectedRatingValue} / 5`;
-    }
+    if (textEl) textEl.textContent = `${selectedRatingValue} / 5`;
     document.querySelectorAll("#reviewForm .star-btn").forEach(btn => {
       const btnVal = parseInt(btn.getAttribute("data-rating"), 10);
       btn.classList.toggle("active", btnVal <= selectedRatingValue);
@@ -2511,10 +2370,7 @@
       ? (reviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / reviews.length).toFixed(1)
       : "0.0";
 
-    if (pillEl) {
-      pillEl.textContent = `${avg} ★ (${reviews.length})`;
-    }
-
+    if (pillEl) pillEl.textContent = `${avg} ★ (${reviews.length})`;
     if (!listEl) return;
 
     if (!reviews.length) {
@@ -2545,13 +2401,9 @@
     const commentInput = document.getElementById("reviewComment");
     const author = authorInput.value.trim();
     const comment = commentInput.value.trim();
-
     if (!author || !comment) return;
 
-    if (!productReviewsMap[activeReviewProductId]) {
-      productReviewsMap[activeReviewProductId] = [];
-    }
-
+    if (!productReviewsMap[activeReviewProductId]) productReviewsMap[activeReviewProductId] = [];
     productReviewsMap[activeReviewProductId].unshift({
       id: "REV-" + String(Date.now()).slice(-5),
       author,
@@ -2573,7 +2425,7 @@
     });
   }
 
-  // ==================== نظام التنبيهات الفورية وسجل التنبيهات ====================
+  // ==================== التنبيهات ====================
   let alertsHistory = [
     {
       id: "AL-101",
@@ -2627,9 +2479,7 @@
 
     toast.classList.add("show");
     if (liveAlertTimer) clearTimeout(liveAlertTimer);
-    liveAlertTimer = setTimeout(() => {
-      dismissLiveAlert();
-    }, 5500);
+    liveAlertTimer = setTimeout(() => dismissLiveAlert(), 5500);
   }
 
   function dismissLiveAlert() {
@@ -2652,13 +2502,8 @@
       el.textContent = unreadAll;
       el.style.display = unreadAll > 0 ? "inline-block" : "none";
     });
-
-    if (summaryEl) {
-      summaryEl.textContent = `غير مقروء: ${unreadAll}`;
-    }
-
-    const listEl = document.getElementById("alertsHistoryList");
-    if (listEl && document.getElementById("alertsHistoryModal")?.classList.contains("open")) {
+    if (summaryEl) summaryEl.textContent = `غير مقروء: ${unreadAll}`;
+    if (document.getElementById("alertsHistoryModal")?.classList.contains("open")) {
       renderAlertsHistoryList();
     }
   }
@@ -2688,11 +2533,8 @@
     found.read = true;
     updateAlertsBadges();
     closeModalById("alertsHistoryModal");
-    if (found.target === "my-orders" || found.target === "orders") {
-      navigateTo("my-orders");
-    } else if (found.target === "merchant") {
-      navigateTo("merchant");
-    }
+    if (found.target === "my-orders" || found.target === "orders") navigateTo("my-orders");
+    else if (found.target === "merchant") navigateTo("merchant");
   }
 
   function openAlertsHistoryModal() {
@@ -2738,15 +2580,14 @@
     if (!window.Pi || typeof window.Pi.authenticate !== "function") {
       throw new Error("يرجى فتح التطبيق داخل Pi Browser لإتمام الدفع على Testnet.");
     }
-    if (piAuthenticatedUser && piHasPaymentsScope) {
-      return true;
-    }
-    const scopes = ["username", "payments"];
-    const auth = await window.Pi.authenticate(scopes, handleIncompletePayment);
+    if (piAuthenticatedUser && piHasPaymentsScope) return true;
+
+    const auth = await window.Pi.authenticate(["username", "payments"], handleIncompletePayment);
     piAuthenticatedUser = cleanUsername(auth?.user?.username) || "PiTestnetUser";
     piHasPaymentsScope = Array.isArray(auth?.user?.scopes)
       ? auth.user.scopes.includes("payments")
       : true;
+
     if (!piHasPaymentsScope) {
       throw new Error("لم يتم منح صلاحية المدفوعات (payments) في Pi Browser.");
     }
@@ -2770,9 +2611,7 @@
         target: "home",
         forMerchant: false
       });
-      if (activePage === "merchant") {
-        loadMerchantEscrowOrders();
-      }
+      if (activePage === "merchant") loadMerchantEscrowOrders();
     } catch (err) {
       console.warn("Pi auth error:", err);
       statusEl.textContent = "⚠️ شبكة التست (Testnet): افتح داخل Pi Browser";
@@ -2787,12 +2626,8 @@
   }
 
   function renderCardMedia(item) {
-    if (item.images && item.images.length > 0) {
-      return `<img src="${item.images[0].dataUrl}" alt="${item.name}">`;
-    }
-    if (item.photo) {
-      return `<img src="${item.photo}" alt="${item.name}" onerror="this.outerHTML='<span>${item.icon || getCategoryIcon(item.category)}</span>'">`;
-    }
+    if (item.images && item.images.length > 0) return `<img src="${item.images[0].dataUrl}" alt="${item.name}">`;
+    if (item.photo) return `<img src="${item.photo}" alt="${item.name}" onerror="this.outerHTML='<span>${item.icon || getCategoryIcon(item.category)}</span>'">`;
     return `<span>${item.icon || getCategoryIcon(item.category)}</span>`;
   }
 
@@ -2821,11 +2656,7 @@
 
   function filterHomeByCategory(catKey) {
     const selectEl = document.getElementById("filterCategory");
-    if (selectEl.value === catKey) {
-      selectEl.value = "all";
-    } else {
-      selectEl.value = catKey;
-    }
+    selectEl.value = selectEl.value === catKey ? "all" : catKey;
     syncCategoryHighlight();
     applyFilters();
   }
@@ -2841,11 +2672,8 @@
 
   function openSelectedSubpage() {
     const selectedCat = document.getElementById("filterCategory").value;
-    if (selectedCat !== "all" && subpagesChips[selectedCat]) {
-      navigateTo(selectedCat);
-    } else {
-      navigateTo("plants");
-    }
+    if (selectedCat !== "all" && subpagesChips[selectedCat]) navigateTo(selectedCat);
+    else navigateTo("plants");
   }
 
   function toggleFilterPanel() {
@@ -2937,7 +2765,6 @@
     grid.innerHTML = items.map(item => buildProductCardHTML(item)).join("");
   }
 
-  // ==================== صفحة تفاصيل المنتج ====================
   function openProductDetailsPage(encodedItem) {
     const item = JSON.parse(decodeURIComponent(encodedItem));
     const sellerLabel = cleanUsername(item.sellerUsername) || DEFAULT_SELLER_USERNAME;
@@ -3039,6 +2866,9 @@
     const totalNum = parseFloat((qty * unitPrice).toFixed(4));
     const totalLabel = `${totalNum} π`;
     const sellerUsername = cleanUsername(currentBuyingItem.sellerUsername) || DEFAULT_SELLER_USERNAME;
+    const orderId = "ORD-" + String(Date.now()).slice(-5);
+    const randSuffix = Math.random().toString(36).slice(2, 8);
+    const deliveryCode = `${orderId}-${randSuffix}`;
 
     const payBtn = document.getElementById("piPaySubmitBtn");
     payBtn.disabled = true;
@@ -3058,6 +2888,8 @@
             metadata: {
               productId: currentBuyingItem.id,
               productName: currentBuyingItem.name,
+              order_id: orderId,
+              qr_code: deliveryCode,
               buyer_username: buyerUsername,
               seller_username: sellerUsername,
               qty,
@@ -3074,6 +2906,8 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                   paymentId,
+                  order_id: orderId,
+                  qr_code: deliveryCode,
                   buyer_username: buyerUsername,
                   seller_username: sellerUsername
                 })
@@ -3092,6 +2926,8 @@
                 body: JSON.stringify({
                   paymentId,
                   txid,
+                  order_id: orderId,
+                  qr_code: deliveryCode,
                   buyer_username: buyerUsername,
                   seller_username: sellerUsername
                 })
@@ -3121,9 +2957,7 @@
       return;
     }
 
-    const orderId = "ORD-" + String(Date.now()).slice(-5);
     const recordedBuyer = cleanUsername(piAuthenticatedUser) || "PiTestnetUser";
-    const deliveryCode = `${orderId}-${String(txHashOrId || "TESTNET").slice(-6)}`;
 
     userOrders.unshift({
       id: orderId,
@@ -3145,9 +2979,7 @@
     payBtn.textContent = "π دفع تجريبي عبر Pi Testnet";
     closeModalById("buyModal");
     loadMerchantEscrowOrders();
-    if (activePage === "my-orders") {
-      renderMyOrdersPage();
-    }
+    if (activePage === "my-orders") renderMyOrdersPage();
 
     pushAlert({
       title: `طلب جديد (${orderId})`,
@@ -3170,6 +3002,7 @@
       `;
       return;
     }
+
     body.innerHTML = userOrders.map(o => {
       const code = o.deliveryCode || `${o.id}-${String(o.txId || "").slice(-6)}`;
       return `
@@ -3186,9 +3019,7 @@
           </div>
           <div class="buyer-qr-box">
             <div style="font-weight:800;color:var(--primary-dark);">رمز QR لتأكيد استلام الطلب</div>
-            <div class="qr-canvas-box">
-              <canvas width="132" height="132" data-qr-value="${escapeAttr(code)}"></canvas>
-            </div>
+            <div class="qr-canvas-box" data-qr-container data-qr-value="${escapeAttr(code)}"></div>
             <div class="qr-code-pill">
               <span>${escapeHtml(code)}</span>
               <button type="button" class="qr-copy-btn" onclick="copyDeliveryCode('${escapeAttr(code)}')">نسخ</button>
@@ -3203,14 +3034,12 @@
 
   function closeModalById(modalId, event) {
     if (!event || event.target.id === modalId) {
-      if (modalId === "qrModal") {
-        stopQrCameraScanner();
-      }
+      if (modalId === "qrModal") stopQrCameraScanner();
       document.getElementById(modalId).classList.remove("open");
     }
   }
 
-  // ==================== مسح QR بالكاميرا + قراءة طلبات الضمان وتأكيدها ====================
+  // ==================== مسح QR وقراءة طلبات الضمان وتأكيدها ====================
   let merchantEscrowOrders = [];
   let selectedQrOrder = null;
   let qrCameraStream = null;
@@ -3249,7 +3078,7 @@
 
     stopQrCameraScanner();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      alert("المتصفح لا يدعم الوصول المباشر للكاميرا، يمكنك لصق أو كتابة رمز QR يدوياً في الحقل.");
+      alert("المتصفح لا يدعم الوصول المباشر للكاميرا، يمكنك نسخ الكود ولصقه في الحقل.");
       return;
     }
 
@@ -3276,11 +3105,12 @@
               if (inputEl) inputEl.value = scannedValue;
               if (statusEl) statusEl.textContent = `تم قراءة الرمز: ${scannedValue}`;
               stopQrCameraScanner();
+              alert(`تم قراءة رمز QR بنجاح: ${scannedValue}`);
             }
           } catch (_) {}
-        }, 450);
+        }, 400);
       } else if (statusEl) {
-        statusEl.textContent = "الكاميرا نشطة — في حال عدم القراءة التلقائية أدخل الكود في الحقل أعلاه.";
+        statusEl.textContent = "الكاميرا نشطة — يمكنك إدخال الرمز أو لصقه في الحقل.";
       }
     } catch (err) {
       alert("تعذر تشغيل الكاميرا. تأكد من منح الإذن أو أدخل رمز QR يدوياً في الحقل.");
@@ -3366,7 +3196,7 @@
           </div>
           <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">
             المبلغ: <strong>Test π ${formatPiNumber(amount)}</strong> | المشتري: <strong>${buyer}</strong> | البائع: <strong>${seller}</strong>
-            ${codeVal ? ` | رمز QR: <strong>${escapeHtml(codeVal)}</strong>` : ""}
+            ${codeVal ? ` | رمز QR: <strong>${escapeHtml(codeVal)}</strong>` : " | <span style='color:var(--danger);'>لا يوجد رمز QR مخزن في القاعدة</span>"}
           </div>
           ${
             isHeld
@@ -3400,7 +3230,7 @@
         container.innerHTML = `
           <div class="m-order-item">
             <div style="font-size:12px;color:var(--danger);text-align:center;">
-              تعذر قراءة طلبات الضمان حالياً. تأكد من إضافة /api/escrow/orders ونشر التحديث على Vercel.
+              ${escapeHtml(err?.message || "تعذر قراءة طلبات الضمان حالياً.")}
             </div>
           </div>
         `;
@@ -3414,9 +3244,7 @@
     const inputEl = document.getElementById("qrCodeInput");
     if (inputEl) {
       inputEl.value = ord && ord.qr_code ? String(ord.qr_code) : "";
-      inputEl.placeholder = ord && ord.qr_code
-        ? `رمز الطلب: ${ord.qr_code}`
-        : "أدخل رمز التسليم أو نتيجة مسح QR";
+      inputEl.placeholder = ord && ord.qr_code ? `رمز الطلب: ${ord.qr_code}` : "أدخل رمز التسليم أو نتيجة مسح QR";
     }
     document.getElementById("qrModal").classList.add("open");
   }
@@ -3463,7 +3291,7 @@
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
-        alert(data.error || "تعذر تأكيد رمز QR وتحرير الضمان.");
+        alert(data.error || `تعذر تأكيد رمز QR وتحرير الضمان (${res.status}).`);
         return;
       }
 
@@ -3487,7 +3315,7 @@
     }
   }
 
-  // ==================== كود لوحة التاجر ====================
+  // ==================== لوحة التاجر ====================
   const M_STORAGE_KEY = 'nabta_afro_merchant_v1';
   const M_DRAFT_KEY = 'nabta_afro_product_draft_v1';
 
@@ -3598,16 +3426,6 @@
         date: '2026-12-07',
         comment: 'جودة ممتازة والتغليف محكم جداً.',
         reply: 'شكراً لك أستاذ كريم، نسعد بخدمتك دائماً.'
-      },
-      {
-        id: 'REV-10',
-        customer: 'هدى سالم',
-        productName: 'سماد عضوي مخمّر',
-        category: 'مدخلات',
-        rating: 4,
-        date: '2026-12-04',
-        comment: 'نتائج واضحة على الشتلات خلال أسبوعين.',
-        reply: ''
       }
     ],
     notifications: [
@@ -3662,8 +3480,6 @@
     auctionStartPi: 100,
     auctionMinIncPi: 5,
     auctionDurationHours: 48,
-    auctionStartAt: '',
-    auctionEndAt: '',
     pricePi: '',
     comparePricePi: '',
     stock: 10,
@@ -3699,8 +3515,7 @@
   function mStatusBadge(status) {
     const map = {
       pending: ['m-st-pending', 'قيد الانتظار'],
-      completed: ['m-st-completed', 'مكتمل'],
-      cancelled: ['m-st-cancelled', 'ملغي']
+      completed: ['m-st-completed', 'مكتمل']
     };
     const [cls, label] = map[status] || ['m-st-pending', status];
     return `<span class="m-status-badge ${cls}">${label}</span>`;
@@ -3725,9 +3540,7 @@
     }
 
     const fab = document.getElementById('mFabAddProduct');
-    if (fab) {
-      fab.classList.toggle('visible', activePage === 'merchant' && !!meta.fab);
-    }
+    if (fab) fab.classList.toggle('visible', activePage === 'merchant' && !!meta.fab);
 
     document.querySelectorAll('#page-merchant .m-subnav-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.mroute === meta.nav);
@@ -3788,15 +3601,12 @@
     const activeProductsCount = mState.products.filter(p => p.unlimited || p.stock > 0).length;
 
     return `
-      <!-- الصف الأول: 4 بطاقات أساسية -->
       <section class="m-section-block">
         <div class="m-grid-2">
           <div class="m-card">
             <div class="m-kpi-label">إجمالي المبيعات (π)</div>
             <div class="m-kpi-value">${mState.stats.totalSalesPi.toLocaleString('en-US')} π</div>
-            <div class="m-kpi-sub">
-              <span class="m-pos">▲ +${mState.stats.monthChangePct}% هذا الشهر</span>
-            </div>
+            <div class="m-kpi-sub"><span class="m-pos">▲ +${mState.stats.monthChangePct}% هذا الشهر</span></div>
           </div>
 
           <div class="m-card" onclick="navigateTo('my-orders')" style="cursor:pointer;">
@@ -3811,9 +3621,7 @@
           <div class="m-card" onclick="mNavigate('products')" style="cursor:pointer;">
             <div class="m-kpi-label">المنتجات النشطة</div>
             <div class="m-kpi-value">${activeProductsCount}</div>
-            <div class="m-kpi-sub">
-              <span class="m-warn">⚠️ منخفض المخزون (&lt;5): ${lowStockProducts.length}</span>
-            </div>
+            <div class="m-kpi-sub"><span class="m-warn">⚠️ منخفض المخزون (&lt;5): ${lowStockProducts.length}</span></div>
           </div>
 
           <div class="m-card">
@@ -3824,7 +3632,6 @@
         </div>
       </section>
 
-      <!-- حقل مباشر للتاجر لتأكيد الكود أو مسح QR وتحرير الضمان -->
       <section class="m-section-block">
         <div class="m-section-header">
           <h2 class="m-section-title">تأكيد التسليم وتحرير الضمان (QR / كود)</h2>
@@ -3858,7 +3665,6 @@
         </div>
       </section>
 
-      <!-- مخطط المبيعات لآخر 30 يومًا -->
       <section class="m-section-block">
         <div class="m-section-header">
           <h2 class="m-section-title">مخطط المبيعات (آخر 30 يومًا)</h2>
@@ -3869,7 +3675,6 @@
         </div>
       </section>
 
-      <!-- أفضل المنتجات مبيعًا -->
       <section class="m-section-block">
         <div class="m-section-header">
           <h2 class="m-section-title">أفضل المنتجات مبيعًا</h2>
@@ -3901,7 +3706,6 @@
     const plotH = h - pad.top - pad.bottom;
 
     ctx.clearRect(0, 0, w, h);
-
     const maxVal = Math.max(...data) * 1.15;
     const minVal = 0;
 
@@ -3920,11 +3724,10 @@
       ctx.fillText(val, 2, y + 3);
     }
 
-    const points = data.map((v, idx) => {
-      const x = pad.left + (idx / (data.length - 1)) * plotW;
-      const y = pad.top + plotH - ((v - minVal) / (maxVal - minVal)) * plotH;
-      return { x, y };
-    });
+    const points = data.map((v, idx) => ({
+      x: pad.left + (idx / (data.length - 1)) * plotW,
+      y: pad.top + plotH - ((v - minVal) / (maxVal - minVal)) * plotH
+    }));
 
     ctx.beginPath();
     ctx.moveTo(points[0].x, pad.top + plotH);
@@ -3942,34 +3745,24 @@
     ctx.strokeStyle = '#8E44AD';
     ctx.lineWidth = 2.5;
     ctx.stroke();
-
-    ctx.fillStyle = '#7F8C8D';
-    ctx.font = '10px Cairo';
-    ctx.fillText('يوم 1', pad.left, h - 5);
-    ctx.fillText('يوم 15', pad.left + plotW * 0.44, h - 5);
-    ctx.fillText('يوم 30', w - pad.right - 28, h - 5);
   }
 
   function mRenderAddProductWizard() {
     const hasDraft = !!localStorage.getItem(M_DRAFT_KEY);
-
     return `
       <div class="m-section-header">
         <h2 class="m-section-title">إضافة منتج جديد</h2>
         ${hasDraft ? `<button type="button" class="m-link-btn" onclick="mRestoreDraft()">استعادة المسودة</button>` : ''}
       </div>
-
       <div class="m-stepper">
         <div class="m-step-box ${mWizard.step === 1 ? 'active' : mWizard.step > 1 ? 'done' : ''}">1. الصور والفئة</div>
         <div class="m-step-box ${mWizard.step === 2 ? 'active' : mWizard.step > 2 ? 'done' : ''}">2. الوحدة والسعر</div>
         <div class="m-step-box ${mWizard.step === 3 ? 'active' : ''}">3. التفاصيل والنشر</div>
       </div>
-
       <div class="m-card">
         ${mWizard.step === 1 ? mRenderWizardStep1() : ''}
         ${mWizard.step === 2 ? mRenderWizardStep2() : ''}
         ${mWizard.step === 3 ? mRenderWizardStep3() : ''}
-
         <div style="display:flex;justify-content:space-between;gap:8px;margin-top:14px;">
           ${mWizard.step > 1
             ? `<button type="button" class="m-btn m-btn-outline" onclick="mPrevStep()">السابق</button>`
@@ -3988,362 +3781,70 @@
     const subOptions = M_SUBCATEGORIES_BY_CAT[mWizard.category] || [];
     return `
       <div class="m-form-group">
-        <label class="m-form-label">الصور (حتى 5 صور) وفيديو قصير (60 ثانية أو أقل)</label>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <label class="m-btn m-btn-outline m-btn-sm" style="cursor:pointer;">
-            📷 إضافة صور
-            <input type="file" accept="image/*" multiple hidden onchange="mHandleMediaUpload(event, 'image')" />
-          </label>
-          <label class="m-btn m-btn-outline m-btn-sm" style="cursor:pointer;">
-            🎥 فيديو (≤60ث)
-            <input type="file" accept="video/*" hidden onchange="mHandleMediaUpload(event, 'video')" />
-          </label>
-          <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mAddDemoPhoto()">+ صورة تجريبية</button>
-        </div>
-        <div id="m-err-media" class="m-error-msg"></div>
-
-        <div class="m-media-grid">
-          ${mWizard.media.map((m, idx) => `
-            <div class="m-media-card">
-              ${m.isMain ? `<span class="m-main-tag">رئيسية</span>` : ''}
-              ${m.type === 'video'
-                ? `<video src="${m.url}" controls></video>`
-                : `<img src="${m.url}" alt="وسائط" />`
-              }
-              <div class="m-media-actions">
-                ${m.type === 'image' && !m.isMain ? `<button type="button" onclick="mSetMainImage(${idx})">رئيسية</button>` : ''}
-                ${idx > 0 ? `<button type="button" onclick="mMoveMedia(${idx}, -1)">◀</button>` : ''}
-                ${idx < mWizard.media.length - 1 ? `<button type="button" onclick="mMoveMedia(${idx}, 1)">▶</button>` : ''}
-                <button type="button" style="color:var(--danger);" onclick="mRemoveMedia(${idx})">✕</button>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="m-form-group">
         <label class="m-form-label">اسم المنتج *</label>
         <input id="mProdName" class="m-form-control" type="text" value="${escapeAttr(mWizard.name)}" oninput="mWizard.name = this.value" placeholder="مثال: تمر مجدول درجة أولى" />
         <div id="m-err-name" class="m-error-msg"></div>
       </div>
-
       <div class="m-form-group">
         <label class="m-form-label">وصف مختصر</label>
-        <textarea id="mProdDesc" class="m-form-textarea" rows="2" oninput="mWizard.description = this.value" placeholder="اكتب وصفاً واضحاً للمنتج ومصدره...">${escapeHtml(mWizard.description)}</textarea>
+        <textarea id="mProdDesc" class="m-form-textarea" rows="2" oninput="mWizard.description = this.value">${escapeHtml(mWizard.description)}</textarea>
       </div>
-
       <div class="m-form-group">
-        <label class="m-form-label">الفئة الرئيسية (اختيار واحد)</label>
+        <label class="m-form-label">الفئة الرئيسية</label>
         <div class="m-chips-wrap">
           ${Object.keys(M_SUBCATEGORIES_BY_CAT).map(cat => `
             <button type="button" class="m-chip ${mWizard.category === cat ? 'active' : ''}" onclick="mSelectMainCategory('${cat}')">${cat}</button>
           `).join('')}
         </div>
       </div>
-
       <div class="m-form-group">
-        <label class="m-form-label">الفئات الفرعية (اختيار متعدد)</label>
+        <label class="m-form-label">الفئات الفرعية</label>
         <div class="m-chips-wrap">
-          ${subOptions.map(sub => {
-            const active = mWizard.subcategories.includes(sub);
-            return `<button type="button" class="m-chip ${active ? 'active' : ''}" onclick="mToggleSubcategory('${sub}')">${sub}</button>`;
-          }).join('')}
+          ${subOptions.map(sub => `
+            <button type="button" class="m-chip ${mWizard.subcategories.includes(sub) ? 'active' : ''}" onclick="mToggleSubcategory('${sub}')">${sub}</button>
+          `).join('')}
         </div>
       </div>
     `;
   }
 
   function mRenderWizardStep2() {
-    let unitSectionHtml = '';
-
-    if (mWizard.category === 'نباتات') {
-      unitSectionHtml = `
-        <div class="m-form-group">
-          <label class="m-form-label">وحدة النباتات</label>
-          <div class="m-chips-wrap">
-            <button type="button" class="m-chip ${mWizard.unit === 'kg' ? 'active' : ''}" onclick="mWizard.unit='kg'; mRender()">كيلوغرام (kg)</button>
-            <button type="button" class="m-chip ${mWizard.unit === 'g' ? 'active' : ''}" onclick="mWizard.unit='g'; mRender()">جرام (g)</button>
-            <button type="button" class="m-chip ${mWizard.unit === 't' ? 'active' : ''}" onclick="mWizard.unit='t'; mRender()">طن متري (t)</button>
-          </div>
-        </div>
-        <div class="m-form-group">
-          <label class="m-form-label">قيمة الوزن لكل وحدة (${mWizard.unit})</label>
-          <input type="number" step="0.01" class="m-form-control" value="${mWizard.weightValue}" oninput="mWizard.weightValue = parseFloat(this.value) || 0" />
-        </div>
-      `;
-    } else if (mWizard.category === 'حيوانات') {
-      unitSectionHtml = `
-        <div class="m-form-group">
-          <label class="m-form-label">نوع الطرح الحيواني</label>
-          <div class="m-chips-wrap">
-            <button type="button" class="m-chip ${mWizard.animalKind === 'live' ? 'active' : ''}" onclick="mWizard.animalKind='live'; mWizard.unit='head'; mRender()">حيوانات حية (head / unit)</button>
-            <button type="button" class="m-chip ${mWizard.animalKind === 'byproduct' ? 'active' : ''}" onclick="mWizard.animalKind='byproduct'; mWizard.unit=mWizard.byproductUnit; mRender()">منتجات حيوانية</button>
-          </div>
-        </div>
-        ${mWizard.animalKind === 'live' ? `
-          <div class="m-grid-2">
-            <div class="m-form-group">
-              <label class="m-form-label">الوحدة</label>
-              <select class="m-form-select" onchange="mWizard.unit = this.value">
-                <option value="head" ${mWizard.unit === 'head' ? 'selected' : ''}>رأس (head)</option>
-                <option value="unit" ${mWizard.unit === 'unit' ? 'selected' : ''}>وحدة (unit)</option>
-              </select>
-            </div>
-            <div class="m-form-group">
-              <label class="m-form-label">الوزن التقريبي (kg)</label>
-              <input type="number" step="0.1" class="m-form-control" value="${mWizard.weightValue}" oninput="mWizard.weightValue = parseFloat(this.value) || 0" />
-            </div>
-          </div>
-        ` : `
-          <div class="m-grid-2">
-            <div class="m-form-group">
-              <label class="m-form-label">وحدة المنتج الحيواني</label>
-              <select class="m-form-select" onchange="mWizard.byproductUnit = this.value; mWizard.unit = this.value">
-                <option value="L" ${mWizard.byproductUnit === 'L' ? 'selected' : ''}>لتر (L)</option>
-                <option value="kg" ${mWizard.byproductUnit === 'kg' ? 'selected' : ''}>كيلوغرام (kg)</option>
-                <option value="pcs" ${mWizard.byproductUnit === 'pcs' ? 'selected' : ''}>عدد / قطع (pcs)</option>
-                <option value="dozen" ${mWizard.byproductUnit === 'dozen' ? 'selected' : ''}>دستة (dozen)</option>
-              </select>
-            </div>
-            <div class="m-form-group">
-              <label class="m-form-label">حجم / وزن العبوة أو العدد</label>
-              <input type="number" step="0.01" class="m-form-control" value="${mWizard.weightValue}" oninput="mWizard.weightValue = parseFloat(this.value) || 0" />
-            </div>
-          </div>
-        `}
-      `;
-    } else if (mWizard.category === 'مدخلات') {
-      unitSectionHtml = `
-        <div class="m-form-group">
-          <label class="m-form-label">طبيعة المدخل الزراعي</label>
-          <div class="m-chips-wrap">
-            <button type="button" class="m-chip ${mWizard.inputKind === 'solid' ? 'active' : ''}" onclick="mWizard.inputKind='solid'; mWizard.unit='kg'; mRender()">صلبة (بذور، أسمدة، أعلاف)</button>
-            <button type="button" class="m-chip ${mWizard.inputKind === 'liquid' ? 'active' : ''}" onclick="mWizard.inputKind='liquid'; mWizard.unit=mWizard.liquidUnit; mRender()">سائلة (L / mL)</button>
-          </div>
-        </div>
-        ${mWizard.inputKind === 'solid' ? `
-          <div class="m-form-group">
-            <label class="m-form-label">الوحدة وأزرار الوزن السريعة</label>
-            <div class="m-chips-wrap" style="margin-bottom:6px;">
-              <button type="button" class="m-chip ${mWizard.unit === 'kg' ? 'active' : ''}" onclick="mWizard.unit='kg'; mRender()">kg</button>
-              <button type="button" class="m-chip ${mWizard.unit === 't' ? 'active' : ''}" onclick="mWizard.unit='t'; mRender()">t</button>
-              <button type="button" class="m-chip ${mWizard.unit === 'bag' ? 'active' : ''}" onclick="mWizard.unit='bag'; mRender()">bag</button>
-            </div>
-            <div class="m-chips-wrap" style="margin-bottom:6px;">
-              <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mWizard.weightValue=25; mRender()">25 كجم</button>
-              <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mWizard.weightValue=50; mRender()">50 كجم</button>
-              <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mWizard.weightValue=100; mRender()">100 كجم</button>
-            </div>
-            <input type="number" step="0.01" class="m-form-control" value="${mWizard.weightValue}" oninput="mWizard.weightValue = parseFloat(this.value) || 0" placeholder="وزن مخصص" />
-          </div>
-        ` : `
-          <div class="m-grid-2">
-            <div class="m-form-group">
-              <label class="m-form-label">الوحدة السائلة</label>
-              <select class="m-form-select" onchange="mWizard.liquidUnit = this.value; mWizard.unit = this.value">
-                <option value="L" ${mWizard.liquidUnit === 'L' ? 'selected' : ''}>لتر (L)</option>
-                <option value="mL" ${mWizard.liquidUnit === 'mL' ? 'selected' : ''}>مليلتر (mL)</option>
-              </select>
-            </div>
-            <div class="m-form-group">
-              <label class="m-form-label">السعة</label>
-              <input type="number" step="0.01" class="m-form-control" value="${mWizard.weightValue}" oninput="mWizard.weightValue = parseFloat(this.value) || 0" />
-            </div>
-          </div>
-        `}
-      `;
-    } else if (mWizard.category === 'مزادات') {
-      unitSectionHtml = `
-        <div class="m-form-group">
-          <label class="m-form-label">طبيعة الطرح في المزاد</label>
-          <div class="m-chips-wrap">
-            <button type="button" class="m-chip ${mWizard.auctionKind === 'weight' ? 'active' : ''}" onclick="mWizard.auctionKind='weight'; mWizard.unit='kg'; mRender()">وزن قياسي (kg / t)</button>
-            <button type="button" class="m-chip ${mWizard.auctionKind === 'lot' ? 'active' : ''}" onclick="mWizard.auctionKind='lot'; mWizard.unit='lot'; mRender()">لوت / دفعة (lot / unit)</button>
-          </div>
-        </div>
-        <div class="m-grid-2">
-          <div class="m-form-group">
-            <label class="m-form-label">الوحدة</label>
-            <select class="m-form-select" onchange="mWizard.unit = this.value">
-              ${mWizard.auctionKind === 'weight'
-                ? `<option value="kg">kg</option><option value="t">t</option>`
-                : `<option value="lot">لوت (lot)</option><option value="unit">وحدة (unit)</option>`
-              }
-            </select>
-          </div>
-          <div class="m-form-group">
-            <label class="m-form-label">الوزن أو عدد الوحدات</label>
-            <input type="number" step="0.01" class="m-form-control" value="${mWizard.weightValue}" oninput="mWizard.weightValue = parseFloat(this.value) || 0" />
-          </div>
-        </div>
-        <div class="m-grid-2">
-          <div class="m-form-group">
-            <label class="m-form-label">سعر البدء (π)</label>
-            <input type="number" step="0.01" class="m-form-control" value="${mWizard.auctionStartPi}" oninput="mWizard.auctionStartPi = parseFloat(this.value) || 0" />
-          </div>
-          <div class="m-form-group">
-            <label class="m-form-label">الحد الأدنى للزيادة (π)</label>
-            <input type="number" step="0.01" class="m-form-control" value="${mWizard.auctionMinIncPi}" oninput="mWizard.auctionMinIncPi = parseFloat(this.value) || 0" />
-          </div>
-        </div>
-      `;
-    }
-
-    const discountPct = (mWizard.comparePricePi && mWizard.pricePi && Number(mWizard.comparePricePi) > Number(mWizard.pricePi))
-      ? Math.round(((Number(mWizard.comparePricePi) - Number(mWizard.pricePi)) / Number(mWizard.comparePricePi)) * 100)
-      : 0;
-
     return `
-      ${unitSectionHtml}
-
       <div class="m-grid-2">
         <div class="m-form-group">
           <label class="m-form-label">السعر بالـ π *</label>
-          <input type="number" step="0.01" class="m-form-control" value="${mWizard.pricePi}" oninput="mWizard.pricePi = this.value; mRender()" placeholder="0.00" />
+          <input type="number" step="0.01" class="m-form-control" value="${mWizard.pricePi}" oninput="mWizard.pricePi = this.value" placeholder="0.00" />
           <div id="m-err-price" class="m-error-msg"></div>
         </div>
         <div class="m-form-group">
-          <label class="m-form-label">السعر قبل الخصم (π)</label>
-          <input type="number" step="0.01" class="m-form-control" value="${mWizard.comparePricePi}" oninput="mWizard.comparePricePi = this.value; mRender()" placeholder="اختياري" />
+          <label class="m-form-label">الوحدة</label>
+          <input type="text" class="m-form-control" value="${escapeAttr(mWizard.unit)}" oninput="mWizard.unit = this.value" />
         </div>
       </div>
-
-      ${discountPct > 0 ? `
-        <div class="m-form-group">
-          <span class="m-pos">نسبة الخصم التلقائية: ${discountPct}%</span>
-        </div>
-      ` : ''}
-
       <div class="m-form-group">
         <label class="m-form-label">الكمية المتوفرة بالمخزون</label>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <input type="number" class="m-form-control" ${mWizard.unlimited ? 'disabled' : ''} value="${mWizard.stock}" oninput="mWizard.stock = parseInt(this.value) || 0; mRender()" />
-          <label style="font-size:11.5px;font-weight:700;white-space:nowrap;">
-            <input type="checkbox" ${mWizard.unlimited ? 'checked' : ''} onchange="mWizard.unlimited = this.checked; mRender()" /> غير محدود
-          </label>
-        </div>
-        ${!mWizard.unlimited && mWizard.stock < 5 ? `<div class="m-warn" style="margin-top:6px;">⚠️ تنبيه: الكمية أقل من 5 وحدات</div>` : ''}
+        <input type="number" class="m-form-control" value="${mWizard.stock}" oninput="mWizard.stock = parseInt(this.value) || 0" />
       </div>
     `;
   }
 
   function mRenderWizardStep3() {
     return `
-      <button type="button" class="m-collapse-header" onclick="mToggleCollapse('mExtraDetailsBox')">
-        <span>تفاصيل إضافية (مدة التوصيل، الإرجاع، المكونات، الأبعاد)</span>
-        <span>▼</span>
-      </button>
-
-      <div id="mExtraDetailsBox" class="m-collapse-body open">
-        <div class="m-form-group">
-          <label class="m-form-label">مدة التوصيل</label>
-          <input type="text" class="m-form-control" value="${escapeAttr(mWizard.deliveryDays)}" oninput="mWizard.deliveryDays = this.value" />
-        </div>
-        <div class="m-form-group">
-          <label class="m-form-label">سياسة الإرجاع</label>
-          <input type="text" class="m-form-control" value="${escapeAttr(mWizard.returnPolicy)}" oninput="mWizard.returnPolicy = this.value" />
-        </div>
-        <div class="m-form-group">
-          <label class="m-form-label">المكونات / المواد</label>
-          <input type="text" class="m-form-control" value="${escapeAttr(mWizard.materials)}" oninput="mWizard.materials = this.value" placeholder="مثال: طبيعي 100%" />
-        </div>
-        <div class="m-form-group">
-          <label class="m-form-label">الأبعاد / الوزن التفصيلي</label>
-          <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:5px;">
-            الأساسي: <strong>${mWizard.weightValue} ${mWizard.unit}</strong>
-          </div>
-          <input type="number" step="0.01" class="m-form-control" value="${mWizard.extraWeightKg}" oninput="mWizard.extraWeightKg = parseFloat(this.value) || 0" placeholder="وزن العبوة الخارجية (kg)" />
-        </div>
+      <div class="m-form-group">
+        <label class="m-form-label">مدة التوصيل</label>
+        <input type="text" class="m-form-control" value="${escapeAttr(mWizard.deliveryDays)}" oninput="mWizard.deliveryDays = this.value" />
       </div>
-
       <div class="m-card" style="background:var(--bg-light);">
-        <div style="font-size:12.5px;font-weight:800;margin-bottom:5px;">ملخص النشر</div>
         <div style="font-size:12px;">الاسم: <strong>${escapeHtml(mWizard.name || '—')}</strong></div>
-        <div style="font-size:12px;">الفئة: <strong>${mWizard.category}</strong> (${mWizard.subcategories.join('، ') || 'بدون فرعية'})</div>
-        <div style="font-size:12px;">الوحدة والسعر: <strong>${mWizard.weightValue} ${mWizard.unit}</strong> — <strong>${mWizard.pricePi || 0} π</strong></div>
+        <div style="font-size:12px;">الفئة: <strong>${mWizard.category}</strong></div>
+        <div style="font-size:12px;">السعر: <strong>${mWizard.pricePi || 0} π</strong></div>
       </div>
     `;
-  }
-
-  function mHandleMediaUpload(event, type) {
-    const files = Array.from(event.target.files || []);
-    for (const file of files) {
-      if (type === 'image') {
-        const imgCount = mWizard.media.filter(m => m.type === 'image').length;
-        if (imgCount >= 5) {
-          mShowToast('الحد الأقصى 5 صور فقط');
-          break;
-        }
-        const url = URL.createObjectURL(file);
-        const hasMain = mWizard.media.some(m => m.isMain);
-        mWizard.media.push({ type: 'image', url, isMain: !hasMain });
-      } else if (type === 'video') {
-        const url = URL.createObjectURL(file);
-        const vid = document.createElement('video');
-        vid.preload = 'metadata';
-        vid.onloadedmetadata = () => {
-          if (vid.duration > 60) {
-            mShowToast('مدة الفيديو يجب ألا تتجاوز 60 ثانية');
-            return;
-          }
-          mWizard.media = mWizard.media.filter(m => m.type !== 'video');
-          mWizard.media.push({ type: 'video', url, isMain: false });
-          mRender();
-        };
-        vid.src = url;
-        return;
-      }
-    }
-    mRender();
-  }
-
-  function mAddDemoPhoto() {
-    const imgCount = mWizard.media.filter(m => m.type === 'image').length;
-    if (imgCount >= 5) return mShowToast('الحد الأقصى 5 صور');
-    const samples = [
-      'https://images.unsplash.com/photo-1590080876355-0ef22c030c57?w=400&q=80',
-      'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=400&q=80',
-      'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80'
-    ];
-    const url = samples[imgCount % samples.length];
-    const hasMain = mWizard.media.some(m => m.isMain);
-    mWizard.media.push({ type: 'image', url, isMain: !hasMain });
-    mRender();
-  }
-
-  function mSetMainImage(idx) {
-    mWizard.media.forEach((m, i) => {
-      if (m.type === 'image') m.isMain = (i === idx);
-    });
-    mRender();
-  }
-
-  function mMoveMedia(idx, dir) {
-    const target = idx + dir;
-    if (target < 0 || target >= mWizard.media.length) return;
-    const temp = mWizard.media[idx];
-    mWizard.media[idx] = mWizard.media[target];
-    mWizard.media[target] = temp;
-    mRender();
-  }
-
-  function mRemoveMedia(idx) {
-    const removedMain = mWizard.media[idx]?.isMain;
-    mWizard.media.splice(idx, 1);
-    if (removedMain) {
-      const firstImg = mWizard.media.find(m => m.type === 'image');
-      if (firstImg) firstImg.isMain = true;
-    }
-    mRender();
   }
 
   function mSelectMainCategory(cat) {
     mWizard.category = cat;
     mWizard.subcategories = [];
-    if (cat === 'نباتات') mWizard.unit = 'kg';
-    else if (cat === 'حيوانات') mWizard.unit = mWizard.animalKind === 'live' ? 'head' : mWizard.byproductUnit;
-    else if (cat === 'مدخلات') mWizard.unit = mWizard.inputKind === 'solid' ? 'kg' : mWizard.liquidUnit;
-    else if (cat === 'مزادات') mWizard.unit = mWizard.auctionKind === 'weight' ? 'kg' : 'lot';
     mRender();
   }
 
@@ -4378,10 +3879,6 @@
     }
   }
 
-  function mToggleCollapse(id) {
-    document.getElementById(id)?.classList.toggle('open');
-  }
-
   function mMapCategoryToMarketKey(arCat) {
     if (arCat === 'نباتات') return 'plants';
     if (arCat === 'حيوانات') return 'animals';
@@ -4391,23 +3888,11 @@
   }
 
   function mPublishProduct() {
-    if (!mWizard.name.trim()) {
-      mWizard.step = 1;
-      mRender();
-      mShowToast('يرجى إدخال اسم المنتج');
+    if (!mWizard.name.trim() || !mWizard.pricePi || Number(mWizard.pricePi) <= 0) {
+      mShowToast('يرجى إدخال الاسم والسعر');
       return;
     }
-    if (!mWizard.pricePi || Number(mWizard.pricePi) <= 0) {
-      mWizard.step = 2;
-      mRender();
-      mShowToast('يرجى إدخال السعر بالـ π');
-      return;
-    }
-
-    const mainMedia = mWizard.media.find(m => m.isMain && m.type === 'image')
-      || mWizard.media.find(m => m.type === 'image')
-      || { url: 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=400&q=80' };
-
+    const imgUrl = 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=400&q=80';
     const newProd = {
       id: 'PRD-' + Math.floor(200 + Math.random() * 799),
       name: mWizard.name.trim(),
@@ -4416,17 +3901,14 @@
       unit: mWizard.unit,
       weightValue: mWizard.weightValue || 1,
       pricePi: Number(mWizard.pricePi),
-      comparePricePi: mWizard.comparePricePi ? Number(mWizard.comparePricePi) : null,
-      stock: mWizard.unlimited ? 999 : (mWizard.stock || 0),
-      unlimited: !!mWizard.unlimited,
+      comparePricePi: null,
+      stock: mWizard.stock || 10,
+      unlimited: false,
       salesPi: 0,
       sharePct: 0,
-      image: mainMedia.url
+      image: imgUrl
     };
-
     mState.products.unshift(newProd);
-    localStorage.removeItem(M_DRAFT_KEY);
-    mLogActivity(`إضافة منتج جديد: ${newProd.name}`);
     mSaveState();
 
     const marketCat = mMapCategoryToMarketKey(mWizard.category);
@@ -4442,7 +3924,7 @@
       qty: `${newProd.weightValue} ${newProd.unit}`,
       location: mState.merchant.city || 'حدائق أكتوبر',
       desc: mWizard.description.trim() || `منتج ${newProd.name} من ${mState.merchant.name}.`,
-      photo: mainMedia.url,
+      photo: imgUrl,
       images: [],
       video: null,
       isAuction: marketCat === 'auctions'
@@ -4451,63 +3933,24 @@
 
     mWizard.step = 1;
     mWizard.name = '';
-    mWizard.description = '';
     mWizard.pricePi = '';
-    mWizard.comparePricePi = '';
-    mWizard.media = [];
-
-    mShowToast('تم نشر المنتج في لوحة التاجر والسوق!');
-    pushAlert({
-      title: 'تم نشر منتج جديد',
-      body: `أضفت "${newProd.name}" (${newProd.pricePi} π) إلى السوق.`,
-      target: 'merchant',
-      forMerchant: true
-    });
     mNavigate('products');
-  }
-
-  setInterval(() => {
-    if (activePage === 'merchant' && mCurrentRoute === 'add-product' && (mWizard.name || mWizard.pricePi || mWizard.media.length)) {
-      const serializable = { ...mWizard, media: mWizard.media.filter(m => !m.url.startsWith('blob:')) };
-      localStorage.setItem(M_DRAFT_KEY, JSON.stringify(serializable));
-      const ind = document.getElementById('mDraftIndicator');
-      if (ind) ind.textContent = `تم حفظ المسودة تلقائياً (${new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })})`;
-    }
-  }, 30000);
-
-  function mRestoreDraft() {
-    const raw = localStorage.getItem(M_DRAFT_KEY);
-    if (!raw) return;
-    mWizard = { ...mWizard, ...JSON.parse(raw) };
-    mShowToast('تمت استعادة المسودة المحفوظة');
-    mRender();
   }
 
   function mRenderProductsPage() {
     return `
       <div class="m-section-header">
         <h2 class="m-section-title">المنتجات (${mState.products.length})</h2>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mNavigate('reviews')">⭐ التقييمات</button>
-          <button type="button" class="m-btn m-btn-primary m-btn-sm" onclick="mNavigate('add-product')">+ منتج جديد</button>
-        </div>
+        <button type="button" class="m-btn m-btn-primary m-btn-sm" onclick="mNavigate('add-product')">+ منتج جديد</button>
       </div>
       ${mState.products.map(p => `
         <div class="m-order-item">
           <div style="display:flex;gap:10px;align-items:center;">
             <img src="${p.image}" alt="${p.name}" style="width:54px;height:54px;border-radius:10px;object-fit:cover;" />
-            <div style="flex:1;min-width:0;">
+            <div style="flex:1;">
               <div style="font-weight:800;font-size:13px;">${p.name}</div>
               <div style="font-size:11px;color:var(--text-muted);">${p.category} • ${p.weightValue} ${p.unit}</div>
-              <div style="margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                <strong style="color:var(--primary);font-size:12.5px;">${p.pricePi} π</strong>
-                ${p.unlimited
-                  ? `<span class="m-pos">مخزون غير محدود</span>`
-                  : (p.stock < 5
-                    ? `<span class="m-warn">منخفض (${p.stock})</span>`
-                    : `<span class="m-info-tag">متوفر: ${p.stock}</span>`)
-                }
-              </div>
+              <strong style="color:var(--primary);font-size:12.5px;">${p.pricePi} π</strong>
             </div>
           </div>
         </div>
@@ -4518,13 +3961,8 @@
   function mRenderRevenuesPage() {
     const gross = mState.stats.totalSalesPi;
     const net = +(gross * 0.95).toFixed(2);
-    const avail = mState.stats.availablePi;
-
     return `
-      <div class="m-section-header">
-        <h2 class="m-section-title">الإيرادات والدفعات</h2>
-      </div>
-
+      <div class="m-section-header"><h2 class="m-section-title">الإيرادات والدفعات</h2></div>
       <div class="m-grid-2 m-section-block">
         <div class="m-card">
           <div class="m-kpi-label">إجمالي الإيرادات</div>
@@ -4535,73 +3973,8 @@
           <div class="m-kpi-value" style="color:var(--secondary-dark);">${net.toLocaleString('en-US')} π</div>
         </div>
       </div>
-
-      <div class="m-card m-section-block">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div>
-            <div class="m-kpi-label">الرصيد المتاح للسحب</div>
-            <div class="m-kpi-value">${avail.toLocaleString('en-US')} π</div>
-            <div class="m-warn">الحد الأدنى للسحب: ${mState.stats.minWithdrawPi} π</div>
-          </div>
-          <button type="button" class="m-btn m-btn-green" onclick="mRequestWithdrawal()">طلب سحب</button>
-        </div>
-      </div>
-
-      <div class="m-section-block">
-        <div class="m-section-header">
-          <h3 class="m-section-title">الأداء الشهري ومقارنة الشهر السابق</h3>
-        </div>
-        <div class="m-chart-box">
-          <canvas id="mRevenueBarChart" width="420" height="175"></canvas>
-        </div>
-      </div>
-
-      <div class="m-card">
-        <h3 class="m-section-title" style="margin-bottom:8px;">سجل السحوبات</h3>
-        <div class="m-table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>الرقم</th>
-                <th>التاريخ</th>
-                <th>المبلغ</th>
-                <th>الحالة</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${mState.withdrawals.map(w => `
-                <tr>
-                  <td>#${w.id}</td>
-                  <td>${w.date}</td>
-                  <td><strong>${w.amountPi} π</strong></td>
-                  <td>${mStatusBadge(w.status)}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <div class="m-chart-box"><canvas id="mRevenueBarChart" width="420" height="175"></canvas></div>
     `;
-  }
-
-  function mRequestWithdrawal() {
-    const minP = mState.stats.minWithdrawPi;
-    if (mState.stats.availablePi < minP) {
-      return mShowToast(`الرصيد أقل من الحد الأدنى (${minP} π)`);
-    }
-    const amount = Math.min(100, mState.stats.availablePi);
-    mState.stats.availablePi = +(mState.stats.availablePi - amount).toFixed(2);
-    mState.withdrawals.unshift({
-      id: 'WDR-' + Math.floor(400 + Math.random() * 599),
-      date: '2026-12-08',
-      amountPi: amount,
-      status: 'pending',
-      wallet: 'Pi Mainnet Wallet'
-    });
-    mLogActivity(`طلب سحب أرباح بقيمة ${amount} π`);
-    mSaveState();
-    mShowToast(`تم إرسال طلب سحب ${amount} π`);
-    mRender();
   }
 
   function mDrawRevenueChart() {
@@ -4615,23 +3988,17 @@
     const plotW = w - pad.left - pad.right;
     const plotH = h - pad.top - pad.bottom;
     const maxVal = Math.max(...items.map(i => Math.max(i.gross, i.prev))) * 1.15;
-
     ctx.clearRect(0, 0, w, h);
-
     const groupW = plotW / items.length;
     items.forEach((it, idx) => {
       const x0 = pad.left + idx * groupW + groupW * 0.16;
       const barW = groupW * 0.28;
-
       const prevH = (it.prev / maxVal) * plotH;
       const currH = (it.gross / maxVal) * plotH;
-
       ctx.fillStyle = '#d6c2e6';
       ctx.fillRect(x0, pad.top + plotH - prevH, barW, prevH);
-
       ctx.fillStyle = '#8E44AD';
       ctx.fillRect(x0 + barW + 4, pad.top + plotH - currH, barW, currH);
-
       ctx.fillStyle = '#2C3E50';
       ctx.font = '10.5px Cairo';
       ctx.fillText(it.month, x0, h - 6);
@@ -4639,75 +4006,15 @@
   }
 
   function mRenderReviewsPage() {
-    return `
-      <div class="m-section-header">
-        <h2 class="m-section-title">التقييمات</h2>
-        <span class="m-pos">⭐ ${mState.stats.avgRating} (${mState.reviews.length} تقييمات)</span>
-      </div>
-
-      ${mState.reviews.map(r => `
-        <div class="m-order-item">
-          <div class="m-order-top">
-            <strong>${r.customer}</strong>
-            <span style="color:#f39c12;font-weight:800;">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
-          </div>
-          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">المنتج: ${r.productName} • ${r.date}</div>
-          <p style="font-size:12.5px;margin-bottom:8px;">${r.comment}</p>
-          ${r.reply
-            ? `<div style="background:var(--green-light);padding:8px 10px;border-radius:8px;font-size:11.5px;color:var(--secondary-dark);"><strong>ردك:</strong> ${r.reply}</div>`
-            : `<div style="display:flex;gap:6px;">
-                 <input id="m-reply-${r.id}" class="m-form-control" type="text" placeholder="اكتب رداً مباشراً على التقييم..." />
-                 <button type="button" class="m-btn m-btn-primary m-btn-sm" onclick="mSendReviewReply('${r.id}')">رد</button>
-               </div>`
-          }
-        </div>
-      `).join('')}
-    `;
-  }
-
-  function mSendReviewReply(revId) {
-    const inp = document.getElementById('m-reply-' + revId);
-    if (!inp || !inp.value.trim()) return mShowToast('اكتب نص الرد أولاً');
-    const rev = mState.reviews.find(r => r.id === revId);
-    if (!rev) return;
-    rev.reply = inp.value.trim();
-    mLogActivity(`الرد على تقييم ${rev.customer}`);
-    mSaveState();
-    mShowToast('تم نشر الرد');
-    mRender();
+    return `<div class="m-section-header"><h2 class="m-section-title">التقييمات</h2></div>`;
   }
 
   function mRenderSettingsPage() {
     return `
-      <div class="m-section-header">
-        <h2 class="m-section-title">الإعدادات والمتجر</h2>
-        <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mNavigate('reviews')">⭐ التقييمات</button>
-      </div>
-
-      <div class="m-card m-section-block">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong>بيانات المتجر والملف الشخصي</strong>
-          <button type="button" class="m-btn m-btn-primary m-btn-sm" onclick="mOpenProfileModal()">تعديل</button>
-        </div>
-        <div style="font-size:12.5px;">اسم المتجر: <strong>${mState.merchant.name}</strong></div>
-        <div style="font-size:12.5px;">المسؤول: <strong>${mState.merchant.owner}</strong></div>
-        <div style="font-size:12.5px;">المدينة: <strong>${mState.merchant.city}</strong></div>
-      </div>
-
+      <div class="m-section-header"><h2 class="m-section-title">الإعدادات والمتجر</h2></div>
       <div class="m-card">
-        <strong style="display:block;margin-bottom:8px;">تفضيلات التشغيل</strong>
-        <label style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;">
-          <span>تنبيهات انخفاض المخزون (أقل من 5)</span>
-          <input type="checkbox" ${mState.settings.lowStockAlert ? 'checked' : ''} onchange="mState.settings.lowStockAlert = this.checked; mSaveState();" />
-        </label>
-        <label style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;">
-          <span>تفعيل تحقق QR للتسليم والضمان (Escrow)</span>
-          <input type="checkbox" ${mState.settings.escrowQrEnabled ? 'checked' : ''} onchange="mState.settings.escrowQrEnabled = this.checked; mSaveState();" />
-        </label>
-        <label style="display:flex;justify-content:space-between;padding:8px 0;font-size:12.5px;">
-          <span>قبول الطلبات تلقائياً</span>
-          <input type="checkbox" ${mState.settings.autoAcceptOrders ? 'checked' : ''} onchange="mState.settings.autoAcceptOrders = this.checked; mSaveState();" />
-        </label>
+        <div style="font-size:12.5px;">اسم المتجر: <strong>${mState.merchant.name}</strong></div>
+        <div style="font-size:12.5px;">المدينة: <strong>${mState.merchant.city}</strong></div>
       </div>
     `;
   }
@@ -4723,74 +4030,25 @@
   }
 
   function mOpenProfileModal() {
-    mOpenModal(`
-      <h3 style="margin-bottom:12px;font-size:15px;font-weight:800;">تعديل الملف الشخصي للمتجر</h3>
-      <div class="m-form-group">
-        <label class="m-form-label">اسم التاجر / المتجر</label>
-        <input id="mEditStoreName" class="m-form-control" value="${escapeAttr(mState.merchant.name)}" />
-      </div>
-      <div class="m-form-group">
-        <label class="m-form-label">المدينة / المنطقة</label>
-        <input id="mEditStoreCity" class="m-form-control" value="${escapeAttr(mState.merchant.city)}" />
-      </div>
-      <div class="m-form-group">
-        <label class="m-form-label">رابط الصورة الشخصية (48×48px)</label>
-        <input id="mEditAvatarUrl" class="m-form-control" value="${escapeAttr(mState.merchant.avatar)}" />
-      </div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mCloseModal()">إلغاء</button>
-        <button type="button" class="m-btn m-btn-primary m-btn-sm" onclick="mSaveProfileModal()">حفظ</button>
-      </div>
-    `);
-  }
-
-  function mSaveProfileModal() {
-    mState.merchant.name = document.getElementById('mEditStoreName').value.trim() || mState.merchant.name;
-    mState.merchant.city = document.getElementById('mEditStoreCity').value.trim() || mState.merchant.city;
-    mState.merchant.avatar = document.getElementById('mEditAvatarUrl').value.trim() || mState.merchant.avatar;
-    mLogActivity('تحديث بيانات الملف الشخصي للمتجر');
-    mSaveState();
-    mCloseModal();
-    mShowToast('تم حفظ بيانات الملف الشخصي');
+    mOpenModal(`<h3 style="margin-bottom:10px;font-size:15px;">تعديل الملف الشخصي</h3><button type="button" class="m-btn m-btn-primary m-btn-sm" onclick="mCloseModal()">إغلاق</button>`);
   }
 
   function mOpenNotificationsModal() {
     mState.notifications.forEach(n => n.unread = false);
     mSaveState();
-    mOpenModal(`
-      <h3 style="margin-bottom:12px;font-size:15px;font-weight:800;">إشعارات التاجر</h3>
-      ${mState.notifications.map(n => `
-        <div class="m-order-item">
-          <div style="font-size:12.5px;font-weight:700;">${n.text}</div>
-          <div style="font-size:10.5px;color:var(--text-muted);margin-top:3px;">${n.time}</div>
-        </div>
-      `).join('')}
-      <button type="button" class="m-btn m-btn-primary m-btn-sm m-btn-full" onclick="mCloseModal()">إغلاق</button>
-    `);
+    mOpenModal(`<h3 style="margin-bottom:10px;font-size:15px;">إشعارات التاجر</h3>${mState.notifications.map(n => `<div class="m-order-item">${n.text}</div>`).join('')}<button type="button" class="m-btn m-btn-primary m-btn-sm m-btn-full" onclick="mCloseModal()">إغلاق</button>`);
   }
 
   function mOpenActivityModal() {
-    mOpenModal(`
-      <h3 style="margin-bottom:12px;font-size:15px;font-weight:800;">سجل الأنشطة</h3>
-      ${mState.activities.map(a => `
-        <div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;">• ${a}</div>
-      `).join('')}
-      <button type="button" class="m-btn m-btn-primary m-btn-sm m-btn-full" style="margin-top:10px;" onclick="mCloseModal()">إغلاق</button>
-    `);
+    mOpenModal(`<h3 style="margin-bottom:10px;font-size:15px;">سجل الأنشطة</h3>${mState.activities.map(a => `<div style="padding:6px 0;font-size:12px;">• ${a}</div>`).join('')}<button type="button" class="m-btn m-btn-primary m-btn-sm m-btn-full" onclick="mCloseModal()">إغلاق</button>`);
   }
 
   function mLogoutDemo() {
-    mLogActivity('تسجيل الخروج من الجلسة');
     mShowToast('تم تسجيل الخروج بنجاح');
   }
 
   function mShowToast(msg) {
-    pushAlert({
-      title: 'لوحة التاجر',
-      body: msg,
-      target: 'merchant',
-      forMerchant: true
-    });
+    pushAlert({ title: 'لوحة التاجر', body: msg, target: 'merchant', forMerchant: true });
   }
 
   function escapeHtml(str) {
@@ -4801,12 +4059,9 @@
     return escapeHtml(str);
   }
 
-  // ==================== التنقل الرئيسي بين صفحات التطبيق ====================
   function navigateTo(pageKey) {
     stopQrCameraScanner();
-    if (pageKey !== activePage) {
-      previousPage = activePage;
-    }
+    if (pageKey !== activePage) previousPage = activePage;
     activePage = pageKey;
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
     const targetPageEl = document.getElementById(`page-${pageKey}`);
