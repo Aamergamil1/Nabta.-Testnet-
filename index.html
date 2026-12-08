@@ -1671,7 +1671,7 @@
     </div>
 
     <div class="m-route-bar">
-      <span id="mDraftIndicator">المسودات: جاهز للحفظ التلقائي</span>
+      <span id="mDraftIndicator">Supabase: متصل بالمزامنة السحابية</span>
       <span id="mRoutePath" class="m-route-pill">/merchant-dashboard</span>
     </div>
 
@@ -1801,7 +1801,7 @@
 
   let catalogItems = [
     {
-      id: 101,
+      id: "seed-101",
       name: "فول سوداني نقاوة محمص",
       sellerUsername: "nabta_merchant",
       priceNum: 0.01,
@@ -1811,12 +1811,10 @@
       qty: "100 كجم",
       location: "حدائق أكتوبر",
       desc: "فول سوداني نقاوة ممتازة مفروز بعناية وجاهز للشحن.",
-      photo: "https://images.unsplash.com/photo-1589927986089-35812388d1f4?auto=format&fit=crop&w=600&q=75",
-      images: [],
-      video: null
+      photo: "https://images.unsplash.com/photo-1589927986089-35812388d1f4?auto=format&fit=crop&w=600&q=75"
     },
     {
-      id: 102,
+      id: "seed-102",
       name: "طماطم مزرعة طازجة",
       sellerUsername: "nabta_merchant",
       priceNum: 0.02,
@@ -1826,12 +1824,10 @@
       qty: "50 كجم",
       location: "الفيوم",
       desc: "محصول طماطم مزرعة طازج عالي الجودة.",
-      photo: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=600&q=75",
-      images: [],
-      video: null
+      photo: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=600&q=75"
     },
     {
-      id: 201,
+      id: "seed-201",
       name: "أبقار ومواشي مرعى طبيعي",
       sellerUsername: "nabta_merchant",
       priceNum: 1.5,
@@ -1841,9 +1837,7 @@
       qty: "3 رؤوس",
       location: "الجيزة",
       desc: "مواشي بصحة ممتازة وتغذية طبيعية من المزرعة.",
-      photo: "https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=600&q=75",
-      images: [],
-      video: null
+      photo: "https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=600&q=75"
     }
   ];
 
@@ -1872,6 +1866,69 @@
   let userOrders = [];
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
+
+  function mapDbRowToCatalogItem(row) {
+    const priceNum = Number(row.price_pi || 0);
+    return {
+      id: row.id,
+      name: row.name,
+      sellerUsername: cleanUsername(row.seller_username) || DEFAULT_SELLER_USERNAME,
+      priceNum,
+      priceText: `${priceNum} π`,
+      category: row.category_key || "plants",
+      chip: row.chip || "البذور والحبوب",
+      qty: row.qty_label || `${row.weight_value || 1} ${row.unit || "kg"}`,
+      location: row.location || "حدائق أكتوبر",
+      desc: row.description || `منتج ${row.name}`,
+      photo: row.image_url || ""
+    };
+  }
+
+  function mapDbRowToMerchantProduct(row) {
+    return {
+      id: row.id,
+      code: row.code || "",
+      name: row.name,
+      category: row.category_ar || "نباتات",
+      categoryKey: row.category_key || "plants",
+      chip: row.chip || "البذور والحبوب",
+      unit: row.unit || "kg",
+      weightValue: Number(row.weight_value || 1),
+      pricePi: Number(row.price_pi || 0),
+      stock: Number(row.stock ?? 0),
+      unlimited: Boolean(row.unlimited),
+      active: row.active !== false,
+      salesPi: Number(row.sales_pi || 0),
+      sharePct: Number(row.share_pct || 0),
+      image: row.image_url || ""
+    };
+  }
+
+  async function syncProductsFromSupabase() {
+    try {
+      const res = await fetch("/api/products?includeInactive=1");
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data.success || !Array.isArray(data.products)) return;
+
+      const dbAll = data.products.map(mapDbRowToMerchantProduct);
+      const dbActiveCatalog = data.products
+        .filter(r => r.active !== false && (r.unlimited || Number(r.stock ?? 0) > 0))
+        .map(mapDbRowToCatalogItem);
+
+      const seedItems = catalogItems.filter(it => String(it.id).startsWith("seed-"));
+      catalogItems = [...dbActiveCatalog, ...seedItems];
+
+      if (dbAll.length) {
+        mState.products = dbAll;
+        try { localStorage.setItem(M_STORAGE_KEY, JSON.stringify(mState)); } catch (_) {}
+      }
+
+      if (activePage === "home") applyFilters();
+      else if (activePage === "merchant" && mCurrentRoute === "products") mRender();
+      else if (subpagesChips[activePage]) initSubpage(activePage);
+    } catch (_) {}
+  }
 
   function renderAllOrderQrCanvases() {
     document.querySelectorAll("[data-qr-container]").forEach(container => {
@@ -2505,11 +2562,7 @@
         { month: 'نوفمبر', gross: 4820.5, net: 4579.48, prev: 3866.5 }
       ]
     },
-    products: [
-      { id: 'PRD-101', name: 'تمر مجدول فاخر', category: 'نباتات', unit: 'kg', weightValue: 5, pricePi: 45, stock: 38, unlimited: false, active: true, salesPi: 1620, sharePct: 33.6, image: 'https://images.unsplash.com/photo-1590080876355-0ef22c030c57?w=400&q=80' },
-      { id: 'PRD-102', name: 'أغنام برقي منتقاة', category: 'حيوانات', unit: 'head', weightValue: 42, pricePi: 320, stock: 3, unlimited: false, active: true, salesPi: 1280, sharePct: 26.5, image: 'https://images.unsplash.com/photo-1484557985045-edf25e08da73?w=400&q=80' },
-      { id: 'PRD-103', name: 'سماد عضوي مخمّر', category: 'مدخلات', unit: 'bag', weightValue: 25, pricePi: 18, stock: 4, unlimited: false, active: true, salesPi: 940, sharePct: 19.5, image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80' }
-    ],
+    products: [],
     notifications: [
       { id: 1, text: 'طلب جديد بانتظار التأكيد', time: 'منذ 15 دقيقة', unread: true },
       { id: 2, text: 'تنبيه انخفاض المخزون', time: 'منذ ساعة', unread: true }
@@ -2529,9 +2582,7 @@
   function mSaveState() {
     try {
       localStorage.setItem(M_STORAGE_KEY, JSON.stringify(mState));
-    } catch (_) {
-      alert("تعذر حفظ البيانات محلياً بسبب حجم الصور. اختر صورة أصغر أو رابط صورة.");
-    }
+    } catch (_) {}
     mUpdateHeader();
   }
 
@@ -2578,7 +2629,7 @@
     }
   }
 
-  async function handleEditImageUpload(inputEl, index) {
+  async function handleEditImageUpload(inputEl) {
     const file = inputEl?.files?.[0];
     if (!file) return;
     try {
@@ -2839,12 +2890,12 @@
           <input type="text" class="m-form-control ltr-inline" value="${escapeAttr(mWizard.image.startsWith('data:') ? '' : mWizard.image)}" oninput="mWizard.image = this.value.trim()" placeholder="أو الصق رابط صورة مباشر (https://...)" />
         </div>
 
-        <button type="button" class="m-btn m-btn-green m-btn-full" onclick="mPublishProduct()">نشر المنتج الآن</button>
+        <button type="button" class="m-btn m-btn-green m-btn-full" onclick="mPublishProduct()">نشر المنتج في Supabase</button>
       </div>
     `;
   }
 
-  function mPublishProduct() {
+  async function mPublishProduct() {
     if (!mWizard.name.trim() || !mWizard.pricePi || Number(mWizard.pricePi) <= 0) {
       alert("يرجى إدخال اسم المنتج وسعر صحيح.");
       return;
@@ -2853,38 +2904,49 @@
     const catMap = { 'نباتات': 'plants', 'حيوانات': 'animals', 'مدخلات': 'inputs', 'مزادات': 'auctions' };
     const marketCat = catMap[mWizard.category] || 'plants';
     const defaultChip = (subpagesChips[marketCat] && subpagesChips[marketCat][0]) || 'البذور والحبوب';
+    const sellerUsername = cleanUsername(piAuthenticatedUser) || DEFAULT_SELLER_USERNAME;
+    const stockVal = Number.isNaN(Number(mWizard.stock)) ? 10 : Number(mWizard.stock);
+    const weightVal = Number(mWizard.weightValue || 1);
+    const unitVal = mWizard.unit || 'kg';
+    const locVal = mState.merchant.city || "حدائق أكتوبر";
 
-    mState.products.unshift({
-      id: 'PRD-' + Math.floor(200 + Math.random() * 799),
+    const payload = {
+      code: 'PRD-' + Math.floor(200 + Math.random() * 799),
       name: mWizard.name.trim(),
-      category: mWizard.category,
-      unit: mWizard.unit || 'kg',
-      weightValue: mWizard.weightValue || 1,
-      pricePi: Number(mWizard.pricePi),
-      stock: Number.isNaN(Number(mWizard.stock)) ? 10 : Number(mWizard.stock),
+      seller_username: sellerUsername,
+      category_ar: mWizard.category,
+      category_key: marketCat,
+      chip: defaultChip,
+      unit: unitVal,
+      weight_value: weightVal,
+      qty_label: `${weightVal} ${unitVal}`,
+      price_pi: Number(mWizard.pricePi),
+      stock: stockVal,
       unlimited: false,
       active: true,
-      salesPi: 0,
-      sharePct: 0,
-      image: imgUrl
-    });
-    mSaveState();
-    catalogItems.unshift({
-      id: Date.now(),
-      name: mWizard.name.trim(),
-      sellerUsername: cleanUsername(piAuthenticatedUser) || DEFAULT_SELLER_USERNAME,
-      priceNum: Number(mWizard.pricePi),
-      priceText: `${Number(mWizard.pricePi)} π`,
-      category: marketCat,
-      chip: defaultChip,
-      qty: `${mWizard.weightValue || 1} ${mWizard.unit || 'kg'}`,
-      location: mState.merchant.city || "حدائق أكتوبر",
-      desc: `منتج ${mWizard.name.trim()} من ${mState.merchant.name}.`,
-      photo: imgUrl
-    });
-    applyFilters();
-    mWizard = { name: '', category: 'نباتات', unit: 'kg', weightValue: 1, pricePi: '', stock: 10, image: '' };
-    mNavigate('products');
+      location: locVal,
+      description: `منتج ${mWizard.name.trim()} من ${mState.merchant.name}.`,
+      image_url: imgUrl
+    };
+
+    try {
+      const res = await fetch("/api/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        alert("تعذر حفظ المنتج في Supabase. تأكد من إنشاء جدول products ونشر /api/products.");
+        return;
+      }
+      await syncProductsFromSupabase();
+      mWizard = { name: '', category: 'نباتات', unit: 'kg', weightValue: 1, pricePi: '', stock: 10, image: '' };
+      mNavigate('products');
+      alert("تم نشر المنتج وحفظ صورته في Supabase وسيظهر لكل المستخدمين!");
+    } catch (_) {
+      alert("حدث خطأ أثناء الاتصال بقاعدة البيانات.");
+    }
   }
 
   function mGetCategoryEmoji(cat) {
@@ -2960,7 +3022,7 @@
         <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
           <img id="editProdPreview" src="${escapeAttr(prod.image || '')}" alt="" class="m-upload-preview" style="${prod.image ? '' : 'display:none;'}" onerror="this.style.display='none';" />
           <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
-            <input type="file" id="editProdFile" accept="image/*" style="font-size:11px;" onchange="handleEditImageUpload(this, ${index})" />
+            <input type="file" id="editProdFile" accept="image/*" style="font-size:11px;" onchange="handleEditImageUpload(this)" />
             <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="mPendingEditImage=''; document.getElementById('editProdImageUrl').value=''; document.getElementById('editProdPreview').style.display='none';">استخدام الأيقونة الافتراضية</button>
           </div>
         </div>
@@ -2974,7 +3036,7 @@
     `);
   }
 
-  function mSaveEditedProduct(index) {
+  async function mSaveEditedProduct(index) {
     const prod = mState.products[index];
     if (!prod) return;
     const newPrice = parseFloat(document.getElementById('editProdPrice').value);
@@ -2986,64 +3048,71 @@
       alert("يرجى إدخال سعر وكمية صحيحة.");
       return;
     }
-    prod.pricePi = newPrice;
-    prod.stock = newStock;
-    prod.unlimited = false;
-    prod.image = finalImage;
-    mSaveState();
 
-    const marketItem = catalogItems.find(it => it.name === prod.name);
-    if (marketItem) {
-      marketItem.priceNum = newPrice;
-      marketItem.priceText = `${newPrice} π`;
-      marketItem.photo = finalImage;
-      applyFilters();
+    try {
+      const res = await fetch("/api/products", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: prod.id,
+          price_pi: newPrice,
+          stock: newStock,
+          unlimited: false,
+          image_url: finalImage
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        alert("تعذر تحديث المنتج في Supabase.");
+        return;
+      }
+      await syncProductsFromSupabase();
+      mPendingEditImage = '';
+      mCloseModal();
+      mRender();
+    } catch (_) {
+      alert("حدث خطأ أثناء تحديث المنتج.");
     }
-
-    mPendingEditImage = '';
-    mCloseModal();
-    mRender();
   }
 
-  function mToggleProductActive(index) {
+  async function mToggleProductActive(index) {
     const prod = mState.products[index];
     if (!prod) return;
-    prod.active = prod.active === false ? true : false;
-    mSaveState();
-
-    if (prod.active === false) {
-      catalogItems = catalogItems.filter(it => !(it.name === prod.name && it.sellerUsername === (cleanUsername(piAuthenticatedUser) || DEFAULT_SELLER_USERNAME)));
-    } else {
-      const exists = catalogItems.some(it => it.name === prod.name);
-      if (!exists) {
-        catalogItems.unshift({
-          id: Date.now(),
-          name: prod.name,
-          sellerUsername: cleanUsername(piAuthenticatedUser) || DEFAULT_SELLER_USERNAME,
-          priceNum: Number(prod.pricePi || 0),
-          priceText: `${Number(prod.pricePi || 0)} π`,
-          category: "plants",
-          chip: "البذور والحبوب",
-          qty: `${prod.weightValue || 1} ${prod.unit || 'kg'}`,
-          location: mState.merchant.city || "حدائق أكتوبر",
-          desc: `منتج ${prod.name} من ${mState.merchant.name}.`,
-          photo: prod.image || ""
-        });
+    const nextActive = prod.active === false ? true : false;
+    try {
+      const res = await fetch("/api/products", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: prod.id, active: nextActive })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        alert("تعذر تحديث حالة المنتج في Supabase.");
+        return;
       }
+      await syncProductsFromSupabase();
+      mRender();
+    } catch (_) {
+      alert("حدث خطأ أثناء تغيير حالة المنتج.");
     }
-    applyFilters();
-    mRender();
   }
 
-  function mDeleteProduct(index) {
+  async function mDeleteProduct(index) {
     const prod = mState.products[index];
     if (!prod) return;
     if (!confirm(`هل أنت متأكد من حذف «${prod.name}»؟`)) return;
-    mState.products.splice(index, 1);
-    mSaveState();
-    catalogItems = catalogItems.filter(it => it.name !== prod.name);
-    applyFilters();
-    mRender();
+    try {
+      const res = await fetch(`/api/products?id=${encodeURIComponent(prod.id)}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        alert("تعذر حذف المنتج من Supabase.");
+        return;
+      }
+      await syncProductsFromSupabase();
+      mRender();
+    } catch (_) {
+      alert("حدث خطأ أثناء حذف المنتج.");
+    }
   }
 
   function mRenderRevenuesPage() {
@@ -3155,12 +3224,14 @@
     if (pageKey === "home") {
       mUpdateHeader();
       applyFilters();
+      syncProductsFromSupabase();
     } else if (pageKey === "my-orders") {
       mUpdateHeader();
       renderMyOrdersPage();
     } else if (pageKey === "merchant") {
       mUpdateHeader();
       mRender();
+      syncProductsFromSupabase();
     } else if (pageKey !== "product-details") {
       mUpdateHeader();
       initSubpage(pageKey);
@@ -3182,6 +3253,7 @@
   updateAlertsBadges();
   mUpdateHeader();
   applyFilters();
+  syncProductsFromSupabase();
 </script>
 </body>
 </html>
