@@ -2281,7 +2281,7 @@
     const totalLabel = `${totalNum} π`;
     const sellerUsername = cleanUsername(currentBuyingItem.sellerUsername) || DEFAULT_SELLER_USERNAME;
     const orderId = "ORD-" + String(Date.now()).slice(-5);
-    const deliveryCode = `${orderId}-${Math.random().toString(36).slice(2, 8)}`;
+    let deliveryCode = `${orderId}-${Math.random().toString(36).slice(2, 8)}`;
 
     const payBtn = document.getElementById("piPaySubmitBtn");
     payBtn.disabled = true;
@@ -2316,7 +2316,13 @@
               const res = await fetch("/api/pi/approve", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ paymentId, order_id: orderId, qr_code: deliveryCode, buyer_username: buyerUsername, seller_username: sellerUsername })
+                body: JSON.stringify({
+                  paymentId,
+                  order_id: orderId,
+                  qr_code: deliveryCode,
+                  buyer_username: buyerUsername,
+                  seller_username: sellerUsername
+                })
               });
               if (!res.ok) reject(new Error(`فشل اعتماد الدفع (${res.status})`));
             },
@@ -2325,10 +2331,41 @@
               const res = await fetch("/api/pi/complete", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ paymentId, txid, order_id: orderId, qr_code: deliveryCode, buyer_username: buyerUsername, seller_username: sellerUsername })
+                body: JSON.stringify({
+                  paymentId,
+                  txid,
+                  order_id: orderId,
+                  qr_code: deliveryCode,
+                  buyer_username: buyerUsername,
+                  seller_username: sellerUsername,
+                  orderData: {
+                    amount: totalNum,
+                    total_amount: totalNum,
+                    item_title: currentBuyingItem.name,
+                    item_id: currentBuyingItem.id,
+                    qr_code: deliveryCode,
+                    buyer_username: buyerUsername,
+                    seller_username: sellerUsername,
+                    metadata: {
+                      order_id: orderId,
+                      qty,
+                      address,
+                      network: "testnet"
+                    }
+                  }
+                })
               });
-              if (!res.ok) reject(new Error(`فشل إتمام الدفع (${res.status})`));
-              else resolve();
+              const completeData = await res.json().catch(() => ({}));
+              if (!res.ok) {
+                reject(new Error(completeData?.error || `فشل إتمام الدفع (${res.status})`));
+                return;
+              }
+              const persistedCode =
+                completeData?.escrow_order?.qr_code ||
+                completeData?.qr_code ||
+                deliveryCode;
+              if (persistedCode) deliveryCode = String(persistedCode).trim();
+              resolve();
             },
             onCancel: () => reject(new Error("CANCELLED")),
             onError: err => reject(err || new Error("حدث خطأ أثناء الدفع على Testnet."))
@@ -2363,7 +2400,7 @@
     payBtn.textContent = "π دفع تجريبي عبر Pi Testnet";
     closeModalById("buyModal");
     if (activePage === "my-orders") renderMyOrdersPage();
-    alert(`تم إتمام الدفع وتسجيل الطلب (${totalLabel}) بنجاح على Testnet!`);
+    alert(`تم إتمام الدفع وتسجيل الطلب (${totalLabel}) بنجاح على Testnet!\nرمز التسليم: ${deliveryCode}`);
   }
 
   function renderMyOrdersPage() {
