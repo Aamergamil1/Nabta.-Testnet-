@@ -1799,47 +1799,7 @@
 <script>
   const DEFAULT_SELLER_USERNAME = "nabta_merchant";
 
-  let catalogItems = [
-    {
-      id: "seed-101",
-      name: "فول سوداني نقاوة محمص",
-      sellerUsername: "nabta_merchant",
-      priceNum: 0.01,
-      priceText: "0.01 π",
-      category: "plants",
-      chip: "البذور والحبوب",
-      qty: "100 كجم",
-      location: "حدائق أكتوبر",
-      desc: "فول سوداني نقاوة ممتازة مفروز بعناية وجاهز للشحن.",
-      photo: "https://images.unsplash.com/photo-1589927986089-35812388d1f4?auto=format&fit=crop&w=600&q=75"
-    },
-    {
-      id: "seed-102",
-      name: "طماطم مزرعة طازجة",
-      sellerUsername: "nabta_merchant",
-      priceNum: 0.02,
-      priceText: "0.02 π",
-      category: "plants",
-      chip: "الفواكه والخضروات",
-      qty: "50 كجم",
-      location: "الفيوم",
-      desc: "محصول طماطم مزرعة طازج عالي الجودة.",
-      photo: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=600&q=75"
-    },
-    {
-      id: "seed-201",
-      name: "أبقار ومواشي مرعى طبيعي",
-      sellerUsername: "nabta_merchant",
-      priceNum: 1.5,
-      priceText: "1.5 π",
-      category: "animals",
-      chip: "الماشية (أبقار، أغنام)",
-      qty: "3 رؤوس",
-      location: "الجيزة",
-      desc: "مواشي بصحة ممتازة وتغذية طبيعية من المزرعة.",
-      photo: "https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=600&q=75"
-    }
-  ];
+  let catalogItems = [];
 
   const subpagesChips = {
     plants: ["البذور والحبوب", "الفواكه والخضروات", "النباتات الطبية", "مشاتل وأشجار"],
@@ -1934,7 +1894,10 @@
 
       const currentBuyer = cleanUsername(piAuthenticatedUser).toLowerCase();
       const filteredOrders = currentBuyer
-        ? data.orders.filter(o => String(o.buyer_username || "").toLowerCase() === currentBuyer || String(o.buyer_username || "").toLowerCase() === "unknown_buyer")
+        ? data.orders.filter(o =>
+            String(o.buyer_username || "").toLowerCase() === currentBuyer ||
+            String(o.buyer_username || "").toLowerCase() === "unknown_buyer"
+          )
         : data.orders;
 
       userOrders = filteredOrders.map(row => {
@@ -1955,7 +1918,9 @@
           address: meta.address || "حدائق أكتوبر",
           status: statusLabel,
           totalText: `${Number(row.gross_amount || 0)} π`,
-          time: row.created_at ? new Date(row.created_at).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) : ""
+          time: row.created_at
+            ? new Date(row.created_at).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+            : ""
         };
       });
 
@@ -2609,8 +2574,6 @@
     }
   }
 
-  const M_STORAGE_KEY = 'nabta_afro_merchant_v1';
-
   const M_DEFAULT_STATE = {
     merchant: {
       name: 'مزرعة النخيل والخيرات',
@@ -2643,18 +2606,10 @@
   };
 
   function mLoadState() {
-    try {
-      const raw = localStorage.getItem(M_STORAGE_KEY);
-      return raw ? { ...M_DEFAULT_STATE, ...JSON.parse(raw) } : structuredClone(M_DEFAULT_STATE);
-    } catch {
-      return structuredClone(M_DEFAULT_STATE);
-    }
+    return JSON.parse(JSON.stringify(M_DEFAULT_STATE));
   }
 
   function mSaveState() {
-    try {
-      localStorage.setItem(M_STORAGE_KEY, JSON.stringify(mState));
-    } catch (_) {}
     mUpdateHeader();
   }
 
