@@ -1697,6 +1697,44 @@
     <button type="button" id="mFabAddProduct" class="m-fab" onclick="mNavigate('add-product')" title="إضافة منتج جديد">+</button>
   </section>
 
+  <section id="page-admin" class="page">
+    <div class="m-topbar">
+      <div class="m-topbar-right">
+        <div class="m-header-titles">
+          <div class="m-page-title">🛡️ لوحة المدير (Admin)</div>
+          <div id="adminCurrentUserLabel" class="m-store-name">تحقق الصلاحية...</div>
+        </div>
+      </div>
+      <div class="m-topbar-left">
+        <button type="button" class="m-btn m-btn-outline m-btn-sm" onclick="adminLoadOverview()">🔄 تحديث</button>
+      </div>
+    </div>
+
+    <div class="m-route-bar">
+      <span>حماية الخادم وقاعدة البيانات مفعّلة</span>
+      <span id="adminRoutePath" class="m-route-pill">/admin-dashboard</span>
+    </div>
+
+    <div class="m-container">
+      <div class="m-subnav">
+        <button type="button" class="m-subnav-btn active" data-aroute="overview" onclick="adminNavigate('overview')">
+          <span>📊</span><span>النظرة العامة</span>
+        </button>
+        <button type="button" class="m-subnav-btn" data-aroute="users" onclick="adminNavigate('users')">
+          <span>👥</span><span>التجار والمستخدمون</span>
+        </button>
+        <button type="button" class="m-subnav-btn" data-aroute="escrow" onclick="adminNavigate('escrow')">
+          <span>🔒</span><span>الطلبات والضمان</span>
+        </button>
+        <button type="button" class="m-subnav-btn" data-aroute="finance-disputes" onclick="adminNavigate('finance-disputes')">
+          <span>⚖️</span><span>المالية والنزاعات</span>
+        </button>
+      </div>
+
+      <div id="adminSubApp"></div>
+    </div>
+  </section>
+
   <nav class="bottom-nav">
     <button class="nav-item active" id="nav-home" onclick="navigateTo('home')">
       <span>🏠</span><span class="nav-label-wrap">السوق</span>
@@ -3229,6 +3267,312 @@
     alert('تم تسجيل الخروج بنجاح');
   }
 
+  const ADMIN_ROUTES = {
+    "overview": { path: "/admin-dashboard" },
+    "users": { path: "/admin-dashboard/users" },
+    "escrow": { path: "/admin-dashboard/escrow" },
+    "finance-disputes": { path: "/admin-dashboard/finance-disputes" }
+  };
+
+  let adminRoute = "overview";
+  let adminData = null;
+  let adminAccessError = "";
+  let adminUserFilter = "";
+  let adminEscrowFilter = "all";
+
+  function getActiveAdminUsername() {
+    const fromPi = cleanUsername(piAuthenticatedUser);
+    if (fromPi) return fromPi;
+    const params = new URLSearchParams(window.location.search);
+    return cleanUsername(params.get("admin_user") || "");
+  }
+
+  function adminNavigate(route) {
+    if (!ADMIN_ROUTES[route]) return;
+    adminRoute = route;
+    const pill = document.getElementById("adminRoutePath");
+    if (pill) pill.textContent = ADMIN_ROUTES[route].path;
+    document.querySelectorAll("#page-admin .m-subnav-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.aroute === route);
+    });
+    adminRender();
+  }
+
+  async function adminLoadOverview() {
+    const subApp = document.getElementById("adminSubApp");
+    const userLabel = document.getElementById("adminCurrentUserLabel");
+    const adminUsername = getActiveAdminUsername();
+
+    if (!adminUsername) {
+      adminData = null;
+      adminAccessError = "يرجى ربط محفظة Pi بحساب المدير المعتمد أولاً للتحقق من الصلاحية في الخادم.";
+      if (userLabel) userLabel.textContent = "غير مصرح بالدخول";
+      adminRender();
+      return;
+    }
+
+    if (userLabel) userLabel.textContent = `@${adminUsername}`;
+    if (subApp && !adminData) {
+      subApp.innerHTML = `<div class="m-card" style="text-align:center;padding:20px;font-size:12.5px;">جاري التحقق من صلاحية المدير وجلب البيانات من قاعدة البيانات...</div>`;
+    }
+
+    try {
+      const res = await fetch(`/api/admin/overview?admin=${encodeURIComponent(adminUsername)}`, {
+        headers: { "x-admin-username": adminUsername }
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        adminData = null;
+        adminAccessError = json.error || "تم رفض الوصول: هذا الحساب غير معتمد كمدير في قاعدة البيانات.";
+        adminRender();
+        return;
+      }
+
+      adminAccessError = "";
+      adminData = json;
+      adminRender();
+    } catch (err) {
+      adminData = null;
+      adminAccessError = err?.message || "تعذر الاتصال بخادم الإدارة.";
+      adminRender();
+    }
+  }
+
+  async function adminExecuteAction(action, targetId, extra = {}) {
+    const adminUsername = getActiveAdminUsername();
+    if (!adminUsername) {
+      alert("لا يوجد حساب مدير نشط.");
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/admin/action", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-username": adminUsername
+        },
+        body: JSON.stringify({
+          admin_username: adminUsername,
+          action,
+          target_id: targetId,
+          ...extra
+        })
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        alert(json.error || "تعذر تنفيذ الإجراء الإداري.");
+        return;
+      }
+      await adminLoadOverview();
+      alert("تم تنفيذ الإجراء وتحديث قاعدة البيانات وسجل القرارات بنجاح.");
+    } catch (err) {
+      alert(err?.message || "حدث خطأ أثناء تنفيذ الإجراء.");
+    }
+  }
+
+  function adminRender() {
+    const subApp = document.getElementById("adminSubApp");
+    if (!subApp) return;
+
+    if (adminAccessError || !adminData) {
+      subApp.innerHTML = `
+        <div class="m-card" style="border-color:#f5c6cb;background:#fff8f8;">
+          <div style="font-size:14px;font-weight:800;color:var(--danger);margin-bottom:6px;">⛔ وصول مقيد للمدير فقط</div>
+          <div style="font-size:12px;color:var(--text-main);line-height:1.6;margin-bottom:12px;">${escapeHtml(adminAccessError || "غير مصرح.")}</div>
+          <button type="button" class="m-btn m-btn-green m-btn-sm" onclick="connectPiTestnet().then(() => adminLoadOverview())">ربط محفظة Pi والتحقق</button>
+        </div>
+      `;
+      return;
+    }
+
+    if (adminRoute === "overview") subApp.innerHTML = adminRenderOverview();
+    else if (adminRoute === "users") subApp.innerHTML = adminRenderUsers();
+    else if (adminRoute === "escrow") subApp.innerHTML = adminRenderEscrow();
+    else if (adminRoute === "finance-disputes") subApp.innerHTML = adminRenderFinanceDisputes();
+  }
+
+  function adminRenderOverview() {
+    const k = adminData.kpis || {};
+    return `
+      <section class="m-section-block">
+        <div class="m-grid-2">
+          <div class="m-card">
+            <div class="m-kpi-label">إجمالي المبيعات / الضمان</div>
+            <div class="m-kpi-value ltr-inline">${Number(k.gross_total_pi || 0)} π</div>
+            <div class="m-kpi-sub"><span class="m-info-tag">عمولات 5%: <strong class="ltr-inline">${Number(k.platform_fees_pi || 0)} π</strong></span></div>
+          </div>
+
+          <div class="m-card">
+            <div class="m-kpi-label">المحتجز مقابل المحرر</div>
+            <div class="m-kpi-value ltr-inline" style="color:var(--warning-text);">${Number(k.held_pi || 0)} π</div>
+            <div class="m-kpi-sub"><span class="m-pos">محرر: <strong class="ltr-inline">${Number(k.released_pi || 0)} π</strong></span></div>
+          </div>
+
+          <div class="m-card">
+            <div class="m-kpi-label">التجار النشطون</div>
+            <div class="m-kpi-value ltr-inline">${Number(k.active_merchants_count || 0)} / ${Number(k.merchants_count || 0)}</div>
+            <div class="m-kpi-sub"><span>متاجر مسجلة في القاعدة</span></div>
+          </div>
+
+          <div class="m-card">
+            <div class="m-kpi-label">الطلبات النشطة</div>
+            <div class="m-kpi-value ltr-inline">${Number(k.active_orders_count || 0)}</div>
+            <div class="m-kpi-sub"><span>طلبات بانتظار التسليم/الحسم</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="m-section-block">
+        <div class="m-section-header"><h2 class="m-section-title">⚠️ تنبيهات عاجلة</h2></div>
+        <div class="m-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f1f3f5;font-size:12px;">
+            <span>طلبات سحب معلقة: <strong class="ltr-inline">${Number(k.pending_withdrawals_count || 0)}</strong></span>
+            <button type="button" class="m-link-btn" onclick="adminNavigate('finance-disputes')">مراجعة ←</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f1f3f5;font-size:12px;">
+            <span>نزاعات مفتوحة: <strong class="ltr-inline" style="color:var(--danger);">${Number(k.open_disputes_count || 0)}</strong></span>
+            <button type="button" class="m-link-btn" onclick="adminNavigate('finance-disputes')">حسم النزاعات ←</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:12px;">
+            <span>منتجات متوقفة / تحتاج مراجعة: <strong class="ltr-inline">${Number(k.pending_products_count || 0)}</strong></span>
+            <button type="button" class="m-link-btn" onclick="adminNavigate('users')">عرض التجار ←</button>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function adminRenderUsers() {
+    const q = adminUserFilter.trim().toLowerCase();
+    const list = (adminData.merchants || []).filter(m => {
+      if (!q) return true;
+      return String(m.pi_username || "").toLowerCase().includes(q) ||
+             String(m.store_name || m.name || "").toLowerCase().includes(q) ||
+             String(m.city || "").toLowerCase().includes(q);
+    });
+
+    return `
+      <div class="m-section-header"><h2 class="m-section-title">التجار والمستخدمون (${list.length})</h2></div>
+      <div class="m-form-group">
+        <input type="text" class="m-form-control" value="${escapeAttr(adminUserFilter)}" oninput="adminUserFilter = this.value; adminRender();" placeholder="ابحث باسم المستخدم، اسم المتجر، أو المدينة..." />
+      </div>
+      ${list.length ? list.map(m => {
+        const active = m.is_active !== false;
+        return `
+          <div class="m-order-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <div style="font-weight:800;font-size:13px;">${escapeHtml(m.store_name || m.name || "متجر")} <span class="ltr-inline" style="color:var(--primary);">@${escapeHtml(m.pi_username || "")}</span></div>
+                <div style="font-size:11px;color:var(--text-muted);">المدينة: ${escapeHtml(m.city || "—")} • رصيد الضمان: <span class="ltr-inline">${Number(m.escrow_balance || 0)} π</span></div>
+              </div>
+              <span class="m-status-badge ${active ? "m-st-completed" : "m-st-pending"}">${active ? "مفعل" : "موقوف"}</span>
+            </div>
+            <div class="m-prod-actions">
+              <button type="button" class="m-btn ${active ? "m-btn-outline" : "m-btn-green"} m-btn-sm" onclick="adminExecuteAction('toggle_merchant_active', '${escapeAttr(m.id)}', { is_active: ${!active} })">
+                ${active ? "⏸️ إيقاف الحساب/المتجر" : "▶️ تفعيل الحساب/المتجر"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="m-card" style="text-align:center;font-size:12px;color:var(--text-muted);">لا توجد حسابات مطابقة.</div>`}
+    `;
+  }
+
+  function adminRenderEscrow() {
+    const orders = (adminData.orders || []).filter(o => {
+      if (adminEscrowFilter === "all") return true;
+      if (adminEscrowFilter === "dispute") return o.dispute_status === "open";
+      return o.status === adminEscrowFilter;
+    });
+
+    return `
+      <div class="m-section-header"><h2 class="m-section-title">الطلبات والضمان (${orders.length})</h2></div>
+      <div class="chips-bar" style="padding:0 0 10px;">
+        <button class="chip ${adminEscrowFilter === "all" ? "active" : ""}" onclick="adminEscrowFilter='all'; adminRender();">الكل</button>
+        <button class="chip ${adminEscrowFilter === "held_in_escrow" ? "active" : ""}" onclick="adminEscrowFilter='held_in_escrow'; adminRender();">محتجز</button>
+        <button class="chip ${adminEscrowFilter === "released" ? "active" : ""}" onclick="adminEscrowFilter='released'; adminRender();">تم التحرير</button>
+        <button class="chip ${adminEscrowFilter === "dispute" ? "active" : ""}" onclick="adminEscrowFilter='dispute'; adminRender();">نزاع</button>
+      </div>
+      ${orders.length ? orders.map(o => {
+        const gross = Number(o.gross_amount || 0);
+        const fee = Number(o.platform_fee ?? gross * Number(o.fee_rate ?? 0.05));
+        const net = Number(o.seller_amount ?? gross - fee);
+        return `
+          <div class="m-order-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+              <strong style="font-size:12.5px;">${escapeHtml(o.item_title || "طلب سوق")}</strong>
+              <span class="m-status-badge ${o.status === "released" ? "m-st-completed" : "m-st-pending"}">${o.dispute_status === "open" ? "نزاع مفتوح" : escapeHtml(o.status || "held_in_escrow")}</span>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);line-height:1.6;">
+              <div>المشتري: <span class="ltr-inline">@${escapeHtml(o.buyer_username || "—")}</span> | التاجر: <span class="ltr-inline">@${escapeHtml(o.seller_username || "—")}</span></div>
+              <div>الإجمالي: <strong class="ltr-inline">${gross} π</strong> | العمولة (5%): <span class="ltr-inline">${Number(fee.toFixed(4))} π</span> | صافي التاجر (95%): <strong class="ltr-inline" style="color:var(--secondary-dark);">${Number(net.toFixed(4))} π</strong></div>
+              <div>رمز QR: <span class="ltr-inline">${escapeHtml(o.qr_code || "—")}</span> ${o.released_at ? "• تم التحرير" : "• بانتظار الاستلام"}</div>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="m-card" style="text-align:center;font-size:12px;color:var(--text-muted);">لا توجد طلبات ضمن هذا الفلتر.</div>`}
+    `;
+  }
+
+  function adminRenderFinanceDisputes() {
+    const withdrawals = adminData.withdrawals || [];
+    const disputes = (adminData.orders || []).filter(o => o.dispute_status === "open" || String(o.dispute_status || "").startsWith("resolved_"));
+    const logs = adminData.audit_logs || [];
+
+    return `
+      <section class="m-section-block">
+        <div class="m-section-header"><h2 class="m-section-title">💸 طلبات سحب الأرباح (${withdrawals.length})</h2></div>
+        ${withdrawals.length ? withdrawals.map(w => `
+          <div class="m-order-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:12.5px;">التاجر: <span class="ltr-inline">@${escapeHtml(w.merchant_username)}</span></strong>
+              <span class="m-status-badge ${w.status === "approved" ? "m-st-completed" : "m-st-pending"}">${escapeHtml(w.status)}</span>
+            </div>
+            <div style="font-size:11.5px;margin:4px 0;">المبلغ: <strong class="ltr-inline">${Number(w.amount_pi || 0)} π</strong></div>
+            ${w.status === "pending" ? `
+              <div class="m-prod-actions">
+                <button type="button" class="m-btn m-btn-green m-btn-sm" onclick="adminExecuteAction('approve_withdrawal', '${escapeAttr(w.id)}')">✓ موافقة</button>
+                <button type="button" class="m-btn m-btn-outline m-btn-sm" style="color:var(--danger);" onclick="const r = prompt('أدخل سبب رفض طلب السحب:'); if(r && r.trim()) adminExecuteAction('reject_withdrawal', '${escapeAttr(w.id)}', { reason: r.trim() });">✕ رفض مع سبب</button>
+              </div>
+            ` : (w.reject_reason ? `<div style="font-size:11px;color:var(--danger);">سبب الرفض: ${escapeHtml(w.reject_reason)}</div>` : "")}
+          </div>
+        `).join("") : `<div class="m-card" style="font-size:12px;color:var(--text-muted);">لا توجد طلبات سحب حالياً.</div>`}
+      </section>
+
+      <section class="m-section-block">
+        <div class="m-section-header"><h2 class="m-section-title">⚖️ النزاعات والشكاوى (${disputes.length})</h2></div>
+        ${disputes.length ? disputes.map(d => `
+          <div class="m-order-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:12.5px;">${escapeHtml(d.item_title || "طلب متنازع عليه")} (<span class="ltr-inline">${Number(d.gross_amount || 0)} π</span>)</strong>
+              <span class="m-status-badge ${d.dispute_status === "open" ? "m-st-pending" : "m-st-completed"}">${escapeHtml(d.dispute_status)}</span>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);margin:4px 0;">السبب: ${escapeHtml(d.dispute_reason || "شكوى على التسليم")}</div>
+            ${d.dispute_status === "open" ? `
+              <div class="m-prod-actions">
+                <button type="button" class="m-btn m-btn-green m-btn-sm" onclick="adminExecuteAction('resolve_dispute_seller', '${escapeAttr(d.id)}', { reason: 'تحرير الضمان للتاجر' })">تحرير للتاجر</button>
+                <button type="button" class="m-btn m-btn-outline m-btn-sm" style="color:var(--danger);" onclick="adminExecuteAction('resolve_dispute_buyer', '${escapeAttr(d.id)}', { reason: 'استرداد للمشتري' })">استرداد للمشتري</button>
+              </div>
+            ` : `<div style="font-size:11px;color:var(--secondary-dark);">القرار: ${escapeHtml(d.admin_resolution_note || "تم الحسم")}</div>`}
+          </div>
+        `).join("") : `<div class="m-card" style="font-size:12px;color:var(--text-muted);">لا توجد نزاعات مسجلة حالياً.</div>`}
+      </section>
+
+      <section class="m-section-block">
+        <div class="m-section-header"><h2 class="m-section-title">📝 سجل قرارات المدير</h2></div>
+        <div class="m-card">
+          ${logs.length ? logs.map(l => `
+            <div style="padding:6px 0;border-bottom:1px solid #f1f3f5;font-size:11.5px;">
+              <div><strong>${escapeHtml(l.details || l.action_type)}</strong></div>
+              <div style="font-size:10.5px;color:var(--text-muted);">بواسطة <span class="ltr-inline">@${escapeHtml(l.admin_username)}</span></div>
+            </div>
+          `).join("") : `<div style="font-size:12px;color:var(--text-muted);">لا توجد قرارات مسجلة بعد.</div>`}
+        </div>
+      </section>
+    `;
+  }
+
   function escapeHtml(str) {
     return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   }
@@ -3263,6 +3607,9 @@
       mUpdateHeader();
       mRender();
       syncProductsFromSupabase();
+    } else if (pageKey === "admin") {
+      mUpdateHeader();
+      adminLoadOverview();
     } else if (pageKey !== "product-details") {
       mUpdateHeader();
       initSubpage(pageKey);
