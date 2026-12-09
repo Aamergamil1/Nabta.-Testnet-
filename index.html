@@ -1916,17 +1916,53 @@
         .filter(r => r.active !== false && (r.unlimited || Number(r.stock ?? 0) > 0))
         .map(mapDbRowToCatalogItem);
 
-      const seedItems = catalogItems.filter(it => String(it.id).startsWith("seed-"));
-      catalogItems = [...dbActiveCatalog, ...seedItems];
-
-      if (dbAll.length) {
-        mState.products = dbAll;
-        try { localStorage.setItem(M_STORAGE_KEY, JSON.stringify(mState)); } catch (_) {}
-      }
+      catalogItems = dbActiveCatalog;
+      mState.products = dbAll;
 
       if (activePage === "home") applyFilters();
       else if (activePage === "merchant" && mCurrentRoute === "products") mRender();
       else if (subpagesChips[activePage]) initSubpage(activePage);
+    } catch (_) {}
+  }
+
+  async function syncOrdersFromSupabase() {
+    try {
+      const res = await fetch("/api/escrow/orders?limit=50");
+      if (!res.ok) return;
+      const data = await res.json().catch(() => ({}));
+      if (!data.success || !Array.isArray(data.orders)) return;
+
+      const currentBuyer = cleanUsername(piAuthenticatedUser).toLowerCase();
+      const filteredOrders = currentBuyer
+        ? data.orders.filter(o => String(o.buyer_username || "").toLowerCase() === currentBuyer || String(o.buyer_username || "").toLowerCase() === "unknown_buyer")
+        : data.orders;
+
+      userOrders = filteredOrders.map(row => {
+        const meta = row.metadata && typeof row.metadata === "object" ? row.metadata : {};
+        const statusLabel = row.status === "released"
+          ? "تم التسليم وتحرير الضمان"
+          : (row.status === "held_in_escrow" ? "محجوز في الضمان (بانتظار التسليم)" : (row.status || "قيد التجهيز"));
+
+        return {
+          id: meta.order_id || row.id,
+          dbId: row.id,
+          txId: row.txid || row.payment_id || "TESTNET-TX",
+          deliveryCode: row.qr_code || row.payment_id || row.id,
+          productName: row.item_title || meta.productName || "طلب سوق Nabta Afro",
+          buyerUsername: cleanUsername(row.buyer_username) || "PiTestnetUser",
+          sellerUsername: cleanUsername(row.seller_username) || DEFAULT_SELLER_USERNAME,
+          qty: meta.qty || 1,
+          address: meta.address || "حدائق أكتوبر",
+          status: statusLabel,
+          totalText: `${Number(row.gross_amount || 0)} π`,
+          time: row.created_at ? new Date(row.created_at).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) : ""
+        };
+      });
+
+      syncOrdersCounter();
+      if (activePage === "my-orders") {
+        renderMyOrdersPage();
+      }
     } catch (_) {}
   }
 
@@ -3263,9 +3299,11 @@
       mUpdateHeader();
       applyFilters();
       syncProductsFromSupabase();
+      syncOrdersFromSupabase();
     } else if (pageKey === "my-orders") {
       mUpdateHeader();
       renderMyOrdersPage();
+      syncOrdersFromSupabase();
     } else if (pageKey === "merchant") {
       mUpdateHeader();
       mRender();
@@ -3292,6 +3330,7 @@
   mUpdateHeader();
   applyFilters();
   syncProductsFromSupabase();
+  syncOrdersFromSupabase();
 </script>
 </body>
 </html>
