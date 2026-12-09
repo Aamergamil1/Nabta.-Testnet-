@@ -11,6 +11,7 @@ export default async function handler(req, res) {
   }
 
   try {
+    const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
     const {
       qr_code = "",
       qrCode = "",
@@ -18,13 +19,14 @@ export default async function handler(req, res) {
       paymentId = "",
       confirmDelivery = false,
       actorUsername = ""
-    } = req.body || {};
+    } = body;
 
     const normalizedQr = String(qr_code || qrCode || "").trim();
     const normalizedOrderId = String(orderId || "").trim();
     const normalizedPaymentId = String(paymentId || "").trim();
+    const lookupCode = normalizedQr || normalizedOrderId || normalizedPaymentId;
 
-    if (!normalizedQr && !normalizedOrderId && !normalizedPaymentId) {
+    if (!lookupCode) {
       return res.status(400).json({
         success: false,
         error: "Provide qr_code, orderId, or paymentId to release escrow."
@@ -48,48 +50,67 @@ export default async function handler(req, res) {
       Prefer: "return=representation"
     };
 
-    // 1. جلب طلب الضمان المطلوب
-    let queryUrl = `${supabaseUrl}/rest/v1/escrow_orders?select=*&limit=1`;
+    const baseRestUrl = `${supabaseUrl.replace(/\/+$/, "")}/rest/v1/escrow_orders`;
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(lookupCode);
+
+    const candidateUrls = [];
     if (normalizedQr) {
-      queryUrl += `&qr_code=eq.${encodeURIComponent(normalizedQr)}`;
-    } else if (normalizedOrderId) {
-      queryUrl += `&id=eq.${encodeURIComponent(normalizedOrderId)}`;
-    } else if (normalizedPaymentId) {
-      queryUrl += `&payment_id=eq.${encodeURIComponent(normalizedPaymentId)}`;
+      candidateUrls.push(`${baseRestUrl}?select=*&qr_code=eq.${encodeURIComponent(normalizedQr)}&limit=1`);
+    }
+    if (isUuid || normalizedOrderId) {
+      if (isUuid) {
+        candidateUrls.push(`${baseRestUrl}?select=*&id=eq.${encodeURIComponent(isUuid ? lookupCode : normalizedOrderId)}&limit=1`);
+      }
+    }
+    if (normalizedPaymentId) {
+      candidateUrls.push(`${baseRestUrl}?select=*&payment_id=eq.${encodeURIComponent(normalizedPaymentId)}&limit=1`);
+    }
+    // بحث إضافي في أعمدة أكواد الطلبات الشائعة إذا لم يطابق qr_code / id / payment_id
+    for (const col of ["order_code", "delivery_code", "code", "payment_id", "qr_code"]) {
+      candidateUrls.push(`${baseRestUrl}?select=*&${col}=eq.${encodeURIComponent(lookupCode)}&limit=1`);
     }
 
-    const orderRes = await fetch(queryUrl, {
-      method: "GET",
-      headers: supabaseHeaders
-    });
+    let order = null;
+    for (const url of [...new Set(candidateUrls)]) {
+      const r = await fetch(url, { method: "GET", headers: supabaseHeaders });
+      if (!r.ok) continue;
+      const rows = await r.json().catch(() => []);
+      if (Array.isArray(rows) && rows.length > 0) {
+        order = rows[0];
+        break;
+      }
+    }
 
-    const orders = await orderRes.json().catch(() => []);
-    if (!orderRes.ok || !Array.isArray(orders) || orders.length === 0) {
+    if (!order) {
       return res.status(404).json({
         success: false,
         error: "Escrow order not found."
       });
     }
 
-    const order = orders[0];
+    if (normalizedQr && order.qr_code && String(order.qr_code).trim() !== normalizedQr) {
+      const matchedOtherField =
+        String(order.order_code || "").trim() === normalizedQr ||
+        String(order.delivery_code || "").trim() === normalizedQr ||
+        String(order.code || "").trim() === normalizedQr ||
+        String(order.payment_id || "").trim() === normalizedQr ||
+        String(order.id || "").trim() === normalizedQr;
 
-    // 2. التحقق من رمز QR إذا تم إرساله
-    if (normalizedQr && String(order.qr_code || "").trim() !== normalizedQr) {
-      return res.status(400).json({
-        success: false,
-        error: "Invalid QR code for this escrow order."
-      });
+      if (!matchedOtherField) {
+        return res.status(400).json({
+          success: false,
+          error: "Invalid QR code for this escrow order."
+        });
+      }
     }
 
-    // إذا لم يُرسل qr_code، يشترط تأكيد التسليم صراحةً (confirmDelivery: true)
-    if (!normalizedQr && confirmDelivery !== true) {
+    if (!normalizedQr && !lookupCode && confirmDelivery !== true) {
       return res.status(400).json({
         success: false,
         error: "qr_code or confirmDelivery=true is required to release escrow."
       });
     }
 
-    // 3. منع التحرير المكرر
     if (order.status === "released" || order.released_at) {
       return res.status(200).json({
         success: true,
@@ -110,7 +131,6 @@ export default async function handler(req, res) {
     const sellerAmount = Number(order.seller_amount || 0);
     const releasedAt = new Date().toISOString();
 
-    // 4. تحديث حالة طلب الضمان إلى released (مع شرط status=eq.held_in_escrow لزيادة الأمان ضد التكرار)
     const updatedMetadata = {
       ...(order.metadata && typeof order.metadata === "object" ? order.metadata : {}),
       released_by: actorUsername || order.buyer_username || "system",
@@ -119,7 +139,7 @@ export default async function handler(req, res) {
     };
 
     const updateOrderRes = await fetch(
-      `${supabaseUrl}/rest/v1/escrow_orders?id=eq.${encodeURIComponent(order.id)}&status=eq.held_in_escrow`,
+      `${baseRestUrl}?id=eq.${encodeURIComponent(order.id)}&status=eq.held_in_escrow`,
       {
         method: "PATCH",
         headers: supabaseHeaders,
@@ -141,11 +161,10 @@ export default async function handler(req, res) {
 
     const releasedOrder = updatedOrders[0];
 
-    // 5. نقل صافي المبلغ للتاجر من escrow_balance إلى available_balance
     let updatedMerchant = null;
     if (sellerUsername && sellerUsername !== "unknown_seller") {
       const merchantRes = await fetch(
-        `${supabaseUrl}/rest/v1/merchants?pi_username=eq.${encodeURIComponent(sellerUsername)}&select=*&limit=1`,
+        `${supabaseUrl.replace(/\/+$/, "")}/rest/v1/merchants?pi_username=eq.${encodeURIComponent(sellerUsername)}&select=*&limit=1`,
         { method: "GET", headers: supabaseHeaders }
       );
       const merchants = await merchantRes.json().catch(() => []);
@@ -159,7 +178,7 @@ export default async function handler(req, res) {
         const nextAvailable = Number((currentAvailable + sellerAmount).toFixed(7));
 
         const patchMerchantRes = await fetch(
-          `${supabaseUrl}/rest/v1/merchants?pi_username=eq.${encodeURIComponent(sellerUsername)}`,
+          `${supabaseUrl.replace(/\/+$/, "")}/rest/v1/merchants?pi_username=eq.${encodeURIComponent(sellerUsername)}`,
           {
             method: "PATCH",
             headers: supabaseHeaders,
