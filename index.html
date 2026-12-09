@@ -1850,7 +1850,7 @@
       <div class="m-topbar-right">
         <div class="m-header-titles">
           <div class="m-page-title">🛡️ لوحة المدير (Admin)</div>
-          <div id="adminCurrentUserLabel" class="m-store-name">تحقق الصلاحية...</div>
+          <div id="adminCurrentUserLabel" class="m-store-name">@aamergamil</div>
         </div>
       </div>
       <div class="m-topbar-left">
@@ -1859,7 +1859,7 @@
     </div>
 
     <div class="m-route-bar">
-      <span>حماية الخادم وقاعدة البيانات مفعّلة</span>
+      <span>دخول مباشر عبر اليوزر نيم وقاعدة البيانات</span>
       <span id="adminRoutePath" class="m-route-pill">/admin-dashboard</span>
     </div>
 
@@ -1984,6 +1984,7 @@
 
 <script>
   const DEFAULT_SELLER_USERNAME = "nabta_merchant";
+  const DEFAULT_ADMIN_USERNAME = "aamergamil";
 
   let catalogItems = [];
 
@@ -2177,7 +2178,7 @@
 
   function cleanUsername(val) {
     if (!val || typeof val !== "string") return "";
-    const trimmed = val.trim();
+    const trimmed = val.trim().replace(/^@+/, "");
     const lowered = trimmed.toLowerCase();
     if (!trimmed || lowered === "unknown_buyer" || lowered === "unknown_seller" || lowered === "unknown") {
       return "";
@@ -3456,11 +3457,14 @@
   let adminUserFilter = "";
   let adminEscrowFilter = "all";
 
+  // الاعتماد المباشر على اليوزر نيم بدون اشتراط التحقق عبر المحفظة
   function getActiveAdminUsername() {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = cleanUsername(params.get("admin_user") || "");
+    if (fromQuery) return fromQuery;
     const fromPi = cleanUsername(piAuthenticatedUser);
     if (fromPi) return fromPi;
-    const params = new URLSearchParams(window.location.search);
-    return cleanUsername(params.get("admin_user") || "");
+    return DEFAULT_ADMIN_USERNAME;
   }
 
   function adminNavigate(route) {
@@ -3477,19 +3481,11 @@
   async function adminLoadOverview() {
     const subApp = document.getElementById("adminSubApp");
     const userLabel = document.getElementById("adminCurrentUserLabel");
-    const adminUsername = getActiveAdminUsername();
-
-    if (!adminUsername) {
-      adminData = null;
-      adminAccessError = "يرجى ربط محفظة Pi بحساب المدير المعتمد أولاً للتحقق من الصلاحية في الخادم.";
-      if (userLabel) userLabel.textContent = "غير مصرح بالدخول";
-      adminRender();
-      return;
-    }
+    const adminUsername = getActiveAdminUsername() || DEFAULT_ADMIN_USERNAME;
 
     if (userLabel) userLabel.textContent = `@${adminUsername}`;
     if (subApp && !adminData) {
-      subApp.innerHTML = `<div class="m-card" style="text-align:center;padding:20px;font-size:12.5px;">جاري التحقق من صلاحية المدير وجلب البيانات من قاعدة البيانات...</div>`;
+      subApp.innerHTML = `<div class="m-card" style="text-align:center;padding:20px;font-size:12.5px;">جاري التحقق من اليوزر نيم <strong>@${escapeHtml(adminUsername)}</strong> وجلب البيانات من قاعدة البيانات...</div>`;
     }
 
     try {
@@ -3499,7 +3495,7 @@
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.success) {
         adminData = null;
-        adminAccessError = json.error || "تم رفض الوصول: هذا الحساب غير معتمد كمدير في قاعدة البيانات.";
+        adminAccessError = json.error || `تعذر التحقق من صلاحية المدير لليوزر نيم @${adminUsername}.`;
         adminRender();
         return;
       }
@@ -3515,11 +3511,7 @@
   }
 
   async function adminExecuteAction(action, targetId, extra = {}) {
-    const adminUsername = getActiveAdminUsername();
-    if (!adminUsername) {
-      alert("لا يوجد حساب مدير نشط.");
-      return;
-    }
+    const adminUsername = getActiveAdminUsername() || DEFAULT_ADMIN_USERNAME;
 
     try {
       const res = await fetch("/api/admin/action", {
@@ -3552,11 +3544,13 @@
     if (!subApp) return;
 
     if (adminAccessError || !adminData) {
+      const currentAdmin = getActiveAdminUsername() || DEFAULT_ADMIN_USERNAME;
       subApp.innerHTML = `
         <div class="m-card" style="border-color:#f5c6cb;background:#fff8f8;">
           <div style="font-size:14px;font-weight:800;color:var(--danger);margin-bottom:6px;">⛔ وصول مقيد للمدير فقط</div>
-          <div style="font-size:12px;color:var(--text-main);line-height:1.6;margin-bottom:12px;">${escapeHtml(adminAccessError || "غير مصرح.")}</div>
-          <button type="button" class="m-btn m-btn-green m-btn-sm" onclick="connectPiTestnet().then(() => adminLoadOverview())">ربط محفظة Pi والتحقق</button>
+          <div style="font-size:12px;color:var(--text-main);line-height:1.6;margin-bottom:6px;">${escapeHtml(adminAccessError || "غير مصرح.")}</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:12px;">اليوزر نيم المستخدم للتحقق: <strong class="ltr-inline">@${escapeHtml(currentAdmin)}</strong></div>
+          <button type="button" class="m-btn m-btn-green m-btn-sm" onclick="adminLoadOverview()">🔄 إعادة المحاولة باليوزر نيم</button>
         </div>
       `;
       return;
