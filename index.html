@@ -87,18 +87,133 @@
       gap: 6px;
     }
 
-    .back-btn {
+    .sidebar-toggle-btn {
       position: absolute;
       right: 14px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .back-btn {
+      position: absolute;
+      right: 54px;
       background: rgba(255, 255, 255, 0.2);
       border: none;
       color: #FFFFFF;
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 20px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       display: none;
+    }
+
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 240;
+      display: none;
+    }
+
+    .sidebar-backdrop.open {
+      display: block;
+    }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      right: -290px;
+      width: 280px;
+      max-width: 82vw;
+      height: 100vh;
+      background: #ffffff;
+      z-index: 250;
+      box-shadow: -8px 0 24px rgba(0, 0, 0, 0.18);
+      display: flex;
+      flex-direction: column;
+      transition: right 0.24s ease;
+      overflow-y: auto;
+    }
+
+    .side-drawer.open {
+      right: 0;
+    }
+
+    .side-drawer-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #ffffff;
+      padding: 18px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .side-drawer-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .side-drawer-sub {
+      font-size: 11px;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .side-drawer-close {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: #ffffff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .side-drawer-nav {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .side-drawer-item {
+      width: 100%;
+      background: #f8f9fa;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: right;
+    }
+
+    .side-drawer-item.active {
+      background: var(--purple-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .side-drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 2px;
     }
 
     .orders-badge {
@@ -1485,6 +1600,7 @@
   </div>
 
   <header class="top-header">
+    <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn" onclick="toggleSideDrawer()" aria-label="فتح القائمة الجانبية">☰</button>
     <button class="back-btn" id="backBtn" onclick="goBackFromPage()">← عودة</button>
     <div class="logo">
       <span>Nabta Afro</span>
@@ -1492,6 +1608,38 @@
     </div>
     <button class="orders-badge" id="ordersBadgeBtn" onclick="navigateTo('my-orders')">🧾 طلباتي (<span id="ordersCount">0</span>)</button>
   </header>
+
+  <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="closeSideDrawer()"></div>
+  <aside id="sideDrawer" class="side-drawer" aria-label="القائمة الجانبية">
+    <div class="side-drawer-header">
+      <div>
+        <div class="side-drawer-title">Nabta Afro</div>
+        <div class="side-drawer-sub">القائمة الرئيسية ولوحة الإدارة</div>
+      </div>
+      <button type="button" class="side-drawer-close" onclick="closeSideDrawer()" aria-label="إغلاق القائمة">✕</button>
+    </div>
+
+    <nav class="side-drawer-nav">
+      <button type="button" class="side-drawer-item" data-snav="home" onclick="selectSideDrawerPage('home')">
+        <span>🏠</span><span>السوق الرئيسي</span>
+      </button>
+      <button type="button" class="side-drawer-item" data-snav="my-orders" onclick="selectSideDrawerPage('my-orders')">
+        <span>🧾</span><span>طلباتي</span>
+      </button>
+      <button type="button" class="side-drawer-item" data-snav="merchant" onclick="selectSideDrawerPage('merchant')">
+        <span>🏪</span><span>لوحة تحكم التاجر</span>
+      </button>
+      <button type="button" class="side-drawer-item" data-snav="community" onclick="selectSideDrawerPage('community')">
+        <span>🤝</span><span>المجتمع الزراعي</span>
+      </button>
+
+      <div class="side-drawer-divider"></div>
+
+      <button type="button" class="side-drawer-item" data-snav="admin" onclick="selectSideDrawerPage('admin')">
+        <span>🛡️</span><span>لوحة تحكم الإدارة</span>
+      </button>
+    </nav>
+  </aside>
 
   <div class="pi-wallet-bar">
     <span id="piWalletStatus">⚠️ شبكة التست (Testnet): غير متصل</span>
@@ -1864,6 +2012,34 @@
   let userOrders = [];
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
+
+  function openSideDrawer() {
+    document.getElementById("sideDrawer")?.classList.add("open");
+    document.getElementById("sidebarBackdrop")?.classList.add("open");
+    syncSideDrawerActive();
+  }
+
+  function closeSideDrawer() {
+    document.getElementById("sideDrawer")?.classList.remove("open");
+    document.getElementById("sidebarBackdrop")?.classList.remove("open");
+  }
+
+  function toggleSideDrawer() {
+    const drawer = document.getElementById("sideDrawer");
+    if (drawer?.classList.contains("open")) closeSideDrawer();
+    else openSideDrawer();
+  }
+
+  function syncSideDrawerActive() {
+    document.querySelectorAll("#sideDrawer .side-drawer-item").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.snav === activePage);
+    });
+  }
+
+  function selectSideDrawerPage(pageKey) {
+    closeSideDrawer();
+    navigateTo(pageKey);
+  }
 
   function mapDbRowToCatalogItem(row) {
     const priceNum = Number(row.price_pi || 0);
@@ -3583,6 +3759,7 @@
 
   function navigateTo(pageKey) {
     stopQrCameraScanner();
+    closeSideDrawer();
     if (pageKey !== activePage) previousPage = activePage;
     activePage = pageKey;
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
@@ -3593,6 +3770,7 @@
     document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
     const activeNav = document.getElementById(`nav-${pageKey}`);
     if (activeNav) activeNav.classList.add("active");
+    syncSideDrawerActive();
 
     if (pageKey === "home") {
       mUpdateHeader();
@@ -3630,6 +3808,7 @@
   syncOrdersCounter();
   updateAlertsBadges();
   mUpdateHeader();
+  syncSideDrawerActive();
   applyFilters();
   syncProductsFromSupabase();
   syncOrdersFromSupabase();
