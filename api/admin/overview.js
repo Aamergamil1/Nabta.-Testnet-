@@ -7,9 +7,7 @@
     if (!adminCheckRes.ok) {
       return res.status(403).json({
         success: false,
-        error: "Supabase query failed on admin_users",
-        supabase_status: adminCheckRes.status,
-        supabase_detail: adminRows,
+        error: `DB Query Error (${adminCheckRes.status}): ${JSON.stringify(adminRows)}`,
         checked_username: adminUsername
       });
     }
@@ -25,13 +23,12 @@
       : null;
 
     if (!matchedAdmin) {
+      const foundList = Array.isArray(adminRows)
+        ? adminRows.map((r) => `${r?.pi_username || r?.username || "?"}(active=${r?.is_active})`)
+        : [];
       return res.status(403).json({
         success: false,
-        error: "Access denied: Not an authorized admin.",
-        checked_username: adminUsername,
-        rows_count: Array.isArray(adminRows) ? adminRows.length : 0,
-        found_usernames: Array.isArray(adminRows)
-          ? adminRows.map((r) => r?.pi_username || r?.username || null)
-          : []
+        error: `Not authorized for @${adminUsername}. Rows=${Array.isArray(adminRows) ? adminRows.length : 0} | Found=[${foundList.join(", ")}]`,
+        checked_username: adminUsername
       });
     }
