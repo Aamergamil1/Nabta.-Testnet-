@@ -2,7 +2,7 @@ export default async function handler(req, res) {
   if (req.method === "OPTIONS") {
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, x-admin-username");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, x-admin-username, x-pi-username");
     return res.status(200).end();
   }
 
@@ -17,7 +17,14 @@ export default async function handler(req, res) {
       return res.status(500).json({ success: false, error: "Missing Supabase server configuration." });
     }
 
-    const adminUsername = String(req.headers["x-admin-username"] || req.query?.admin || "")
+    const rawAdmin =
+      req.headers["x-admin-username"] ||
+      req.headers["x-pi-username"] ||
+      req.query?.admin ||
+      req.query?.username ||
+      "";
+
+    const adminUsername = String(rawAdmin)
       .trim()
       .replace(/^@+/, "")
       .toLowerCase();
@@ -32,17 +39,19 @@ export default async function handler(req, res) {
       "Content-Type": "application/json"
     };
 
-    // التحقق الصارم من صلاحية المدير في قاعدة البيانات
     const adminCheckRes = await fetch(
       `${supabaseUrl}/rest/v1/admin_users?pi_username=ilike.${encodeURIComponent(adminUsername)}&is_active=eq.true&select=*`,
       { method: "GET", headers }
     );
     const adminRows = await adminCheckRes.json().catch(() => []);
     if (!adminCheckRes.ok || !Array.isArray(adminRows) || adminRows.length === 0) {
-      return res.status(403).json({ success: false, error: "Access denied: Not an authorized admin." });
+      return res.status(403).json({
+        success: false,
+        error: "Access denied: Not an authorized admin.",
+        checked_username: adminUsername
+      });
     }
 
-    // جلب التجار، طلبات الضمان، المنتجات، طلبات السحب، وسجل القرارات
     const [merchantsRes, ordersRes, productsRes, withdrawalsRes, logsRes] = await Promise.all([
       fetch(`${supabaseUrl}/rest/v1/merchants?select=*&order=created_at.desc`, { headers }),
       fetch(`${supabaseUrl}/rest/v1/escrow_orders?select=*&order=created_at.desc&limit=100`, { headers }),
@@ -65,7 +74,6 @@ export default async function handler(req, res) {
     const safeWithdrawals = Array.isArray(withdrawals) ? withdrawals : [];
     const safeLogs = Array.isArray(logs) ? logs : [];
 
-    // حساب المؤشرات المالية للنظرة العامة
     let grossTotal = 0;
     let heldAmount = 0;
     let releasedAmount = 0;
@@ -84,7 +92,6 @@ export default async function handler(req, res) {
 
       if (o.status === "released") {
         releasedAmount += sellerNet;
-        activeOrdersCount += 0;
       } else {
         heldAmount += sellerNet;
         activeOrdersCount += 1;
