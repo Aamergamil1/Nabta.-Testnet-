@@ -13,7 +13,8 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { paymentId, txid = "", orderData = {} } = req.body || {};
+    const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+    const { paymentId, txid = "", orderData = {} } = body;
 
     if (!paymentId) {
       return res.status(400).json({
@@ -30,17 +31,25 @@ export default async function handler(req, res) {
       });
     }
 
-    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseUrl = String(process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
     const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-    const supabaseHeaders = supabaseUrl && supabaseServiceKey
-      ? {
-          apikey: supabaseServiceKey,
-          Authorization: `Bearer ${supabaseServiceKey}`,
-          "Content-Type": "application/json",
-          Prefer: "return=representation"
-        }
-      : null;
+    const supabaseHeaders =
+      supabaseUrl && supabaseServiceKey
+        ? {
+            apikey: supabaseServiceKey,
+            Authorization: `Bearer ${supabaseServiceKey}`,
+            "Content-Type": "application/json",
+            Prefer: "return=representation"
+          }
+        : null;
+
+    const networkMode =
+      String(orderData.network || process.env.PI_NETWORK || "testnet")
+        .trim()
+        .toLowerCase() === "mainnet"
+        ? "mainnet"
+        : "testnet";
 
     // 0. منع التكرار: فحص إن كان payment_id مسجلاً مسبقاً في Supabase
     if (supabaseHeaders) {
@@ -60,6 +69,7 @@ export default async function handler(req, res) {
         return res.status(200).json({
           success: true,
           duplicate: true,
+          network: networkMode,
           message: "Payment already processed and recorded",
           payment: existingPayments[0],
           escrow_order: Array.isArray(existingEscrow) ? existingEscrow[0] || null : null
@@ -85,6 +95,7 @@ export default async function handler(req, res) {
     if (!piCompleteRes.ok) {
       return res.status(piCompleteRes.status).json({
         success: false,
+        network: networkMode,
         error: "Failed to complete payment with Pi API",
         details: piPayment
       });
@@ -118,6 +129,7 @@ export default async function handler(req, res) {
 
     let paymentDbData = null;
     let escrowDbData = null;
+    const dbWarnings = [];
 
     // 3. تسجيل الدفعة وطلب الضمان وتحديث رصيد الضمان للتاجر
     if (supabaseHeaders) {
@@ -130,6 +142,7 @@ export default async function handler(req, res) {
         fee_rate: safeFeeRate,
         platform_fee: platformFee,
         seller_net_amount: sellerNetAmount,
+        network: networkMode,
         status: "completed_in_escrow",
         raw_pi_data: piPayment
       };
@@ -149,6 +162,7 @@ export default async function handler(req, res) {
 
       if (!paymentDbRes.ok) {
         console.warn("Supabase payments insert warning:", paymentDbData);
+        dbWarnings.push({ table: "payments", details: paymentDbData });
       }
 
       const escrowPayload = {
@@ -160,6 +174,7 @@ export default async function handler(req, res) {
         fee_rate: safeFeeRate,
         platform_fee: platformFee,
         seller_amount: sellerNetAmount,
+        network: networkMode,
         status: "held_in_escrow",
         item_title: orderData.item_title || orderData.title || null,
         item_id: orderData.item_id || null,
@@ -182,6 +197,7 @@ export default async function handler(req, res) {
 
       if (!escrowDbRes.ok) {
         console.warn("Supabase escrow_orders insert warning:", escrowDbData);
+        dbWarnings.push({ table: "escrow_orders", details: escrowDbData });
       }
 
       // تحديث escrow_balance للتاجر إذا كان معروفاً
@@ -209,10 +225,16 @@ export default async function handler(req, res) {
           );
         }
       }
+    } else {
+      dbWarnings.push({
+        table: "supabase",
+        details: "Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY"
+      });
     }
 
     return res.status(200).json({
       success: true,
+      network: networkMode,
       message: "Payment completed with Pi API",
       qr_code: generatedQrCode,
       payment: Array.isArray(paymentDbData) ? paymentDbData[0] : paymentDbData,
@@ -222,7 +244,8 @@ export default async function handler(req, res) {
         fee_rate: safeFeeRate,
         platform_fee: platformFee,
         seller_net_amount: sellerNetAmount
-      }
+      },
+      db_warnings: dbWarnings
     });
   } catch (err) {
     console.error("Error in /api/pi/complete:", err);
