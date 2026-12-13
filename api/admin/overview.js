@@ -1,4 +1,12 @@
 export default async function handler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, x-admin-username");
+
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
+  }
+
   try {
     const supabaseUrl = String(process.env.SUPABASE_URL || "")
       .trim()
@@ -22,6 +30,13 @@ export default async function handler(req, res) {
       .trim()
       .replace(/^@+/, "")
       .toLowerCase();
+
+    const networkMode =
+      String(req.query?.network || process.env.PI_NETWORK || "testnet")
+        .trim()
+        .toLowerCase() === "mainnet"
+        ? "mainnet"
+        : "testnet";
 
     const headers = {
       apikey: serviceRoleKey,
@@ -71,15 +86,6 @@ export default async function handler(req, res) {
       });
     }
 
-    // جلب بيانات اللوحة عند التحقق بنجاح
-    const [ordersRes, merchantsRes, productsRes, withdrawalsRes, logsRes] = await Promise.all([
-      fetch(`${supabaseUrl}/rest/v1/escrow_orders?select=*&order=created_at.desc`, { headers }),
-      fetch(`${supabaseUrl}/rest/v1/merchants?select=*`, { headers }),
-      fetch(`${supabaseUrl}/rest/v1/products?select=*`, { headers }),
-      fetch(`${supabaseUrl}/rest/v1/withdrawals?select=*&order=created_at.desc`, { headers }),
-      fetch(`${supabaseUrl}/rest/v1/admin_audit_logs?select=*&order=created_at.desc&limit=25`, { headers })
-    ]);
-
     const safeJson = async (r) => {
       try {
         if (!r || !r.ok) return [];
@@ -90,11 +96,31 @@ export default async function handler(req, res) {
       }
     };
 
-    const [orders, merchants, products, withdrawals, auditLogs] = await Promise.all([
+    const fetchWithdrawals = async () => {
+      const r1 = await fetch(`${supabaseUrl}/rest/v1/withdrawals?select=*&order=created_at.desc`, {
+        headers
+      });
+      if (r1.ok) return safeJson(r1);
+      const r2 = await fetch(
+        `${supabaseUrl}/rest/v1/withdrawal_requests?select=*&order=created_at.desc`,
+        { headers }
+      );
+      return safeJson(r2);
+    };
+
+    // جلب بيانات اللوحة عند التحقق بنجاح
+    const [ordersRes, merchantsRes, productsRes, withdrawals, logsRes] = await Promise.all([
+      fetch(`${supabaseUrl}/rest/v1/escrow_orders?select=*&order=created_at.desc`, { headers }),
+      fetch(`${supabaseUrl}/rest/v1/merchants?select=*`, { headers }),
+      fetch(`${supabaseUrl}/rest/v1/products?select=*`, { headers }),
+      fetchWithdrawals(),
+      fetch(`${supabaseUrl}/rest/v1/admin_audit_logs?select=*&order=created_at.desc&limit=25`, { headers })
+    ]);
+
+    const [orders, merchants, products, auditLogs] = await Promise.all([
       safeJson(ordersRes),
       safeJson(merchantsRes),
       safeJson(productsRes),
-      safeJson(withdrawalsRes),
       safeJson(logsRes)
     ]);
 
@@ -125,10 +151,16 @@ export default async function handler(req, res) {
 
     const activeMerchantsCount = merchants.filter((m) => m?.is_active !== false).length;
     const pendingWithdrawalsCount = withdrawals.filter((w) => w?.status === "pending").length;
-    const pendingProductsCount = products.filter((p) => p?.active === false).length;
+    const pendingProductsCount = products.filter(
+      (p) =>
+        p?.active === false ||
+        p?.is_active === false ||
+        String(p?.approval_status || "").toLowerCase() === "pending_approval"
+    ).length;
 
     return res.status(200).json({
       success: true,
+      network: networkMode,
       admin: {
         username: matchedAdmin.pi_username || matchedAdmin.username || adminUsername,
         role: matchedAdmin.role || "super_admin"
