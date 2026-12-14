@@ -2,8 +2,26 @@
 const NabtaState = {
   piUser: null,
   merchant: null,
-  selectedCategory: "all"
+  selectedCategory: "all",
+  network: "testnet"
 };
+
+function normalizeHandle(val) {
+  return String(val ?? "")
+    .trim()
+    .replace(/^@+/, "")
+    .toLowerCase();
+}
+
+async function readJsonSafe(res) {
+  const rawText = await res.text();
+  if (!rawText) return {};
+  try {
+    return JSON.parse(rawText);
+  } catch (_) {
+    return { error: rawText };
+  }
+}
 
 // 1. تسجيل الدخول عبر Pi SDK (Testnet) وإنشاء سجل التاجر تلقائياً
 async function connectPiMerchant() {
@@ -20,7 +38,8 @@ async function connectPiMerchant() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           paymentId: payment.identifier,
-          txid: payment.transaction?.txid || ""
+          txid: payment.transaction?.txid || "",
+          orderData: { network: NabtaState.network }
         })
       });
     } catch (err) {
@@ -33,16 +52,20 @@ async function connectPiMerchant() {
     onIncompletePaymentFound
   );
 
+  const cleanUid = String(auth?.user?.uid || "").trim();
+  const cleanUsername = normalizeHandle(auth?.user?.username || "");
+
   const upsertRes = await fetch("/api/merchants/upsert", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      pi_uid: auth.user.uid,
-      pi_username: auth.user.username
+      pi_uid: cleanUid,
+      pi_username: cleanUsername,
+      network: NabtaState.network
     })
   });
 
-  const upsertData = await upsertRes.json();
+  const upsertData = await readJsonSafe(upsertRes);
   if (!upsertRes.ok || !upsertData.success) {
     throw new Error(upsertData.error || "تعذر إنشاء أو جلب حساب التاجر.");
   }
@@ -55,7 +78,8 @@ async function connectPiMerchant() {
 
 // 2. حفظ عرض جديد في Supabase
 async function saveNewListing({ category, title, pricePi, metaText }) {
-  if (!NabtaState.merchant?.pi_username) {
+  const merchantHandle = normalizeHandle(NabtaState.merchant?.pi_username);
+  if (!merchantHandle) {
     throw new Error("سجّل الدخول بحساب التاجر أولاً.");
   }
 
@@ -63,15 +87,16 @@ async function saveNewListing({ category, title, pricePi, metaText }) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      merchant_username: NabtaState.merchant.pi_username,
+      merchant_username: merchantHandle,
       category,
       title,
       price_pi: Number(pricePi),
-      meta_text: metaText
+      meta_text: metaText,
+      network: NabtaState.network
     })
   });
 
-  const data = await res.json();
+  const data = await readJsonSafe(res);
   if (!res.ok || !data.success) {
     throw new Error(data.error || "فشل حفظ العرض.");
   }
@@ -85,12 +110,14 @@ async function fetchListings({ category = "all", onlyMyListings = false } = {}) 
   if (category && category !== "all") {
     params.set("category", category);
   }
-  if (onlyMyListings && NabtaState.merchant?.pi_username) {
-    params.set("merchant", NabtaState.merchant.pi_username);
+  const merchantHandle = normalizeHandle(NabtaState.merchant?.pi_username);
+  if (onlyMyListings && merchantHandle) {
+    params.set("merchant", merchantHandle);
   }
+  params.set("network", NabtaState.network);
 
   const res = await fetch(`/api/listings?${params.toString()}`);
-  const data = await res.json();
+  const data = await readJsonSafe(res);
 
   if (!res.ok || !data.success) {
     throw new Error(data.error || "فشل تحميل العروض.");
@@ -111,11 +138,12 @@ async function confirmQrAndReleaseEscrow(qrCodeInput) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       qr_code: cleanQr,
-      actorUsername: NabtaState.merchant?.pi_username || ""
+      actorUsername: normalizeHandle(NabtaState.merchant?.pi_username || ""),
+      network: NabtaState.network
     })
   });
 
-  const data = await res.json();
+  const data = await readJsonSafe(res);
   if (!res.ok || !data.success) {
     throw new Error(data.error || "تعذر تأكيد الرمز وتحرير الضمان.");
   }
