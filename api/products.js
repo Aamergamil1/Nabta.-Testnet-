@@ -7,7 +7,27 @@ export default async function handler(req, res) {
     return res.status(200).end();
   }
 
-  const supabaseUrl = String(process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+  function normalizeHandle(val) {
+    return String(val ?? "")
+      .trim()
+      .replace(/^@+/, "")
+      .toLowerCase();
+  }
+
+  const rawEnv = String(process.env.APP_ENV || process.env.NETWORK_ENV || "testnet")
+    .trim()
+    .toLowerCase();
+
+  if (rawEnv === "mainnet") {
+    return res.status(403).json({
+      ok: false,
+      error: "This endpoint is restricted to testnet environment only",
+    });
+  }
+
+  const envMode = rawEnv === "testnet" ? "testnet" : rawEnv;
+
+  const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseKey =
     process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
 
@@ -27,25 +47,24 @@ export default async function handler(req, res) {
 
   const tableEndpoint = `${supabaseUrl}/rest/v1/products`;
 
-  function normalizeHandle(val) {
-    return String(val ?? "")
-      .trim()
-      .replace(/^@+/, "")
-      .toLowerCase();
+  function isAdminAuthorized(request) {
+    const expectedAdmin = normalizeHandle(process.env.ADMIN_USERNAME || "");
+    if (!expectedAdmin) {
+      return { ok: false, status: 503, error: "ADMIN_USERNAME is not configured on server" };
+    }
+
+    const providedAdmin = normalizeHandle(
+      request.headers["x-admin-username"] || request.headers["X-Admin-Username"] || ""
+    );
+
+    if (!providedAdmin || providedAdmin !== expectedAdmin) {
+      return { ok: false, status: 403, error: "Admin authorization required" };
+    }
+
+    return { ok: true };
   }
 
-  function normalizeNetwork(val) {
-    const net = String(val ?? "testnet").trim().toLowerCase();
-    return net === "mainnet" ? "mainnet" : "testnet";
-  }
-
-  function parseNonNegativeNumber(val) {
-    if (val === undefined || val === null || val === "") return null;
-    const cleaned = typeof val === "string" ? val.replace(/[^\d.-]/g, "") : val;
-    const num = Number(cleaned);
-    return Number.isFinite(num) && num >= 0 ? num : null;
-  }
-
+  // دالة مساعدة لتنفيذ الطلب وحذف أي عمود غير موجود في جدول Supabase تلقائياً وإعادة المحاولة
   async function sendWithColumnFallback(url, method, initialPayload) {
     let payload = initialPayload ? { ...initialPayload } : null;
     let lastResponse = null;
@@ -84,9 +103,8 @@ export default async function handler(req, res) {
   try {
     // 1) جلب المنتجات (GET)
     if (req.method === "GET") {
-      const { category, chip, seller, all, network } = req.query || {};
+      const { category, chip, seller, all } = req.query;
       const includeAll = all === "true";
-      const requestedNet = network ? normalizeNetwork(network) : "";
       const params = new URLSearchParams();
 
       if (category && category !== "all" && category !== "الكل") {
@@ -104,19 +122,19 @@ export default async function handler(req, res) {
       let response = await fetch(url, { method: "GET", headers });
       let data = await response.json().catch(() => ({}));
 
+      // احتياطي في حال عدم وجود عمود created_at
       if (!response.ok) {
         const fallbackParams = new URLSearchParams(params);
         fallbackParams.delete("order");
-        response = await fetch(`${tableEndpoint}?${fallbackParams.toString()}`, {
-          method: "GET",
-          headers,
-        });
+        const fallbackUrl = `${tableEndpoint}?${fallbackParams.toString()}`;
+        response = await fetch(fallbackUrl, { method: "GET", headers });
         data = await response.json().catch(() => ({}));
       }
 
       if (!response.ok) {
         return res.status(response.status).json({
           ok: false,
+          environment: envMode,
           error: data.message || "Failed to fetch products",
           details: data,
         });
@@ -124,10 +142,7 @@ export default async function handler(req, res) {
 
       let rows = Array.isArray(data) ? data : [];
 
-      if (requestedNet && rows.some((r) => r && r.network !== undefined && r.network !== null)) {
-        rows = rows.filter((r) => normalizeNetwork(r.network) === requestedNet);
-      }
-
+      // للعرض العام (عندما لا يكون all=true): استبعاد غير المعتمد أو المعلق أو المحجوب
       if (!includeAll) {
         rows = rows.filter((row) => {
           if (row.is_active === false || row.is_hidden === true) return false;
@@ -137,16 +152,16 @@ export default async function handler(req, res) {
             .trim()
             .toLowerCase();
 
-          if (["hidden", "blocked", "rejected", "deleted", "archived"].includes(statusVal)) {
+          if (["hidden", "blocked", "rejected", "pending_approval", "pending", "review"].includes(statusVal)) {
             return false;
           }
-          if (["approved", "published", "active", "pending_approval", "pending"].includes(statusVal)) {
+          if (statusVal === "approved" || statusVal === "published" || statusVal === "active") {
             return true;
           }
           if (row.is_approved === true) {
             return true;
           }
-
+          // إذا لم يكن في الجدول عمود approval_status ولا is_approved، نعتمد على is_active !== false
           const hasApprovalField =
             row.approval_status !== undefined ||
             row.review_status !== undefined ||
@@ -157,42 +172,22 @@ export default async function handler(req, res) {
         });
       }
 
-      // توحيد حقول السعر في الاستجابة حتى تعمل الواجهة مهما كان الحقل الذي تقرأه
-      rows = rows.map((row) => {
-        const resolvedPrice =
-          parseNonNegativeNumber(row.price_num) ??
-          parseNonNegativeNumber(row.price) ??
-          parseNonNegativeNumber(row.price_text) ??
-          0;
-
-        return {
-          ...row,
-          price: resolvedPrice,
-          price_num: resolvedPrice,
-          price_text: String(row.price_text || "").trim() || `${resolvedPrice} π`,
-        };
-      });
-
       return res.status(200).json({
         ok: true,
-        network: requestedNet || "testnet",
+        environment: envMode,
         products: rows,
       });
     }
 
-    // 2) إضافة منتج جديد (POST) على بيئة Testnet
+    // 2) إضافة منتج جديد (POST) — يبدأ قيد المراجعة ولا يُنشر للعامة قبل الاعتماد
     if (req.method === "POST") {
-      const body =
-        req.body && typeof req.body === "object"
-          ? req.body
-          : typeof req.body === "string" && req.body.trim()
-          ? JSON.parse(req.body)
-          : {};
+      const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
 
       const name = String(body.name || "").trim();
       if (!name) {
         return res.status(400).json({
           ok: false,
+          environment: envMode,
           error: "Product name is required",
         });
       }
@@ -201,16 +196,19 @@ export default async function handler(req, res) {
       if (!sellerHandle) {
         return res.status(400).json({
           ok: false,
+          environment: envMode,
           error: "seller_username is required",
         });
       }
 
-      const parsedPrice =
-        parseNonNegativeNumber(body.price_num) ??
-        parseNonNegativeNumber(body.price) ??
-        0;
+      const rawPrice =
+        body.price_num !== undefined && body.price_num !== null && body.price_num !== ""
+          ? Number(body.price_num)
+          : body.price !== undefined && body.price !== null && body.price !== ""
+          ? Number(body.price)
+          : 0;
 
-      const priceNum = parsedPrice;
+      const priceNum = Number.isFinite(rawPrice) && rawPrice >= 0 ? rawPrice : 0;
       const priceText = String(body.price_text || "").trim() || `${priceNum} π`;
 
       let imagesArray = [];
@@ -247,7 +245,6 @@ export default async function handler(req, res) {
         images: imagesArray,
         seller_username: sellerHandle,
         store_name: body.store_name ? String(body.store_name).trim() : null,
-        network: normalizeNetwork(body.network || "testnet"),
         approval_status: "pending_approval",
         review_status: "pending_approval",
         is_approved: false,
@@ -259,6 +256,7 @@ export default async function handler(req, res) {
       if (!response || !response.ok) {
         return res.status(response?.status || 500).json({
           ok: false,
+          environment: envMode,
           error: data?.message || "Failed to insert product",
           details: data,
         });
@@ -267,23 +265,29 @@ export default async function handler(req, res) {
       const created = Array.isArray(data) ? data[0] : data;
       return res.status(201).json({
         ok: true,
+        environment: envMode,
         product: created,
       });
     }
 
-    // 3) تعديل منتج أو اعتماده أو حجبه (PATCH)
+    // 3) تعديل منتج أو اعتماده أو حجبه (PATCH) — يتطلب صلاحية الأدمن
     if (req.method === "PATCH") {
-      const body =
-        req.body && typeof req.body === "object"
-          ? req.body
-          : typeof req.body === "string" && req.body.trim()
-          ? JSON.parse(req.body)
-          : {};
-      const id = body.id || req.query?.id;
+      const authCheck = isAdminAuthorized(req);
+      if (!authCheck.ok) {
+        return res.status(authCheck.status).json({
+          ok: false,
+          environment: envMode,
+          error: authCheck.error,
+        });
+      }
+
+      const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+      const id = body.id || req.query.id;
 
       if (!id) {
         return res.status(400).json({
           ok: false,
+          environment: envMode,
           error: "Product id is required for update",
         });
       }
@@ -302,7 +306,6 @@ export default async function handler(req, res) {
         "images",
         "seller_username",
         "store_name",
-        "network",
         "is_active",
         "is_approved",
         "approval_status",
@@ -319,10 +322,6 @@ export default async function handler(req, res) {
 
       if (updatePayload.seller_username) {
         updatePayload.seller_username = normalizeHandle(updatePayload.seller_username);
-      }
-
-      if (updatePayload.network !== undefined) {
-        updatePayload.network = normalizeNetwork(updatePayload.network);
       }
 
       const normalizedApproval = String(
@@ -345,16 +344,15 @@ export default async function handler(req, res) {
         }
       }
 
-      const updatedPrice =
-        parseNonNegativeNumber(body.price_num) ??
-        parseNonNegativeNumber(body.price) ??
-        parseNonNegativeNumber(body.price_text);
-
-      if (updatedPrice !== null) {
-        updatePayload.price = updatedPrice;
-        updatePayload.price_num = updatedPrice;
-        updatePayload.price_text =
-          String(body.price_text || "").trim() || `${updatedPrice} π`;
+      if (updatePayload.price_num !== undefined) {
+        const num = Number(updatePayload.price_num) || 0;
+        updatePayload.price_num = num;
+        if (!updatePayload.price_text) {
+          updatePayload.price_text = `${num} π`;
+        }
+        if (updatePayload.price === undefined) {
+          updatePayload.price = num;
+        }
       }
 
       const url = `${tableEndpoint}?id=eq.${encodeURIComponent(id)}`;
@@ -363,31 +361,46 @@ export default async function handler(req, res) {
       if (!response || !response.ok) {
         return res.status(response?.status || 500).json({
           ok: false,
+          environment: envMode,
           error: data?.message || "Failed to update product",
           details: data,
         });
       }
 
       const updated = Array.isArray(data) ? data[0] : data;
+      if (!updated) {
+        return res.status(404).json({
+          ok: false,
+          environment: envMode,
+          error: "Product not found",
+        });
+      }
+
       return res.status(200).json({
         ok: true,
+        environment: envMode,
         product: updated,
       });
     }
 
-    // 4) حذف منتج (DELETE)
+    // 4) حذف منتج (DELETE) — يتطلب صلاحية الأدمن
     if (req.method === "DELETE") {
-      const body =
-        req.body && typeof req.body === "object"
-          ? req.body
-          : typeof req.body === "string" && req.body.trim()
-          ? JSON.parse(req.body)
-          : {};
-      const id = body.id || req.query?.id;
+      const authCheck = isAdminAuthorized(req);
+      if (!authCheck.ok) {
+        return res.status(authCheck.status).json({
+          ok: false,
+          environment: envMode,
+          error: authCheck.error,
+        });
+      }
+
+      const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+      const id = body.id || req.query.id;
 
       if (!id) {
         return res.status(400).json({
           ok: false,
+          environment: envMode,
           error: "Product id is required for deletion",
         });
       }
@@ -398,28 +411,41 @@ export default async function handler(req, res) {
         headers,
       });
 
+      const data = await response.json().catch(() => ({}));
+
       if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
         return res.status(response.status).json({
           ok: false,
+          environment: envMode,
           error: data.message || "Failed to delete product",
           details: data,
         });
       }
 
+      if (Array.isArray(data) && data.length === 0) {
+        return res.status(404).json({
+          ok: false,
+          environment: envMode,
+          error: "Product not found",
+        });
+      }
+
       return res.status(200).json({
         ok: true,
+        environment: envMode,
         deletedId: id,
       });
     }
 
     return res.status(405).json({
       ok: false,
+      environment: envMode,
       error: "Method not allowed",
     });
   } catch (err) {
     return res.status(500).json({
       ok: false,
+      environment: envMode,
       error: err.message || "Unexpected server error",
     });
   }
