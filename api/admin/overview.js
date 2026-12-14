@@ -7,6 +7,13 @@ export default async function handler(req, res) {
     return res.status(200).end();
   }
 
+  if (req.method !== "GET") {
+    return res.status(405).json({
+      success: false,
+      error: "Method not allowed. Use GET."
+    });
+  }
+
   try {
     const supabaseUrl = String(process.env.SUPABASE_URL || "")
       .trim()
@@ -21,9 +28,9 @@ export default async function handler(req, res) {
     }
 
     const rawAdmin =
+      req.headers?.["x-admin-username"] ||
       req.query?.admin ||
       req.query?.admin_user ||
-      req.headers?.["x-admin-username"] ||
       "aamergamil";
 
     const adminUsername = String(rawAdmin)
@@ -31,12 +38,19 @@ export default async function handler(req, res) {
       .replace(/^@+/, "")
       .toLowerCase();
 
-    const networkMode =
+    const envMode =
       String(req.query?.network || process.env.PI_NETWORK || "testnet")
         .trim()
         .toLowerCase() === "mainnet"
         ? "mainnet"
         : "testnet";
+
+    if (!adminUsername) {
+      return res.status(400).json({
+        success: false,
+        error: "Admin username is required."
+      });
+    }
 
     const headers = {
       apikey: serviceRoleKey,
@@ -60,7 +74,9 @@ export default async function handler(req, res) {
     if (!adminCheckRes.ok) {
       return res.status(403).json({
         success: false,
-        error: `DB Query Error (${adminCheckRes.status}): ${typeof adminRows === "string" ? adminRows : JSON.stringify(adminRows)}`,
+        error: `DB Query Error (${adminCheckRes.status}): ${
+          typeof adminRows === "string" ? adminRows : JSON.stringify(adminRows)
+        }`,
         checked_username: adminUsername
       });
     }
@@ -86,6 +102,15 @@ export default async function handler(req, res) {
       });
     }
 
+    // جلب بيانات اللوحة عند التحقق بنجاح
+    const [ordersRes, merchantsRes, productsRes, withdrawalsRes, logsRes] = await Promise.all([
+      fetch(`${supabaseUrl}/rest/v1/escrow_orders?select=*&order=created_at.desc`, { headers }),
+      fetch(`${supabaseUrl}/rest/v1/merchants?select=*`, { headers }),
+      fetch(`${supabaseUrl}/rest/v1/products?select=*`, { headers }).catch(() => null),
+      fetch(`${supabaseUrl}/rest/v1/withdrawals?select=*&order=created_at.desc`, { headers }),
+      fetch(`${supabaseUrl}/rest/v1/admin_audit_logs?select=*&order=created_at.desc&limit=25`, { headers })
+    ]);
+
     const safeJson = async (r) => {
       try {
         if (!r || !r.ok) return [];
@@ -96,31 +121,11 @@ export default async function handler(req, res) {
       }
     };
 
-    const fetchWithdrawals = async () => {
-      const r1 = await fetch(`${supabaseUrl}/rest/v1/withdrawals?select=*&order=created_at.desc`, {
-        headers
-      });
-      if (r1.ok) return safeJson(r1);
-      const r2 = await fetch(
-        `${supabaseUrl}/rest/v1/withdrawal_requests?select=*&order=created_at.desc`,
-        { headers }
-      );
-      return safeJson(r2);
-    };
-
-    // جلب بيانات اللوحة عند التحقق بنجاح
-    const [ordersRes, merchantsRes, productsRes, withdrawals, logsRes] = await Promise.all([
-      fetch(`${supabaseUrl}/rest/v1/escrow_orders?select=*&order=created_at.desc`, { headers }),
-      fetch(`${supabaseUrl}/rest/v1/merchants?select=*`, { headers }),
-      fetch(`${supabaseUrl}/rest/v1/products?select=*`, { headers }),
-      fetchWithdrawals(),
-      fetch(`${supabaseUrl}/rest/v1/admin_audit_logs?select=*&order=created_at.desc&limit=25`, { headers })
-    ]);
-
-    const [orders, merchants, products, auditLogs] = await Promise.all([
+    const [orders, merchants, products, withdrawals, auditLogs] = await Promise.all([
       safeJson(ordersRes),
       safeJson(merchantsRes),
       safeJson(productsRes),
+      safeJson(withdrawalsRes),
       safeJson(logsRes)
     ]);
 
@@ -132,19 +137,28 @@ export default async function handler(req, res) {
     let openDisputesCount = 0;
 
     for (const o of orders) {
+      const status = String(o?.status || "").toLowerCase();
       const gross = Number(o?.gross_amount || 0);
       const fee = Number(o?.platform_fee ?? gross * Number(o?.fee_rate ?? 0.05));
-      grossTotal += gross;
-      feesTotal += fee;
 
-      if (o?.status === "released") {
+      if (status !== "cancelled" && status !== "refunded") {
+        grossTotal += gross;
+        feesTotal += fee;
+      }
+
+      if (status === "released" || status === "completed") {
         releasedTotal += gross;
-      } else {
+      } else if (
+        status === "held_in_escrow" ||
+        status === "pending" ||
+        status === "in_escrow" ||
+        status === "disputed"
+      ) {
         heldTotal += gross;
         activeOrdersCount += 1;
       }
 
-      if (o?.dispute_status === "open") {
+      if (o?.dispute_status === "open" || status === "disputed") {
         openDisputesCount += 1;
       }
     }
@@ -152,15 +166,13 @@ export default async function handler(req, res) {
     const activeMerchantsCount = merchants.filter((m) => m?.is_active !== false).length;
     const pendingWithdrawalsCount = withdrawals.filter((w) => w?.status === "pending").length;
     const pendingProductsCount = products.filter(
-      (p) =>
-        p?.active === false ||
-        p?.is_active === false ||
-        String(p?.approval_status || "").toLowerCase() === "pending_approval"
+      (p) => p?.active === false || p?.is_active === false
     ).length;
 
     return res.status(200).json({
       success: true,
-      network: networkMode,
+      environment: envMode,
+      network: envMode,
       admin: {
         username: matchedAdmin.pi_username || matchedAdmin.username || adminUsername,
         role: matchedAdmin.role || "super_admin"
