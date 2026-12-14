@@ -39,6 +39,13 @@ export default async function handler(req, res) {
     return net === "mainnet" ? "mainnet" : "testnet";
   }
 
+  function parseNonNegativeNumber(val) {
+    if (val === undefined || val === null || val === "") return null;
+    const cleaned = typeof val === "string" ? val.replace(/[^\d.-]/g, "") : val;
+    const num = Number(cleaned);
+    return Number.isFinite(num) && num >= 0 ? num : null;
+  }
+
   async function sendWithColumnFallback(url, method, initialPayload) {
     let payload = initialPayload ? { ...initialPayload } : null;
     let lastResponse = null;
@@ -77,7 +84,7 @@ export default async function handler(req, res) {
   try {
     // 1) جلب المنتجات (GET)
     if (req.method === "GET") {
-      const { category, chip, seller, all, network } = req.query;
+      const { category, chip, seller, all, network } = req.query || {};
       const includeAll = all === "true";
       const requestedNet = network ? normalizeNetwork(network) : "";
       const params = new URLSearchParams();
@@ -150,6 +157,22 @@ export default async function handler(req, res) {
         });
       }
 
+      // توحيد حقول السعر في الاستجابة حتى تعمل الواجهة مهما كان الحقل الذي تقرأه
+      rows = rows.map((row) => {
+        const resolvedPrice =
+          parseNonNegativeNumber(row.price_num) ??
+          parseNonNegativeNumber(row.price) ??
+          parseNonNegativeNumber(row.price_text) ??
+          0;
+
+        return {
+          ...row,
+          price: resolvedPrice,
+          price_num: resolvedPrice,
+          price_text: String(row.price_text || "").trim() || `${resolvedPrice} π`,
+        };
+      });
+
       return res.status(200).json({
         ok: true,
         network: requestedNet || "testnet",
@@ -159,7 +182,12 @@ export default async function handler(req, res) {
 
     // 2) إضافة منتج جديد (POST) على بيئة Testnet
     if (req.method === "POST") {
-      const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+      const body =
+        req.body && typeof req.body === "object"
+          ? req.body
+          : typeof req.body === "string" && req.body.trim()
+          ? JSON.parse(req.body)
+          : {};
 
       const name = String(body.name || "").trim();
       if (!name) {
@@ -177,14 +205,12 @@ export default async function handler(req, res) {
         });
       }
 
-      const rawPrice =
-        body.price_num !== undefined && body.price_num !== null && body.price_num !== ""
-          ? Number(body.price_num)
-          : body.price !== undefined && body.price !== null && body.price !== ""
-          ? Number(body.price)
-          : 0;
+      const parsedPrice =
+        parseNonNegativeNumber(body.price_num) ??
+        parseNonNegativeNumber(body.price) ??
+        0;
 
-      const priceNum = Number.isFinite(rawPrice) && rawPrice >= 0 ? rawPrice : 0;
+      const priceNum = parsedPrice;
       const priceText = String(body.price_text || "").trim() || `${priceNum} π`;
 
       let imagesArray = [];
@@ -247,8 +273,13 @@ export default async function handler(req, res) {
 
     // 3) تعديل منتج أو اعتماده أو حجبه (PATCH)
     if (req.method === "PATCH") {
-      const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-      const id = body.id || req.query.id;
+      const body =
+        req.body && typeof req.body === "object"
+          ? req.body
+          : typeof req.body === "string" && req.body.trim()
+          ? JSON.parse(req.body)
+          : {};
+      const id = body.id || req.query?.id;
 
       if (!id) {
         return res.status(400).json({
@@ -314,15 +345,16 @@ export default async function handler(req, res) {
         }
       }
 
-      if (updatePayload.price_num !== undefined) {
-        const num = Number(updatePayload.price_num) || 0;
-        updatePayload.price_num = num;
-        if (!updatePayload.price_text) {
-          updatePayload.price_text = `${num} π`;
-        }
-        if (updatePayload.price === undefined) {
-          updatePayload.price = num;
-        }
+      const updatedPrice =
+        parseNonNegativeNumber(body.price_num) ??
+        parseNonNegativeNumber(body.price) ??
+        parseNonNegativeNumber(body.price_text);
+
+      if (updatedPrice !== null) {
+        updatePayload.price = updatedPrice;
+        updatePayload.price_num = updatedPrice;
+        updatePayload.price_text =
+          String(body.price_text || "").trim() || `${updatedPrice} π`;
       }
 
       const url = `${tableEndpoint}?id=eq.${encodeURIComponent(id)}`;
@@ -345,8 +377,13 @@ export default async function handler(req, res) {
 
     // 4) حذف منتج (DELETE)
     if (req.method === "DELETE") {
-      const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-      const id = body.id || req.query.id;
+      const body =
+        req.body && typeof req.body === "object"
+          ? req.body
+          : typeof req.body === "string" && req.body.trim()
+          ? JSON.parse(req.body)
+          : {};
+      const id = body.id || req.query?.id;
 
       if (!id) {
         return res.status(400).json({
