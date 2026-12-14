@@ -1,193 +1,54 @@
-export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  async function handleSendChatMessage(event) {
+    event.preventDefault();
+    const input = document.getElementById("chatMessageInput");
+    const sendBtn = document.getElementById("chatSendBtn");
+    const text = (input?.value || "").trim();
+    const peer = normalizeHandle(activeChatContext.peerHandle);
+    if (!text) return;
 
-  if (req.method === "OPTIONS") {
-    return res.status(200).end();
-  }
-
-  const supabaseUrl = String(process.env.SUPABASE_URL || "")
-    .trim()
-    .replace(/\/+$/, "");
-  const supabaseKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
-
-  if (!supabaseUrl || !supabaseKey) {
-    return res.status(500).json({
-      ok: false,
-      error: "Missing SUPABASE_URL or Supabase API key in environment variables",
-    });
-  }
-
-  const headers = {
-    apikey: supabaseKey,
-    Authorization: `Bearer ${supabaseKey}`,
-    "Content-Type": "application/json",
-    Prefer: "return=representation",
-  };
-
-  const tableEndpoint = `${supabaseUrl}/rest/v1/messages`;
-
-  function normalizeHandle(val) {
-    return String(val ?? "")
-      .trim()
-      .replace(/^@+/, "")
-      .toLowerCase();
-  }
-
-  function normalizeNetwork(val) {
-    return String(val ?? "testnet").trim().toLowerCase() === "mainnet"
-      ? "mainnet"
-      : "testnet";
-  }
-
-  async function sendWithColumnFallback(url, method, initialPayload) {
-    let payload = initialPayload ? { ...initialPayload } : null;
-    let lastResponse = null;
-    let lastData = null;
-
-    for (let attempt = 0; attempt < 15; attempt++) {
-      const options = { method, headers };
-      if (payload && method !== "GET" && method !== "DELETE") {
-        options.body = JSON.stringify(payload);
-      }
-
-      lastResponse = await fetch(url, options);
-      lastData = await lastResponse.json().catch(() => ({}));
-
-      if (lastResponse.ok) {
-        return { response: lastResponse, data: lastData, payload };
-      }
-
-      const errMsg = String(lastData?.message || lastData?.details || lastData?.hint || "");
-      const match =
-        errMsg.match(/Could not find the '([^']+)' column/i) ||
-        errMsg.match(/column "([^"]+)" of relation "messages" does not exist/i) ||
-        errMsg.match(/column messages\.([a-zA-Z0-9_]+) does not exist/i);
-
-      if (match && match[1] && payload && Object.prototype.hasOwnProperty.call(payload, match[1])) {
-        delete payload[match[1]];
-        continue;
-      }
-
-      break;
+    if (!peer) {
+      alert("تعذر تحديد حساب البائع أو المستقبل.");
+      return;
     }
 
-    return { response: lastResponse, data: lastData, payload };
-  }
+    const me = getCurrentUserHandle();
+    if (!me) {
+      alert(t("connectWallet"));
+      return;
+    }
 
-  try {
-    // 1) جلب الرسائل (GET)
-    if (req.method === "GET") {
-      const { user, peer, productId, network } = req.query;
-      const requestedNet = network ? normalizeNetwork(network) : "";
-      const params = new URLSearchParams();
-
-      if (productId) {
-        params.set("product_id", `eq.${encodeURIComponent(productId)}`);
-      }
-      params.set("order", "created_at.asc");
-
-      let url = `${tableEndpoint}?${params.toString()}`;
-      let response = await fetch(url, { method: "GET", headers });
-      let data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        const fallbackUrl = `${tableEndpoint}?select=*`;
-        response = await fetch(fallbackUrl, { method: "GET", headers });
-        data = await response.json().catch(() => ({}));
-      }
-
-      if (!response.ok) {
-        return res.status(response.status).json({
-          ok: false,
-          error: data.message || "Failed to fetch messages",
-          details: data,
-        });
-      }
-
-      let rows = Array.isArray(data) ? data : [];
-      if (requestedNet && rows.some((m) => m && m.network !== undefined && m.network !== null)) {
-        rows = rows.filter((m) => normalizeNetwork(m.network) === requestedNet);
-      }
-
-      const uHandle = normalizeHandle(user);
-      const pHandle = normalizeHandle(peer);
-
-      if (uHandle && pHandle) {
-        rows = rows.filter((m) => {
-          const s = normalizeHandle(m.sender_username);
-          const r = normalizeHandle(m.receiver_username);
-          return (s === uHandle && r === pHandle) || (s === pHandle && r === uHandle);
-        });
-      } else if (uHandle) {
-        rows = rows.filter((m) => {
-          const s = normalizeHandle(m.sender_username);
-          const r = normalizeHandle(m.receiver_username);
-          return s === uHandle || r === uHandle;
-        });
-      }
-
-      return res.status(200).json({
-        ok: true,
-        network: requestedNet || "testnet",
-        messages: rows,
+    sendBtn.disabled = true;
+    try {
+      const res = await fetch("/api/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sender_username: me,
+          receiver_username: peer,
+          product_id: activeChatContext.productId ? Number(activeChatContext.productId) || null : null,
+          product_name: activeChatContext.productName || null,
+          message_text: text,
+          network: "testnet"
+        })
       });
-    }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || "Send failed");
 
-    // 2) إرسال رسالة جديدة (POST)
-    if (req.method === "POST") {
-      const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-
-      const sender = normalizeHandle(body.sender_username);
-      const receiver = normalizeHandle(body.receiver_username);
-      const text = String(body.message_text || body.text || "").trim();
-
-      if (!sender || !receiver || !text) {
-        return res.status(400).json({
-          ok: false,
-          error: "sender_username, receiver_username, and message_text are required",
-        });
-      }
-
-      const networkMode = normalizeNetwork(body.network || process.env.PI_NETWORK || "testnet");
-
-      const payload = {
-        sender_username: sender,
-        receiver_username: receiver,
-        message_text: text,
-        product_id: body.product_id ? String(body.product_id) : null,
-        product_name: body.product_name ? String(body.product_name).trim() : null,
-        network: networkMode,
-      };
-
-      const { response, data } = await sendWithColumnFallback(tableEndpoint, "POST", payload);
-
-      if (!response || !response.ok) {
-        return res.status(response?.status || 500).json({
-          ok: false,
-          error: data?.message || "Failed to send message",
-          details: data,
-        });
-      }
-
-      const created = Array.isArray(data) ? data[0] : data;
-      return res.status(201).json({
-        ok: true,
-        network: networkMode,
-        message: created,
+      await triggerNotification({
+        recipientUsername: peer,
+        actorUsername: me,
+        notifType: "message",
+        title: `💬 رسالة جديدة من @${me}`,
+        body: text.slice(0, 140),
+        targetTab: "messages",
+        referenceId: activeChatContext.productId || me
       });
-    }
 
-    return res.status(405).json({
-      ok: false,
-      error: "Method not allowed",
-    });
-  } catch (err) {
-    return res.status(500).json({
-      ok: false,
-      error: err.message || "Unexpected server error",
-    });
+      input.value = "";
+      await loadChatMessages();
+    } catch (err) {
+      alert(err.message || "Error sending message.");
+    } finally {
+      sendBtn.disabled = false;
+    }
   }
-}
