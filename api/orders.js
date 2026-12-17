@@ -1,242 +1,340 @@
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Authorization"
+  );
 
   if (req.method === "OPTIONS") {
     return res.status(200).end();
   }
 
-  const supabaseUrl = String(process.env.SUPABASE_URL || "")
-    .trim()
-    .replace(/\/+$/, "");
-  const supabaseKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
-
-  if (!supabaseUrl || !supabaseKey) {
-    return res.status(500).json({
+  if (req.method !== "GET") {
+    return res.status(405).json({
       ok: false,
-      error: "Missing SUPABASE_URL or Supabase API key in environment variables",
+      error: "Method not allowed. Use the secure payment and escrow endpoints."
     });
   }
 
-  const headers = {
-    apikey: supabaseKey,
-    Authorization: `Bearer ${supabaseKey}`,
-    "Content-Type": "application/json",
-    Prefer: "return=representation",
-  };
+  const network = String(process.env.PI_NETWORK || "").trim().toLowerCase();
 
-  const tableEndpoint = `${supabaseUrl}/rest/v1/escrow_orders`;
+  if (network !== "testnet") {
+    return res.status(403).json({
+      ok: false,
+      error: "This endpoint is restricted to Testnet."
+    });
+  }
 
-  function normalizeHandle(val) {
-    return String(val ?? "")
+  const supabaseUrl = String(process.env.SUPABASE_URL || "")
+    .trim()
+    .replace(/\/+$/, "");
+
+  const serviceKey = String(
+    process.env.SUPABASE_SERVICE_ROLE_KEY || ""
+  ).trim();
+
+  if (!supabaseUrl || !serviceKey) {
+    return res.status(500).json({
+      ok: false,
+      error: "Missing Supabase server configuration."
+    });
+  }
+
+  function normalizeHandle(value) {
+    return String(value || "")
       .trim()
       .replace(/^@+/, "")
       .toLowerCase();
   }
 
-  function normalizeNetwork(val) {
-    return String(val ?? process.env.PI_NETWORK ?? "testnet")
-      .trim()
-      .toLowerCase() === "mainnet"
-      ? "mainnet"
-      : "testnet";
+  function sendError(status, message, details) {
+    return res.status(status).json({
+      ok: false,
+      error: message,
+      ...(details ? { details } : {})
+    });
   }
 
-  async function sendWithColumnFallback(url, method, initialPayload) {
-    let payload = initialPayload ? { ...initialPayload } : null;
-    let lastResponse = null;
-    let lastData = null;
+  async function supabaseGet(table, filters = {}) {
+    const params = new URLSearchParams();
 
-    for (let attempt = 0; attempt < 15; attempt++) {
-      const options = { method, headers };
-      if (payload && method !== "GET" && method !== "DELETE") {
-        options.body = JSON.stringify(payload);
-      }
+    params.set("select", "*");
+    params.set("limit", "500");
 
-      lastResponse = await fetch(url, options);
-      lastData = await lastResponse.json().catch(() => ({}));
-
-      if (lastResponse.ok) {
-        return { response: lastResponse, data: lastData, payload };
-      }
-
-      const errMsg = String(lastData?.message || lastData?.details || lastData?.hint || "");
-      const match =
-        errMsg.match(/Could not find the '([^']+)' column/i) ||
-        errMsg.match(/column "([^"]+)" of relation "escrow_orders" does not exist/i) ||
-        errMsg.match(/column escrow_orders\.([a-zA-Z0-9_]+) does not exist/i);
-
-      if (match && match[1] && payload && Object.prototype.hasOwnProperty.call(payload, match[1])) {
-        delete payload[match[1]];
-        continue;
-      }
-
-      break;
+    for (const [key, value] of Object.entries(filters)) {
+      params.set(key, value);
     }
 
-    return { response: lastResponse, data: lastData, payload };
+    const url =
+      `${supabaseUrl}/rest/v1/${table}?${params.toString()}`;
+
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        Accept: "application/json"
+      }
+    });
+
+    const data = await response.json().catch(() => []);
+
+    if (!response.ok) {
+      const error = new Error(
+        data?.message || `Supabase ${table} request failed.`
+      );
+      error.status = response.status;
+      throw error;
+    }
+
+    return Array.isArray(data) ? data : [];
   }
 
   try {
-    // 1) جلب طلبات الضمان (GET)
-    if (req.method === "GET") {
-      const { buyer, seller, status, payment_id, network } = req.query;
-      const requestedNet = network ? normalizeNetwork(network) : "";
-      const params = new URLSearchParams();
+    // 1. تحديد نوع العرض المطلوب.
+    const wantsBuyer = req.query?.buyer !== undefined;
+    const wantsSeller = req.query?.seller !== undefined;
 
-      if (buyer) params.set("buyer_username", `eq.${normalizeHandle(buyer)}`);
-      if (seller) params.set("seller_username", `eq.${normalizeHandle(seller)}`);
-      if (status) params.set("status", `eq.${status}`);
-      if (payment_id) params.set("payment_id", `eq.${payment_id}`);
-      params.set("order", "created_at.desc");
-
-      const queryString = params.toString();
-      const url = queryString ? `${tableEndpoint}?${queryString}` : tableEndpoint;
-      const response = await fetch(url, { method: "GET", headers });
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        return res.status(response.status).json({
-          ok: false,
-          error: data.message || "Failed to fetch escrow_orders",
-          details: data,
-        });
-      }
-
-      let rows = Array.isArray(data) ? data : [];
-      if (requestedNet && rows.some((r) => r && r.network !== undefined && r.network !== null)) {
-        rows = rows.filter((r) => normalizeNetwork(r.network) === requestedNet);
-      }
-
-      return res.status(200).json({
-        ok: true,
-        network: requestedNet || "testnet",
-        orders: rows,
-      });
+    if (wantsBuyer === wantsSeller) {
+      return sendError(
+        400,
+        "Specify either buyer or seller view."
+      );
     }
 
-    // 2) إنشاء طلب ضمان جديد (POST)
-    if (req.method === "POST") {
-      const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+    // 2. التحقق من Pi Access Token.
+    const authorization = String(
+      req.headers?.authorization || ""
+    );
 
-      const productName = String(body.product_name || body.name || "").trim();
-      if (!productName) {
-        return res.status(400).json({
-          ok: false,
-          error: "product_name is required",
-        });
-      }
+    const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
 
-      const rawAmount =
-        body.amount_pi !== undefined && body.amount_pi !== null && body.amount_pi !== ""
-          ? Number(body.amount_pi)
-          : body.price_num !== undefined && body.price_num !== null && body.price_num !== ""
-          ? Number(body.price_num)
-          : 0;
-
-      const amountPi = Number.isFinite(rawAmount) && rawAmount >= 0 ? rawAmount : 0;
-      const qty =
-        body.quantity !== undefined && Number(body.quantity) > 0
-          ? Number(body.quantity)
-          : 1;
-
-      const commissionRate = 0.05;
-      const commissionPi = Number((amountPi * commissionRate).toFixed(6));
-      const sellerPayoutPi = Number((amountPi - commissionPi).toFixed(6));
-      const networkMode = normalizeNetwork(body.network || process.env.PI_NETWORK || "testnet");
-
-      const payload = {
-        product_id: body.product_id ?? null,
-        product_name: productName,
-        category: body.category ? String(body.category).trim() : null,
-        quantity: qty,
-        amount_pi: amountPi,
-        commission_pi: commissionPi,
-        seller_payout_pi: sellerPayoutPi,
-        buyer_username: normalizeHandle(body.buyer_username) || "guest",
-        seller_username: normalizeHandle(body.seller_username) || "aamergamil",
-        payment_id: body.payment_id ? String(body.payment_id).trim() : null,
-        txid: body.txid ? String(body.txid).trim() : null,
-        escrow_code: body.escrow_code ? String(body.escrow_code).trim() : null,
-        network: networkMode,
-        status: String(body.status || "pending_escrow").trim(),
-        notes: body.notes ? String(body.notes).trim() : null,
-      };
-
-      const { response, data } = await sendWithColumnFallback(tableEndpoint, "POST", payload);
-
-      if (!response || !response.ok) {
-        return res.status(response?.status || 500).json({
-          ok: false,
-          error: data?.message || "Failed to insert into escrow_orders",
-          details: data,
-        });
-      }
-
-      const created = Array.isArray(data) ? data[0] : data;
-      return res.status(201).json({
-        ok: true,
-        network: networkMode,
-        order: created,
-      });
+    if (!tokenMatch) {
+      return sendError(401, "Pi authentication is required.");
     }
 
-    // 3) تحديث حالة طلب الضمان (PATCH)
-    if (req.method === "PATCH") {
-      const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-      const id = body.id || req.query.id;
+    const accessToken = tokenMatch[1].trim();
 
-      if (!id) {
-        return res.status(400).json({
-          ok: false,
-          error: "Order id is required for update",
-        });
-      }
+    if (!accessToken) {
+      return sendError(401, "Invalid Pi access token.");
+    }
 
-      const allowedFields = [
-        "status",
-        "payment_id",
-        "txid",
-        "escrow_code",
-        "network",
-        "notes",
-      ];
-
-      const updatePayload = {};
-      for (const key of allowedFields) {
-        if (body[key] !== undefined) {
-          updatePayload[key] = key === "network" ? normalizeNetwork(body[key]) : body[key];
+    const meResponse = await fetch(
+      "https://api.minepi.com/v2/me",
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          Accept: "application/json"
         }
       }
+    );
 
-      const url = `${tableEndpoint}?id=eq.${encodeURIComponent(id)}`;
-      const { response, data } = await sendWithColumnFallback(url, "PATCH", updatePayload);
+    const me = await meResponse.json().catch(() => ({}));
 
-      if (!response || !response.ok) {
-        return res.status(response?.status || 500).json({
-          ok: false,
-          error: data?.message || "Failed to update escrow_orders",
-          details: data,
+    if (!meResponse.ok || !me.uid || !me.username) {
+      return sendError(401, "Pi authentication failed.");
+    }
+
+    const authenticatedUser = normalizeHandle(me.username);
+
+    if (!authenticatedUser) {
+      return sendError(401, "Invalid Pi username.");
+    }
+
+    // 3. التأكد من أن نوع العرض المطلوب يطابق المستخدم الموثق.
+    const requestedHandle = normalizeHandle(
+      wantsBuyer ? req.query.buyer : req.query.seller
+    );
+
+    if (
+      !requestedHandle ||
+      requestedHandle !== authenticatedUser
+    ) {
+      return sendError(
+        403,
+        "You cannot access another user's orders."
+      );
+    }
+
+    // 4. عرض طلبات المشتري: سجل رئيسي واحد مع عناصره.
+    if (wantsBuyer) {
+      const orders = await supabaseGet("escrow_orders", {
+        buyer_username: `eq.${authenticatedUser}`,
+        order: "created_at.desc"
+      });
+
+      if (!orders.length) {
+        return res.status(200).json({
+          ok: true,
+          view: "buyer",
+          orders: []
         });
       }
 
-      const updated = Array.isArray(data) ? data[0] : data;
+      const orderIds = orders.map((order) => order.id);
+
+      const items = await supabaseGet("escrow_order_items", {
+        escrow_order_id: `in.(${orderIds.join(",")})`,
+        order: "created_at.asc"
+      });
+
+      const itemsByOrder = new Map();
+
+      for (const item of items) {
+        const key = String(item.escrow_order_id);
+
+        if (!itemsByOrder.has(key)) {
+          itemsByOrder.set(key, []);
+        }
+
+        itemsByOrder.get(key).push(item);
+      }
+
+      const result = orders.map((order) => {
+        const orderItems = itemsByOrder.get(String(order.id)) || [];
+
+        const sellers = [
+          ...new Set(
+            orderItems
+              .map((item) => normalizeHandle(item.seller_username))
+              .filter(Boolean)
+          )
+        ];
+
+        const totalQuantity = orderItems.reduce(
+          (sum, item) => sum + Number(item.quantity || 0),
+          0
+        );
+
+        return {
+          ...order,
+
+          product_name:
+            orderItems.length === 1
+              ? orderItems[0].product_name
+              : orderItems.length > 1
+              ? `طلب متعدد المنتجات (${orderItems.length})`
+              : order.item_title || "Order",
+
+          quantity: totalQuantity || 1,
+
+          seller_username:
+            sellers.length === 1
+              ? sellers[0]
+              : sellers.length > 1
+              ? "multiple"
+              : order.seller_username || "",
+
+          amount_pi: Number(order.gross_amount || 0),
+
+          notes:
+            order.notes ||
+            order.metadata?.address ||
+            "",
+
+          items: orderItems
+        };
+      });
+
       return res.status(200).json({
         ok: true,
-        order: updated,
+        view: "buyer",
+        orders: result
       });
     }
 
-    return res.status(405).json({
-      ok: false,
-      error: "Method not allowed",
+    // 5. عرض عناصر التاجر فقط.
+    const sellerItems = await supabaseGet(
+      "escrow_order_items",
+      {
+        seller_username: `eq.${authenticatedUser}`,
+        order: "created_at.desc"
+      }
+    );
+
+    if (!sellerItems.length) {
+      return res.status(200).json({
+        ok: true,
+        view: "merchant",
+        orders: []
+      });
+    }
+
+    const parentIds = [
+      ...new Set(
+        sellerItems.map((item) => String(item.escrow_order_id))
+      )
+    ];
+
+    const parentOrders = await supabaseGet("escrow_orders", {
+      id: `in.(${parentIds.join(",")})`
     });
+
+    const parentMap = new Map(
+      parentOrders.map((order) => [
+        String(order.id),
+        order
+      ])
+    );
+
+    const merchantRows = sellerItems
+      .map((item) => {
+        const parent = parentMap.get(
+          String(item.escrow_order_id)
+        );
+
+        if (!parent) return null;
+
+        return {
+          ...parent,
+          ...item,
+
+          // الاحتفاظ بمعرف الطلب الرئيسي.
+          id: parent.id,
+          order_id: parent.id,
+          order_item_id: item.id,
+
+          // بيانات هذا التاجر وهذا المنتج فقط.
+          product_id: item.product_id,
+          product_name: item.product_name,
+          seller_username: item.seller_username,
+          quantity: item.quantity,
+
+          gross_amount: Number(item.gross_amount || 0),
+          amount_pi: Number(item.gross_amount || 0),
+
+          platform_fee: Number(item.platform_fee || 0),
+          seller_payout: Number(item.seller_payout || 0),
+
+          // بيانات الطلب الرئيسي.
+          payment_id: parent.payment_id,
+          txid: parent.txid,
+          status: parent.status,
+          created_at: parent.created_at,
+
+          notes:
+            parent.notes ||
+            parent.metadata?.address ||
+            ""
+        };
+      })
+      .filter(Boolean);
+
+    return res.status(200).json({
+      ok: true,
+      view: "merchant",
+      orders: merchantRows
+    });
+
   } catch (err) {
-    return res.status(500).json({
-      ok: false,
-      error: err.message || "Unexpected server error",
-    });
+    console.error("Secure orders API error:", err);
+
+    return sendError(
+      err.status || 500,
+      err.status ? err.message : "Failed to load orders."
+    );
   }
 }
