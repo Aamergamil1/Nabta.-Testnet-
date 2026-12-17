@@ -4,10 +4,7 @@ const PI_API_BASE = "https://api.minepi.com/v2";
 function setCors(res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader(
-    "Access-Control-Allow-Headers",
-    "Content-Type, Authorization"
-  );
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
 }
 
 async function readJson(response) {
@@ -15,7 +12,30 @@ async function readJson(response) {
   try {
     return text ? JSON.parse(text) : {};
   } catch {
-    return { raw: text };
+    return { raw: text.slice(0, 500) };
+  }
+}
+
+async function piFetch(url, options, stage) {
+  try {
+    const response = await fetch(url, options);
+    const data = await readJson(response);
+
+    if (!response.ok) {
+      console.error("Pi API failure:", {
+        stage,
+        status: response.status,
+        response: JSON.stringify(data).slice(0, 500)
+      });
+    }
+
+    return { response, data };
+  } catch (error) {
+    console.error("Pi network failure:", {
+      stage,
+      message: error?.message || "Unknown fetch error"
+    });
+    throw new Error(`PI_CONNECTION_FAILED_${stage}`);
   }
 }
 
@@ -33,6 +53,8 @@ export default async function handler(req, res) {
     });
   }
 
+  let stage = "configuration";
+
   try {
     const secretKey = String(process.env.PI_SECRET_KEY || "").trim();
     const configuredNetwork = String(
@@ -40,19 +62,24 @@ export default async function handler(req, res) {
     ).trim().toLowerCase();
 
     if (!secretKey) {
+      console.error("Pi approval: PI_SECRET_KEY is missing");
       return res.status(500).json({
         ok: false,
-        error: "PI_SECRET_KEY is missing"
+        error: "PI_SECRET_KEY is missing",
+        stage
       });
     }
 
-    // منع تشغيل هذا الملف إذا لم تكن بيئة الخادم محددة صراحةً كتست.
     if (configuredNetwork !== "testnet") {
+      console.error("Pi approval: PI_NETWORK is not testnet");
       return res.status(500).json({
         ok: false,
-        error: "Server is not configured for Testnet"
+        error: "Server is not configured for Testnet",
+        stage
       });
     }
+
+    stage = "request_validation";
 
     const authHeader = req.headers.authorization || "";
     const match = authHeader.match(/^Bearer\s+(.+)$/i);
@@ -91,45 +118,53 @@ export default async function handler(req, res) {
       });
     }
 
-    // 1. التحقق من هوية المستخدم من Pi مباشرة.
-    const meResponse = await fetch(`${PI_API_BASE}/me`, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${accessToken}`
-      }
-    });
+    stage = "pi_user_verification";
 
-    const me = await readJson(meResponse);
+    const meResult = await piFetch(
+      `${PI_API_BASE}/me`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${accessToken}`
+        }
+      },
+      stage
+    );
 
-    if (!meResponse.ok || !me.uid) {
+    const me = meResult.data;
+
+    if (!meResult.response.ok || !me.uid) {
       return res.status(401).json({
         ok: false,
         error: "Pi authentication failed"
       });
     }
 
-    // 2. جلب الدفعة من Pi باستخدام مفتاح الخادم.
-    const paymentResponse = await fetch(
+    stage = "pi_payment_lookup";
+
+    const paymentResult = await piFetch(
       `${PI_API_BASE}/payments/${encodeURIComponent(paymentId)}`,
       {
         method: "GET",
         headers: {
           Authorization: `Key ${secretKey}`
         }
-      }
+      },
+      stage
     );
 
-    const payment = await readJson(paymentResponse);
+    const payment = paymentResult.data;
 
-    if (!paymentResponse.ok) {
-      return res.status(paymentResponse.status).json({
+    if (!paymentResult.response.ok) {
+      return res.status(502).json({
         ok: false,
         error: "Could not verify Pi payment",
-        details: payment
+        piStatus: paymentResult.response.status
       });
     }
 
-    // 3. التأكد من أن الدفعة تخص المستخدم الذي تم التحقق منه.
+    stage = "payment_validation";
+
     if (String(payment.user_uid || "") !== String(me.uid)) {
       return res.status(403).json({
         ok: false,
@@ -137,13 +172,12 @@ export default async function handler(req, res) {
       });
     }
 
-    // 4. التأكد من أن الدفعة على Testnet.
-    const paymentNetwork = String(payment.network || "").toLowerCase();
-
-    if (!paymentNetwork.includes("test")) {
+    if (
+      String(payment.network || "").toLowerCase() !== "pi testnet"
+    ) {
       return res.status(403).json({
         ok: false,
-        error: "Payment is not on Testnet"
+        error: "Payment is not on Pi Testnet"
       });
     }
 
@@ -160,37 +194,38 @@ export default async function handler(req, res) {
       return res.status(200).json({
         ok: true,
         approved: true,
-        alreadyCompleted: true
+        alreadyCompleted: true,
+        paymentId
       });
     }
 
-    // 5. التعامل مع طلب الموافقة المكرر.
     if (status.developer_approved) {
       return res.status(200).json({
         ok: true,
         approved: true,
-        alreadyApproved: true
+        alreadyApproved: true,
+        paymentId
       });
     }
 
-    // 6. الموافقة من خادم Pi.
-    const approvalResponse = await fetch(
+    stage = "pi_approval";
+
+    const approvalResult = await piFetch(
       `${PI_API_BASE}/payments/${encodeURIComponent(paymentId)}/approve`,
       {
         method: "POST",
         headers: {
           Authorization: `Key ${secretKey}`
         }
-      }
+      },
+      stage
     );
 
-    const approval = await readJson(approvalResponse);
-
-    if (!approvalResponse.ok) {
-      return res.status(approvalResponse.status).json({
+    if (!approvalResult.response.ok) {
+      return res.status(502).json({
         ok: false,
         error: "Pi payment approval failed",
-        details: approval
+        piStatus: approvalResult.response.status
       });
     }
 
@@ -201,11 +236,15 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error("Pi approval error:", error);
+    console.error("Pi approval exception:", {
+      stage,
+      message: error?.message || "Unknown error"
+    });
 
-    return res.status(500).json({
+    return res.status(502).json({
       ok: false,
-      error: "Internal server error"
+      error: "Pi approval request failed",
+      stage
     });
   }
 }
