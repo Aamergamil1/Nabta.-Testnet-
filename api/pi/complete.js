@@ -1,258 +1,449 @@
-import crypto from "crypto";
+
+const PI_API = "https://api.minepi.com/v2";
+
+function sendError(res, status, error, extra = {}) {
+  return res.status(status).json({
+    success: false,
+    error,
+    ...extra,
+  });
+}
+
+async function readJson(response) {
+  return response.json().catch(() => ({}));
+}
+
+async function supabaseRpc(url, key, functionName, args) {
+  const response = await fetch(
+    `${url}/rest/v1/rpc/${functionName}`,
+    {
+      method: "POST",
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(args),
+    }
+  );
+
+  const data = await readJson(response);
+
+  if (!response.ok) {
+    const error = new Error(
+      data?.message || data?.details || data?.hint ||
+      `Supabase RPC ${functionName} failed (${response.status})`
+    );
+    error.status = response.status;
+    error.data = data;
+    throw error;
+  }
+
+  return data;
+}
+
+async function getPiPayment(paymentId, piSecretKey) {
+  const response = await fetch(
+    `${PI_API}/payments/${encodeURIComponent(paymentId)}`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Key ${piSecretKey}`,
+        "Content-Type": "application/json",
+      },
+    }
+  );
+
+  const data = await readJson(response);
+
+  if (!response.ok) {
+    const error = new Error("Could not retrieve payment from Pi");
+    error.status = response.status;
+    error.data = data;
+    throw error;
+  }
+
+  return data;
+}
+
+function extractOrderItems(metadata) {
+  if (!metadata || typeof metadata !== "object") {
+    throw new Error("Payment metadata is missing");
+  }
+
+  // سلة متعددة المنتجات
+  if (Array.isArray(metadata.items) && metadata.items.length > 0) {
+    return metadata.items.map((item) => ({
+      product_id: String(item.productId || item.product_id || "").trim(),
+      quantity: Number(item.quantity ?? item.qty),
+    }));
+  }
+
+  // شراء منتج واحد
+  if (metadata.productId) {
+    return [{
+      product_id: String(metadata.productId).trim(),
+      quantity: Number(metadata.qty),
+    }];
+  }
+
+  throw new Error("No valid products found in payment metadata");
+}
 
 export default async function handler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Authorization"
+  );
+
   if (req.method === "OPTIONS") {
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
     return res.status(200).end();
   }
 
   if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed. Use POST." });
+    return sendError(res, 405, "Method not allowed. Use POST.");
   }
 
   try {
-    const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-    const { paymentId, txid = "", orderData = {} } = body;
+    const body =
+      typeof req.body === "string"
+        ? JSON.parse(req.body)
+        : req.body || {};
 
-    if (!paymentId) {
-      return res.status(400).json({
-        success: false,
-        error: "paymentId is required"
-      });
+    const paymentId = String(body.paymentId || "").trim();
+    const suppliedTxid = String(body.txid || "").trim();
+
+    if (!paymentId || !suppliedTxid) {
+      return sendError(
+        res,
+        400,
+        "paymentId and txid are required"
+      );
+    }
+
+    // لا نقبل أي شبكة يحددها المتصفح.
+    if (
+      String(process.env.PI_NETWORK || "").trim().toLowerCase()
+      !== "testnet"
+    ) {
+      return sendError(
+        res,
+        500,
+        "This endpoint is configured for Testnet only"
+      );
     }
 
     const piSecretKey = process.env.PI_SECRET_KEY;
-    if (!piSecretKey) {
-      return res.status(500).json({
-        success: false,
-        error: "Missing PI_SECRET_KEY environment variable"
-      });
-    }
+    const supabaseUrl = String(
+      process.env.SUPABASE_URL || ""
+    ).trim().replace(/\/+$/, "");
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-    const supabaseUrl = String(process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
-    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-    const supabaseHeaders =
-      supabaseUrl && supabaseServiceKey
-        ? {
-            apikey: supabaseServiceKey,
-            Authorization: `Bearer ${supabaseServiceKey}`,
-            "Content-Type": "application/json",
-            Prefer: "return=representation"
-          }
-        : null;
-
-    const networkMode =
-      String(orderData.network || process.env.PI_NETWORK || "testnet")
-        .trim()
-        .toLowerCase() === "mainnet"
-        ? "mainnet"
-        : "testnet";
-
-    // 0. منع التكرار: فحص إن كان payment_id مسجلاً مسبقاً في Supabase
-    if (supabaseHeaders) {
-      const existingPaymentRes = await fetch(
-        `${supabaseUrl}/rest/v1/payments?payment_id=eq.${encodeURIComponent(paymentId)}&select=*`,
-        { method: "GET", headers: supabaseHeaders }
+    if (!piSecretKey || !supabaseUrl || !serviceKey) {
+      return sendError(
+        res,
+        500,
+        "Server environment configuration is incomplete"
       );
-      const existingPayments = await existingPaymentRes.json().catch(() => []);
+    }
 
-      if (Array.isArray(existingPayments) && existingPayments.length > 0) {
-        const existingEscrowRes = await fetch(
-          `${supabaseUrl}/rest/v1/escrow_orders?payment_id=eq.${encodeURIComponent(paymentId)}&select=*`,
-          { method: "GET", headers: supabaseHeaders }
-        );
-        const existingEscrow = await existingEscrowRes.json().catch(() => []);
+    // 1. التحقق من هوية المستخدم باستخدام Pi Access Token.
+    const authorization = String(
+      req.headers.authorization || ""
+    );
+    const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
 
-        return res.status(200).json({
-          success: true,
-          duplicate: true,
-          network: networkMode,
-          message: "Payment already processed and recorded",
-          payment: existingPayments[0],
-          escrow_order: Array.isArray(existingEscrow) ? existingEscrow[0] || null : null
-        });
+    if (!tokenMatch) {
+      return sendError(res, 401, "Pi access token is required");
+    }
+
+    const accessToken = tokenMatch[1].trim();
+
+    const meResponse = await fetch(`${PI_API}/me`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+
+    const me = await readJson(meResponse);
+
+    if (!meResponse.ok || !me.uid || !me.username) {
+      return sendError(res, 401, "Pi user authentication failed");
+    }
+
+    // 2. جلب الدفع من Pi، وعدم الاعتماد على بيانات الدفع المرسلة من المتصفح.
+    let piPayment = await getPiPayment(paymentId, piSecretKey);
+
+    if (
+      piPayment.identifier &&
+      piPayment.identifier !== paymentId
+    ) {
+      return sendError(res, 400, "Payment identifier mismatch");
+    }
+
+    if (piPayment.user_uid !== me.uid) {
+      return sendError(
+        res,
+        403,
+        "Payment does not belong to the authenticated Pi user"
+      );
+    }
+
+    if (piPayment.network !== "Pi Testnet") {
+      return sendError(res, 400, "Payment is not on Pi Testnet");
+    }
+
+    if (
+      piPayment.status?.cancelled ||
+      piPayment.status?.user_cancelled
+    ) {
+      return sendError(res, 400, "Payment was cancelled");
+    }
+
+    if (!piPayment.status?.developer_approved) {
+      return sendError(res, 409, "Payment has not been approved");
+    }
+
+    const piTxid = String(
+      piPayment.transaction?.txid || ""
+    ).trim();
+
+    if (!piTxid || piTxid !== suppliedTxid) {
+      return sendError(
+        res,
+        400,
+        "Transaction ID does not match Pi payment"
+      );
+    }
+
+    const grossAmount = Number(piPayment.amount);
+
+    if (!Number.isFinite(grossAmount) || grossAmount <= 0) {
+      return sendError(res, 400, "Invalid Pi payment amount");
+    }
+
+    // 3. استخراج المنتجات من metadata التي أعادتها Pi.
+    // لا نستخدم metadata المرسلة مباشرة في طلب complete.
+    const orderItems = extractOrderItems(piPayment.metadata);
+
+    for (const item of orderItems) {
+      if (
+        !item.product_id ||
+        !Number.isInteger(item.quantity) ||
+        item.quantity <= 0
+      ) {
+        return sendError(res, 400, "Invalid product or quantity");
       }
     }
 
-    // 1. إتمام الدفع رسمياً عبر خوادم Pi Platform API
-    const piCompleteRes = await fetch(
-      `https://api.minepi.com/v2/payments/${encodeURIComponent(paymentId)}/complete`,
+    const feeRateValue = Number(
+      process.env.ESCROW_FEE_RATE ?? "0.05"
+    );
+
+    const feeRate =
+      Number.isFinite(feeRateValue) &&
+      feeRateValue >= 0 &&
+      feeRateValue < 1
+        ? feeRateValue
+        : 0.05;
+
+    // 4. إنشاء الحجز الذري في Supabase.
+    // هذه الدالة تتحقق من الأسعار والمخزون من قاعدة البيانات.
+    const prepared = await supabaseRpc(
+      supabaseUrl,
+      serviceKey,
+      "prepare_nabta_escrow",
       {
-        method: "POST",
-        headers: {
-          Authorization: `Key ${piSecretKey}`,
-          "Content-Type": "application/json"
+        p_payment_id: paymentId,
+        p_txid: piTxid,
+        p_buyer_username: me.username,
+        p_pi_amount: grossAmount,
+        p_fee_rate: feeRate,
+        p_items: orderItems,
+        p_metadata: {
+          pi_network: "Pi Testnet",
+          pi_uid: me.uid,
+          pi_payment_id: paymentId,
         },
-        body: JSON.stringify(txid ? { txid } : {})
       }
     );
 
-    const piPayment = await piCompleteRes.json().catch(() => ({}));
-
-    if (!piCompleteRes.ok) {
-      return res.status(piCompleteRes.status).json({
-        success: false,
-        network: networkMode,
-        error: "Failed to complete payment with Pi API",
-        details: piPayment
-      });
+    if (!prepared?.ok || !prepared.order_id) {
+      return sendError(
+        res,
+        500,
+        "Supabase did not confirm escrow preparation"
+      );
     }
 
-    // 2. حساب المبالغ والعمولة
-    const grossAmount = Number(
-      piPayment.amount ?? orderData.amount ?? orderData.total_amount ?? 0
-    );
-    const feeRate = Number(process.env.ESCROW_FEE_RATE ?? "0.05");
-    const safeFeeRate = Number.isFinite(feeRate) && feeRate >= 0 && feeRate < 1 ? feeRate : 0.05;
-    const platformFee = Number((grossAmount * safeFeeRate).toFixed(7));
-    const sellerNetAmount = Number((grossAmount - platformFee).toFixed(7));
-
-    const buyerUsername =
-      orderData.buyer_username ||
-      piPayment.user?.username ||
-      "unknown_buyer";
-
-    const sellerUsername =
-      orderData.seller_username ||
-      orderData.merchant_username ||
-      "unknown_seller";
-
-    const resolvedTxid = txid || piPayment.transaction?.txid || "";
-
-    // توليد رمز QR تلقائياً إذا لم يُمرّر
-    const generatedQrCode =
-      orderData.qr_code ||
-      `NABTA-QR-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
-
-    let paymentDbData = null;
-    let escrowDbData = null;
-    const dbWarnings = [];
-
-    // 3. تسجيل الدفعة وطلب الضمان وتحديث رصيد الضمان للتاجر
-    if (supabaseHeaders) {
-      const paymentPayload = {
-        payment_id: paymentId,
-        txid: resolvedTxid,
-        buyer_username: buyerUsername,
-        seller_username: sellerUsername,
-        amount: grossAmount,
-        fee_rate: safeFeeRate,
-        platform_fee: platformFee,
-        seller_net_amount: sellerNetAmount,
-        network: networkMode,
-        status: "completed_in_escrow",
-        raw_pi_data: piPayment
-      };
-
-      const paymentDbRes = await fetch(`${supabaseUrl}/rest/v1/payments`, {
-        method: "POST",
-        headers: supabaseHeaders,
-        body: JSON.stringify(paymentPayload)
-      });
-
-      const paymentDbText = await paymentDbRes.text();
-      try {
-        paymentDbData = paymentDbText ? JSON.parse(paymentDbText) : null;
-      } catch {
-        paymentDbData = paymentDbText;
-      }
-
-      if (!paymentDbRes.ok) {
-        console.warn("Supabase payments insert warning:", paymentDbData);
-        dbWarnings.push({ table: "payments", details: paymentDbData });
-      }
-
-      const escrowPayload = {
-        payment_id: paymentId,
-        txid: resolvedTxid,
-        buyer_username: buyerUsername,
-        seller_username: sellerUsername,
-        gross_amount: grossAmount,
-        fee_rate: safeFeeRate,
-        platform_fee: platformFee,
-        seller_amount: sellerNetAmount,
-        network: networkMode,
-        status: "held_in_escrow",
-        item_title: orderData.item_title || orderData.title || null,
-        item_id: orderData.item_id || null,
-        qr_code: generatedQrCode,
-        metadata: orderData.metadata || null
-      };
-
-      const escrowDbRes = await fetch(`${supabaseUrl}/rest/v1/escrow_orders`, {
-        method: "POST",
-        headers: supabaseHeaders,
-        body: JSON.stringify(escrowPayload)
-      });
-
-      const escrowDbText = await escrowDbRes.text();
-      try {
-        escrowDbData = escrowDbText ? JSON.parse(escrowDbText) : null;
-      } catch {
-        escrowDbData = escrowDbText;
-      }
-
-      if (!escrowDbRes.ok) {
-        console.warn("Supabase escrow_orders insert warning:", escrowDbData);
-        dbWarnings.push({ table: "escrow_orders", details: escrowDbData });
-      }
-
-      // تحديث escrow_balance للتاجر إذا كان معروفاً
-      if (sellerUsername && sellerUsername !== "unknown_seller") {
-        const merchantRes = await fetch(
-          `${supabaseUrl}/rest/v1/merchants?pi_username=eq.${encodeURIComponent(sellerUsername)}&select=*`,
-          { method: "GET", headers: supabaseHeaders }
-        );
-        const merchants = await merchantRes.json().catch(() => []);
-
-        if (Array.isArray(merchants) && merchants.length > 0) {
-          const currentEscrow = Number(merchants[0].escrow_balance || 0);
-          const nextEscrow = Number((currentEscrow + sellerNetAmount).toFixed(7));
-
-          await fetch(
-            `${supabaseUrl}/rest/v1/merchants?pi_username=eq.${encodeURIComponent(sellerUsername)}`,
-            {
-              method: "PATCH",
-              headers: supabaseHeaders,
-              body: JSON.stringify({
-                escrow_balance: nextEscrow,
-                updated_at: new Date().toISOString()
-              })
-            }
-          );
+    // 5. إتمام الدفع عبر Pi.
+    // إذا كان Pi قد أكمله سابقاً، لا نكرر طلب الإتمام.
+    if (!piPayment.status?.developer_completed) {
+      const completeResponse = await fetch(
+        `${PI_API}/payments/${encodeURIComponent(paymentId)}/complete`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Key ${piSecretKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ txid: piTxid }),
         }
+      );
+
+      const completeData = await readJson(completeResponse);
+
+      if (!completeResponse.ok) {
+        console.error(
+          "Pi completion response:",
+          completeResponse.status,
+          completeData
+        );
+
+        return sendError(
+          res,
+          409,
+          "Escrow is reserved, but Pi completion is not confirmed. Do not retry payment.",
+          {
+            paymentId,
+            order_id: prepared.order_id,
+            escrow_status: "PENDING_COMPLETION",
+            reconciliation_required: true,
+          }
+        );
       }
-    } else {
-      dbWarnings.push({
-        table: "supabase",
-        details: "Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY"
-      });
+    }
+
+    // 6. إعادة قراءة حالة الدفع من Pi بعد الإتمام.
+    piPayment = await getPiPayment(paymentId, piSecretKey);
+
+    const finalTxid = String(
+      piPayment.transaction?.txid || ""
+    ).trim();
+
+    if (
+      piPayment.user_uid !== me.uid ||
+      piPayment.network !== "Pi Testnet" ||
+      finalTxid !== piTxid ||
+      !piPayment.status?.developer_completed ||
+      !(
+        piPayment.status?.transaction_verified === true ||
+        piPayment.transaction?.verified === true
+      )
+    ) {
+      return sendError(
+        res,
+        409,
+        "Pi payment completion or transaction verification is not confirmed",
+        {
+          paymentId,
+          order_id: prepared.order_id,
+          escrow_status: "PENDING_COMPLETION",
+          reconciliation_required: true,
+        }
+      );
+    }
+
+    // 7. تثبيت الضمان في معاملة Supabase ذرية.
+    const finalized = await supabaseRpc(
+      supabaseUrl,
+      serviceKey,
+      "finalize_nabta_escrow",
+      {
+        p_payment_id: paymentId,
+        p_txid: piTxid,
+      }
+    );
+
+    if (!finalized?.ok || finalized.status !== "HELD") {
+      return sendError(
+        res,
+        500,
+        "Pi payment completed, but escrow finalization needs reconciliation",
+        {
+          paymentId,
+          order_id: prepared.order_id,
+          reconciliation_required: true,
+        }
+      );
+    }
+
+    // 8. إرجاع بيانات مؤكدة للواجهة.
+    const orderResponse = await fetch(
+      `${supabaseUrl}/rest/v1/escrow_orders?id=eq.${encodeURIComponent(prepared.order_id)}&select=*`,
+      {
+        method: "GET",
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+        },
+      }
+    );
+
+    const orderRows = await readJson(orderResponse);
+    const order = Array.isArray(orderRows) ? orderRows[0] : null;
+
+    const itemsResponse = await fetch(
+      `${supabaseUrl}/rest/v1/escrow_order_items?escrow_order_id=eq.${encodeURIComponent(prepared.order_id)}&select=*`,
+      {
+        method: "GET",
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+        },
+      }
+    );
+
+    const orderItemsRows = await readJson(itemsResponse);
+
+    if (!orderResponse.ok || !itemsResponse.ok || !order) {
+      return sendError(
+        res,
+        500,
+        "Escrow was finalized, but order details could not be loaded",
+        {
+          paymentId,
+          order_id: prepared.order_id,
+          escrow_status: "HELD",
+        }
+      );
     }
 
     return res.status(200).json({
       success: true,
-      network: networkMode,
-      message: "Payment completed with Pi API",
-      qr_code: generatedQrCode,
-      payment: Array.isArray(paymentDbData) ? paymentDbData[0] : paymentDbData,
-      escrow_order: Array.isArray(escrowDbData) ? escrowDbData[0] : escrowDbData,
+      ok: true,
+      duplicate: Boolean(prepared.duplicate || finalized.duplicate),
+      network: "testnet",
+      paymentId,
+      txid: piTxid,
+      order,
+      escrow_order: order,
+      items: Array.isArray(orderItemsRows) ? orderItemsRows : [],
+      order_code: order.id,
+      escrow_code: order.qr_code,
+      qr_code: order.qr_code,
       breakdown: {
-        gross_amount: grossAmount,
-        fee_rate: safeFeeRate,
-        platform_fee: platformFee,
-        seller_net_amount: sellerNetAmount
+        gross_amount: order.gross_amount,
+        platform_fee: order.platform_fee,
+        seller_payout: order.seller_payout,
+        fee_rate: order.fee_rate,
       },
-      db_warnings: dbWarnings
     });
+
   } catch (err) {
-    console.error("Error in /api/pi/complete:", err);
-    return res.status(500).json({
-      success: false,
-      error: "Internal server error in complete endpoint",
-      details: err?.message || String(err)
+    console.error("Error in /api/pi/complete:", {
+      message: err?.message || String(err),
+      status: err?.status || null,
+      data: err?.data || null,
     });
+
+    return sendError(
+      res,
+      err?.status || 500,
+      err?.message || "Internal server error in complete endpoint"
+    );
   }
 }
