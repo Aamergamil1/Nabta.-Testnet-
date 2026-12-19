@@ -2,6 +2,7 @@
 // المجلد api/_lib لا يُنشَر كنقطة نهاية في Vercel (البادئة _).
 
 export const PI_API = "https://api.minepi.com/v2";
+export const DEFAULT_PI_NETWORK = "testnet";
 const HANDLE_RE = /^[a-z0-9_.-]{1,50}$/;
 const TOKEN_TTL_MS = 5 * 60 * 1000;
 const tokenCache = new Map();
@@ -10,10 +11,16 @@ export const normalizeHandle = (v) => String(v ?? "").trim().replace(/^@+/, "").
 export const isValidHandle = (h) => HANDLE_RE.test(h);
 export const isSafeId = (v) => /^[A-Za-z0-9_.:-]{1,80}$/.test(String(v ?? ""));
 export const round8 = (n) => Number(Number(n).toFixed(8));
-export const RELEASED_STATUSES = ["released", "released_to_seller", "delivered", "completed"];
 export function feeRate() {
   const r = Number(process.env.PLATFORM_FEE_RATE);
   return Number.isFinite(r) && r >= 0 && r < 0.5 ? r : 0.05;
+}
+
+export function normalizeNetwork(val) {
+  const s = String(val ?? "").trim().toLowerCase();
+  if (s === "mainnet" || s === "testnet") return s;
+  const envNet = String(process.env.PI_NETWORK || "").trim().toLowerCase();
+  return envNet === "mainnet" ? "mainnet" : DEFAULT_PI_NETWORK;
 }
 
 // CORS: نفس النطاق لا يحتاجه. أضف نطاقات إضافية في ALLOWED_ORIGINS (مفصولة بفاصلة).
@@ -24,7 +31,7 @@ export function handleCors(req, res) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Pi-Network");
   }
   if (req.method === "OPTIONS") { res.status(204).end(); return true; }
   return false;
@@ -71,9 +78,19 @@ export async function writeWithOptional(path, method, payload, optional) {
 }
 
 // ---------- Pi ----------
-export async function piServer(path, { method = "GET", body } = {}) {
-  const key = String(process.env.PI_SECRET_KEY || process.env.PI_MAINNET_API_KEY || "").replace(/[^\x20-\x7E]/g, "").trim();
-  if (!key) return { ok: false, status: 500, data: { error: "PI_SECRET_KEY is not configured" } };
+function getPiApiKey(network) {
+  const net = normalizeNetwork(network);
+  const clean = (v) => String(v || "").replace(/[^\x20-\x7E]/g, "").trim();
+  if (net === "mainnet") {
+    return clean(process.env.PI_MAINNET_API_KEY || process.env.PI_SECRET_KEY);
+  }
+  return clean(process.env.PI_TESTNET_API_KEY || process.env.PI_SANDBOX_API_KEY || process.env.PI_SECRET_KEY);
+}
+
+export async function piServer(path, { method = "GET", body, network } = {}) {
+  const net = normalizeNetwork(network);
+  const key = getPiApiKey(net);
+  if (!key) return { ok: false, status: 500, data: { error: `Pi API key is not configured for ${net}` } };
   const r = await fetch(`${PI_API}${path}`, {
     method,
     headers: { Authorization: `Key ${key}`, "Content-Type": "application/json" },
@@ -178,21 +195,4 @@ export async function validateCheckout(payment, buyer) {
     return fail(400, `المبلغ المدفوع (${amount}) لا يطابق سعر المنتجات (${total}).`);
   }
   return { ok: true, lines, total, amount, address: String(payment.metadata?.address || "").slice(0, 300) };
-}
-
-
-// الرصيد المتاح للسحب = صافي الطلبات المحرَّرة − طلبات السحب غير المرفوضة (يمكن استثناء طلب بعينه).
-export async function availableFor(username, excludeWithdrawalId = null) {
-  const u = encodeURIComponent(String(username).replace(/_/g, "\\_"));
-  const [orders, wds] = await Promise.all([
-    sb(`escrow_orders?seller_username=ilike.${u}&status=in.(${RELEASED_STATUSES.join(",")})&select=gross_amount,seller_payout`),
-    sb(`withdrawals?merchant_username=ilike.${u}&select=id,amount_pi,status`)
-  ]);
-  if (!orders.ok || !Array.isArray(orders.data) || !wds.ok || !Array.isArray(wds.data)) return null;
-  const earned = orders.data.reduce((t, o) => t + Number(o.seller_payout ?? Number(o.gross_amount || 0) * (1 - feeRate())), 0);
-  const used = wds.data
-    .filter((w) => !["rejected", "cancelled"].includes(String(w.status || "").toLowerCase()))
-    .filter((w) => excludeWithdrawalId === null || String(w.id) !== String(excludeWithdrawalId))
-    .reduce((t, w) => t + Number(w.amount_pi || 0), 0);
-  return round8(earned - used);
 }
