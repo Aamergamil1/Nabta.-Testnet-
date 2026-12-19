@@ -1,8 +1,11 @@
 import crypto from "node:crypto";
-import { handleCors, readJson, requireUser, piServer, validateCheckout, sb, writeWithOptional, feeRate, round8, isSafeId } from "../_lib/common.js";
+import { handleCors, readJson, requireUser, isAdminUser, sb, writeWithOptional, isValidHandle, isSafeId, normalizeHandle } from "./_lib/common.js";
 
-// POST /api/pi/complete — يكمل الدفعة ثم يسجّل الطلبات (صف لكل منتج) كل ذلك من الخادم.
-const OPTIONAL_COLS = ["pi_payment_id", "txid", "item_id", "item_title", "product_name", "quantity", "notes", "fee_rate", "platform_fee", "seller_payout", "amount_pi", "dispute_status"];
+// GET   /api/orders        — طلبات المستخدم (أو الكل للمدير). رمز QR يظهر للمشتري فقط.
+// PATCH /api/orders        — إجراءات محدّدة فقط: confirm_receipt | mark_delivered | release_with_qr | open_dispute
+// الإنشاء يتم حصراً عبر /api/pi/complete بعد دفعة Pi مُتحقَّق منها.
+
+const LIVE = ["held_in_escrow", "escrow_hold", "pending_escrow", "paid_escrow", "awaiting_confirmation"];
 const DEFAULT_NETWORK = "testnet";
 
 function normalizeNetwork(val) {
@@ -11,127 +14,131 @@ function normalizeNetwork(val) {
   return DEFAULT_NETWORK;
 }
 
-function resolveNetwork(req, body, payment) {
-  const headerNet = req?.headers?.["x-pi-network"];
-  return normalizeNetwork(body?.network || body?.metadata?.network || headerNet || payment?.network || DEFAULT_NETWORK);
-}
-
-function buyerView(rows) {
-  const orders = Array.isArray(rows) ? rows : [];
-  const first = orders[0] || null;
-  return {
-    orders,
-    order: first,
-    order_code: first?.order_code || null,
-    escrow_code: first?.escrow_code || null,
-    qr_token: first?.qr_token || null,
-    qr_payload: first ? JSON.stringify({ escrow_code: first.escrow_code, order_code: first.order_code, qr_token: first.qr_token }) : null
-  };
-}
-
-async function completeAtPi(payment, paymentId, txid) {
-  if (payment.status?.developer_completed) return { ok: true };
-  return piServer(`/payments/${encodeURIComponent(paymentId)}/complete`, { method: "POST", body: { txid } });
-}
-
-async function promote(paymentId) {
-  return writeWithOptional(
-    `escrow_orders?payment_id=eq.${encodeURIComponent(paymentId)}&status=eq.pending_payment`,
-    "PATCH", { status: "held_in_escrow", updated_at: new Date().toISOString() }, ["updated_at"]
+function resolveNetwork(req, body, order) {
+  return normalizeNetwork(
+    body?.network ||
+    req?.query?.network ||
+    req?.headers?.["x-pi-network"] ||
+    order?.metadata?.network ||
+    DEFAULT_NETWORK
   );
+}
+
+function sanitize(row, caller, admin) {
+  const o = { ...row };
+  const isBuyer = normalizeHandle(o.buyer_username) === caller.username;
+  if (!isBuyer && !admin) {
+    delete o.qr_token;
+    if (o.metadata && typeof o.metadata === "object") {
+      o.metadata = { ...o.metadata };
+      delete o.metadata.qr_token;
+    }
+  }
+  if (admin && !isBuyer) delete o.qr_token;
+  return o;
+}
+
+function safeEqual(a, b) {
+  const x = Buffer.from(String(a)); const y = Buffer.from(String(b));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 
 export default async function handler(req, res) {
   if (handleCors(req, res)) return;
-  if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Method Not Allowed" });
 
   try {
     const caller = await requireUser(req, res);
     if (!caller) return;
 
-    const body = await readJson(req);
-    const paymentId = String(body.paymentId || body.payment_id || "").trim();
-    const txid = String(body.txid || "").trim();
-    if (!isSafeId(paymentId) || !/^[A-Za-z0-9_-]{8,200}$/.test(txid)) {
-      return res.status(400).json({ ok: false, error: "paymentId أو txid غير صالح." });
-    }
-
-    const pay = await piServer(`/payments/${encodeURIComponent(paymentId)}`);
-    if (!pay.ok) return res.status(502).json({ ok: false, error: "تعذر قراءة الدفعة من Pi.", detail: pay.data });
-    const payment = pay.data;
-    const network = resolveNetwork(req, body, payment);
-
-    if (payment.user_uid && payment.user_uid !== caller.uid) {
-      return res.status(403).json({ ok: false, error: "هذه الدفعة لا تخص حسابك." });
-    }
-    if (!payment.status?.developer_approved) {
-      return res.status(409).json({ ok: false, error: "الدفعة لم تُعتمد من الخادم بعد." });
-    }
-
-    // استدعاء مكرر: لا نُنشئ طلبات جديدة، نُكمل ما تبقى فقط.
-    const existing = await sb(`escrow_orders?payment_id=eq.${encodeURIComponent(paymentId)}&select=*&order=created_at.asc`);
-    if (existing.ok && Array.isArray(existing.data) && existing.data.length) {
-      if (existing.data[0].buyer_username !== caller.username) {
-        return res.status(403).json({ ok: false, error: "هذه الدفعة لا تخص حسابك." });
+    if (req.method === "GET") {
+      const q = req.query || {};
+      const network = resolveNetwork(req, null, null);
+      const admin = await isAdminUser(caller.username);
+      const buyer = q.buyer ? normalizeHandle(q.buyer) : "";
+      const seller = q.seller ? normalizeHandle(q.seller) : "";
+      if ((buyer && !isValidHandle(buyer)) || (seller && !isValidHandle(seller))) {
+        return res.status(400).json({ ok: false, error: "اسم مستخدم غير صالح." });
       }
-      const done = await completeAtPi(payment, paymentId, txid);
-      if (!done.ok) return res.status(done.status || 502).json({ ok: false, error: "تعذر إكمال الدفعة عند Pi.", detail: done.data });
-      await promote(paymentId);
-      const fresh = await sb(`escrow_orders?payment_id=eq.${encodeURIComponent(paymentId)}&select=*&order=created_at.asc`);
-      return res.status(200).json({ ok: true, completed: true, paymentId, txid, network, repeated: true, ...buyerView(fresh.data) });
+      if (!admin && ((buyer && buyer !== caller.username) || (seller && seller !== caller.username))) {
+        return res.status(403).json({ ok: false, error: "لا يمكنك عرض طلبات مستخدم آخر." });
+      }
+
+      const params = new URLSearchParams();
+      if (buyer) params.set("buyer_username", `eq.${buyer}`);
+      if (seller) params.set("seller_username", `eq.${seller}`);
+      if (!buyer && !seller && !admin) {
+        params.set("or", `(buyer_username.eq.${caller.username},seller_username.eq.${caller.username})`);
+      }
+      for (const key of ["status", "payment_id", "escrow_code", "order_code"]) {
+        if (q[key]) {
+          if (!isSafeId(q[key])) return res.status(400).json({ ok: false, error: `قيمة ${key} غير صالحة.` });
+          params.set(key, `eq.${q[key]}`);
+        }
+      }
+      if (!q.status && !admin) params.set("status", "neq.pending_payment");
+      params.set("order", "created_at.desc");
+      params.set("limit", "500");
+
+      const r = await sb(`escrow_orders?${params.toString()}`);
+      if (!r.ok) return res.status(r.status).json({ ok: false, error: r.data?.message || "تعذر جلب الطلبات." });
+      return res.status(200).json({ ok: true, network, orders: (Array.isArray(r.data) ? r.data : []).map((o) => sanitize(o, caller, admin)) });
     }
 
-    const check = await validateCheckout(payment, caller.username);
-    if (!check.ok) {
-      console.error("complete: validation failed after approval", paymentId, check.error);
-      return res.status(409).json({ ok: false, error: check.error, needs_review: true });
+    if (req.method === "PATCH") {
+      const body = await readJson(req);
+      const id = String(body.id || req.query?.id || "").trim();
+      const action = String(body.action || "").trim();
+      if (!isSafeId(id)) return res.status(400).json({ ok: false, error: "معرّف الطلب مطلوب." });
+
+      const cur = await sb(`escrow_orders?id=eq.${encodeURIComponent(id)}&select=*&limit=1`);
+      const order = Array.isArray(cur.data) ? cur.data[0] : null;
+      if (!order) return res.status(404).json({ ok: false, error: "الطلب غير موجود." });
+
+      const network = resolveNetwork(req, body, order);
+      const isBuyer = normalizeHandle(order.buyer_username) === caller.username;
+      const isSeller = normalizeHandle(order.seller_username) === caller.username;
+      if (!isBuyer && !isSeller) return res.status(403).json({ ok: false, error: "هذا الطلب لا يخصك." });
+
+      const now = new Date().toISOString();
+      const meta = order.metadata && typeof order.metadata === "object" ? order.metadata : {};
+      let patch = null;
+      let allowedFrom = LIVE;
+
+      if (action === "confirm_receipt") {
+        if (!isBuyer) return res.status(403).json({ ok: false, error: "تأكيد الاستلام للمشتري فقط." });
+        patch = { status: "released", released_at: now };
+      } else if (action === "mark_delivered") {
+        if (!isSeller) return res.status(403).json({ ok: false, error: "تأكيد التسليم للبائع فقط." });
+        allowedFrom = ["held_in_escrow", "escrow_hold", "pending_escrow", "paid_escrow"];
+        patch = { status: "awaiting_confirmation", metadata: { ...meta, delivered_at: now, network } };
+      } else if (action === "release_with_qr") {
+        if (!isSeller) return res.status(403).json({ ok: false, error: "المسح بالرمز للبائع فقط." });
+        if (order.qr_used === true || !order.qr_token || !safeEqual(order.qr_token, body.qr_token || "")) {
+          return res.status(403).json({ ok: false, error: "رمز QR غير صحيح أو مستخدم." });
+        }
+        patch = { status: "released", released_at: now, qr_used: true };
+      } else if (action === "open_dispute") {
+        const reason = String(body.reason || "").trim().slice(0, 500);
+        if (!reason) return res.status(400).json({ ok: false, error: "سبب النزاع مطلوب." });
+        patch = { status: "disputed", dispute_status: "open", metadata: { ...meta, dispute_reason: reason, disputed_by: caller.username, disputed_at: now, network } };
+      } else {
+        return res.status(400).json({ ok: false, error: "إجراء غير مدعوم." });
+      }
+
+      // الشرط على الحالة داخل الاستعلام يمنع التحرير المزدوج وسباق الطلبات.
+      const r = await writeWithOptional(
+        `escrow_orders?id=eq.${encodeURIComponent(id)}&status=in.(${allowedFrom.join(",")})`,
+        "PATCH", { ...patch, updated_at: now }, ["updated_at", "released_at", "dispute_status", "qr_used"]
+      );
+      if (!r.ok) return res.status(r.status).json({ ok: false, error: r.data?.message || "تعذر تحديث الطلب." });
+      if (!Array.isArray(r.data) || !r.data.length) {
+        return res.status(409).json({ ok: false, error: "حالة الطلب الحالية لا تسمح بهذا الإجراء." });
+      }
+      return res.status(200).json({ ok: true, network, order: sanitize(r.data[0], caller, false) });
     }
 
-    // 1) نحفظ الطلبات بحالة pending_payment  2) نُكمل عند Pi  3) نرفع الحالة إلى held_in_escrow
-    const rate = feeRate();
-    const stamp = Date.now().toString(36).toUpperCase();
-    const rows = check.lines.map((l, i) => {
-      const suffix = `${crypto.randomBytes(2).toString("hex").toUpperCase()}${i}`;
-      const fee = round8(l.lineTotal * rate);
-      return {
-        payment_id: paymentId,
-        pi_payment_id: paymentId,
-        txid,
-        item_id: l.product.id,
-        item_title: String(l.product.name || "").slice(0, 200),
-        product_name: String(l.product.name || "").slice(0, 200),
-        buyer_username: caller.username,
-        seller_username: l.seller,
-        quantity: l.qty,
-        notes: check.address,
-        gross_amount: l.lineTotal,
-        amount_pi: l.lineTotal,
-        fee_rate: rate,
-        platform_fee: fee,
-        seller_payout: round8(l.lineTotal - fee),
-        escrow_code: `ESC-${stamp}-${suffix}`,
-        order_code: `ORD-${stamp}-${suffix}`,
-        qr_token: crypto.randomUUID(),
-        qr_used: false,
-        status: "pending_payment",
-        dispute_status: "none",
-        metadata: { product_id: String(l.product.id), quantity: l.qty, unit_price: l.unit, address: check.address, network }
-      };
-    });
-
-    const ins = await writeWithOptional("escrow_orders", "POST", rows, OPTIONAL_COLS);
-    if (!ins.ok) {
-      console.error("complete: insert failed", ins.data);
-      return res.status(500).json({ ok: false, error: "تعذر حفظ الطلب؛ لم يُكمَل الدفع.", detail: ins.data?.message });
-    }
-
-    const done = await completeAtPi(payment, paymentId, txid);
-    if (!done.ok) return res.status(done.status || 502).json({ ok: false, error: "تعذر إكمال الدفعة عند Pi.", detail: done.data });
-
-    const up = await promote(paymentId);
-    const saved = Array.isArray(up.data) && up.data.length ? up.data : ins.data;
-    return res.status(200).json({ ok: true, completed: true, paymentId, txid, network, warnings: ins.warnings, ...buyerView(saved) });
+    return res.status(405).json({ ok: false, error: "Method not allowed. الطلبات تُنشأ تلقائياً بعد الدفع." });
   } catch (err) {
-    return res.status(500).json({ ok: false, error: err?.message || "Unexpected error in /api/pi/complete" });
+    return res.status(500).json({ ok: false, error: err?.message || "Unexpected server error" });
   }
 }
