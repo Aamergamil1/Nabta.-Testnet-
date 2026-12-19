@@ -1,340 +1,137 @@
+import crypto from "node:crypto";
+import { handleCors, readJson, requireUser, piServer, validateCheckout, sb, writeWithOptional, feeRate, round8, isSafeId } from "../_lib/common.js";
+
+// POST /api/pi/complete — يكمل الدفعة ثم يسجّل الطلبات (صف لكل منتج) كل ذلك من الخادم.
+const OPTIONAL_COLS = ["pi_payment_id", "txid", "item_id", "item_title", "product_name", "quantity", "notes", "fee_rate", "platform_fee", "seller_payout", "amount_pi", "dispute_status"];
+const DEFAULT_NETWORK = "testnet";
+
+function normalizeNetwork(val) {
+  const s = String(val || "").trim().toLowerCase();
+  if (s === "mainnet" || s === "testnet") return s;
+  return DEFAULT_NETWORK;
+}
+
+function resolveNetwork(req, body, payment) {
+  const headerNet = req?.headers?.["x-pi-network"];
+  return normalizeNetwork(body?.network || body?.metadata?.network || headerNet || payment?.network || DEFAULT_NETWORK);
+}
+
+function buyerView(rows) {
+  const orders = Array.isArray(rows) ? rows : [];
+  const first = orders[0] || null;
+  return {
+    orders,
+    order: first,
+    order_code: first?.order_code || null,
+    escrow_code: first?.escrow_code || null,
+    qr_token: first?.qr_token || null,
+    qr_payload: first ? JSON.stringify({ escrow_code: first.escrow_code, order_code: first.order_code, qr_token: first.qr_token }) : null
+  };
+}
+
+async function completeAtPi(payment, paymentId, txid) {
+  if (payment.status?.developer_completed) return { ok: true };
+  return piServer(`/payments/${encodeURIComponent(paymentId)}/complete`, { method: "POST", body: { txid } });
+}
+
+async function promote(paymentId) {
+  return writeWithOptional(
+    `escrow_orders?payment_id=eq.${encodeURIComponent(paymentId)}&status=eq.pending_payment`,
+    "PATCH", { status: "held_in_escrow", updated_at: new Date().toISOString() }, ["updated_at"]
+  );
+}
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-  res.setHeader(
-    "Access-Control-Allow-Headers",
-    "Content-Type, Authorization"
-  );
-
-  if (req.method === "OPTIONS") {
-    return res.status(200).end();
-  }
-
-  if (req.method !== "GET") {
-    return res.status(405).json({
-      ok: false,
-      error: "Method not allowed. Use the secure payment and escrow endpoints."
-    });
-  }
-
-  const network = String(process.env.PI_NETWORK || "").trim().toLowerCase();
-
-  if (network !== "testnet") {
-    return res.status(403).json({
-      ok: false,
-      error: "This endpoint is restricted to Testnet."
-    });
-  }
-
-  const supabaseUrl = String(process.env.SUPABASE_URL || "")
-    .trim()
-    .replace(/\/+$/, "");
-
-  const serviceKey = String(
-    process.env.SUPABASE_SERVICE_ROLE_KEY || ""
-  ).trim();
-
-  if (!supabaseUrl || !serviceKey) {
-    return res.status(500).json({
-      ok: false,
-      error: "Missing Supabase server configuration."
-    });
-  }
-
-  function normalizeHandle(value) {
-    return String(value || "")
-      .trim()
-      .replace(/^@+/, "")
-      .toLowerCase();
-  }
-
-  function sendError(status, message, details) {
-    return res.status(status).json({
-      ok: false,
-      error: message,
-      ...(details ? { details } : {})
-    });
-  }
-
-  async function supabaseGet(table, filters = {}) {
-    const params = new URLSearchParams();
-
-    params.set("select", "*");
-    params.set("limit", "500");
-
-    for (const [key, value] of Object.entries(filters)) {
-      params.set(key, value);
-    }
-
-    const url =
-      `${supabaseUrl}/rest/v1/${table}?${params.toString()}`;
-
-    const response = await fetch(url, {
-      method: "GET",
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-        Accept: "application/json"
-      }
-    });
-
-    const data = await response.json().catch(() => []);
-
-    if (!response.ok) {
-      const error = new Error(
-        data?.message || `Supabase ${table} request failed.`
-      );
-      error.status = response.status;
-      throw error;
-    }
-
-    return Array.isArray(data) ? data : [];
-  }
+  if (handleCors(req, res)) return;
+  if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Method Not Allowed" });
 
   try {
-    // 1. تحديد نوع العرض المطلوب.
-    const wantsBuyer = req.query?.buyer !== undefined;
-    const wantsSeller = req.query?.seller !== undefined;
+    const caller = await requireUser(req, res);
+    if (!caller) return;
 
-    if (wantsBuyer === wantsSeller) {
-      return sendError(
-        400,
-        "Specify either buyer or seller view."
-      );
+    const body = await readJson(req);
+    const paymentId = String(body.paymentId || body.payment_id || "").trim();
+    const txid = String(body.txid || "").trim();
+    if (!isSafeId(paymentId) || !/^[A-Za-z0-9_-]{8,200}$/.test(txid)) {
+      return res.status(400).json({ ok: false, error: "paymentId أو txid غير صالح." });
     }
 
-    // 2. التحقق من Pi Access Token.
-    const authorization = String(
-      req.headers?.authorization || ""
-    );
+    const pay = await piServer(`/payments/${encodeURIComponent(paymentId)}`);
+    if (!pay.ok) return res.status(502).json({ ok: false, error: "تعذر قراءة الدفعة من Pi.", detail: pay.data });
+    const payment = pay.data;
+    const network = resolveNetwork(req, body, payment);
 
-    const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
-
-    if (!tokenMatch) {
-      return sendError(401, "Pi authentication is required.");
+    if (payment.user_uid && payment.user_uid !== caller.uid) {
+      return res.status(403).json({ ok: false, error: "هذه الدفعة لا تخص حسابك." });
+    }
+    if (!payment.status?.developer_approved) {
+      return res.status(409).json({ ok: false, error: "الدفعة لم تُعتمد من الخادم بعد." });
     }
 
-    const accessToken = tokenMatch[1].trim();
-
-    if (!accessToken) {
-      return sendError(401, "Invalid Pi access token.");
-    }
-
-    const meResponse = await fetch(
-      "https://api.minepi.com/v2/me",
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          Accept: "application/json"
-        }
+    // استدعاء مكرر: لا نُنشئ طلبات جديدة، نُكمل ما تبقى فقط.
+    const existing = await sb(`escrow_orders?payment_id=eq.${encodeURIComponent(paymentId)}&select=*&order=created_at.asc`);
+    if (existing.ok && Array.isArray(existing.data) && existing.data.length) {
+      if (existing.data[0].buyer_username !== caller.username) {
+        return res.status(403).json({ ok: false, error: "هذه الدفعة لا تخص حسابك." });
       }
-    );
-
-    const me = await meResponse.json().catch(() => ({}));
-
-    if (!meResponse.ok || !me.uid || !me.username) {
-      return sendError(401, "Pi authentication failed.");
+      const done = await completeAtPi(payment, paymentId, txid);
+      if (!done.ok) return res.status(done.status || 502).json({ ok: false, error: "تعذر إكمال الدفعة عند Pi.", detail: done.data });
+      await promote(paymentId);
+      const fresh = await sb(`escrow_orders?payment_id=eq.${encodeURIComponent(paymentId)}&select=*&order=created_at.asc`);
+      return res.status(200).json({ ok: true, completed: true, paymentId, txid, network, repeated: true, ...buyerView(fresh.data) });
     }
 
-    const authenticatedUser = normalizeHandle(me.username);
-
-    if (!authenticatedUser) {
-      return sendError(401, "Invalid Pi username.");
+    const check = await validateCheckout(payment, caller.username);
+    if (!check.ok) {
+      console.error("complete: validation failed after approval", paymentId, check.error);
+      return res.status(409).json({ ok: false, error: check.error, needs_review: true });
     }
 
-    // 3. التأكد من أن نوع العرض المطلوب يطابق المستخدم الموثق.
-    const requestedHandle = normalizeHandle(
-      wantsBuyer ? req.query.buyer : req.query.seller
-    );
-
-    if (
-      !requestedHandle ||
-      requestedHandle !== authenticatedUser
-    ) {
-      return sendError(
-        403,
-        "You cannot access another user's orders."
-      );
-    }
-
-    // 4. عرض طلبات المشتري: سجل رئيسي واحد مع عناصره.
-    if (wantsBuyer) {
-      const orders = await supabaseGet("escrow_orders", {
-        buyer_username: `eq.${authenticatedUser}`,
-        order: "created_at.desc"
-      });
-
-      if (!orders.length) {
-        return res.status(200).json({
-          ok: true,
-          view: "buyer",
-          orders: []
-        });
-      }
-
-      const orderIds = orders.map((order) => order.id);
-
-      const items = await supabaseGet("escrow_order_items", {
-        escrow_order_id: `in.(${orderIds.join(",")})`,
-        order: "created_at.asc"
-      });
-
-      const itemsByOrder = new Map();
-
-      for (const item of items) {
-        const key = String(item.escrow_order_id);
-
-        if (!itemsByOrder.has(key)) {
-          itemsByOrder.set(key, []);
-        }
-
-        itemsByOrder.get(key).push(item);
-      }
-
-      const result = orders.map((order) => {
-        const orderItems = itemsByOrder.get(String(order.id)) || [];
-
-        const sellers = [
-          ...new Set(
-            orderItems
-              .map((item) => normalizeHandle(item.seller_username))
-              .filter(Boolean)
-          )
-        ];
-
-        const totalQuantity = orderItems.reduce(
-          (sum, item) => sum + Number(item.quantity || 0),
-          0
-        );
-
-        return {
-          ...order,
-
-          product_name:
-            orderItems.length === 1
-              ? orderItems[0].product_name
-              : orderItems.length > 1
-              ? `طلب متعدد المنتجات (${orderItems.length})`
-              : order.item_title || "Order",
-
-          quantity: totalQuantity || 1,
-
-          seller_username:
-            sellers.length === 1
-              ? sellers[0]
-              : sellers.length > 1
-              ? "multiple"
-              : order.seller_username || "",
-
-          amount_pi: Number(order.gross_amount || 0),
-
-          notes:
-            order.notes ||
-            order.metadata?.address ||
-            "",
-
-          items: orderItems
-        };
-      });
-
-      return res.status(200).json({
-        ok: true,
-        view: "buyer",
-        orders: result
-      });
-    }
-
-    // 5. عرض عناصر التاجر فقط.
-    const sellerItems = await supabaseGet(
-      "escrow_order_items",
-      {
-        seller_username: `eq.${authenticatedUser}`,
-        order: "created_at.desc"
-      }
-    );
-
-    if (!sellerItems.length) {
-      return res.status(200).json({
-        ok: true,
-        view: "merchant",
-        orders: []
-      });
-    }
-
-    const parentIds = [
-      ...new Set(
-        sellerItems.map((item) => String(item.escrow_order_id))
-      )
-    ];
-
-    const parentOrders = await supabaseGet("escrow_orders", {
-      id: `in.(${parentIds.join(",")})`
+    // 1) نحفظ الطلبات بحالة pending_payment  2) نُكمل عند Pi  3) نرفع الحالة إلى held_in_escrow
+    const rate = feeRate();
+    const stamp = Date.now().toString(36).toUpperCase();
+    const rows = check.lines.map((l, i) => {
+      const suffix = `${crypto.randomBytes(2).toString("hex").toUpperCase()}${i}`;
+      const fee = round8(l.lineTotal * rate);
+      return {
+        payment_id: paymentId,
+        pi_payment_id: paymentId,
+        txid,
+        item_id: l.product.id,
+        item_title: String(l.product.name || "").slice(0, 200),
+        product_name: String(l.product.name || "").slice(0, 200),
+        buyer_username: caller.username,
+        seller_username: l.seller,
+        quantity: l.qty,
+        notes: check.address,
+        gross_amount: l.lineTotal,
+        amount_pi: l.lineTotal,
+        fee_rate: rate,
+        platform_fee: fee,
+        seller_payout: round8(l.lineTotal - fee),
+        escrow_code: `ESC-${stamp}-${suffix}`,
+        order_code: `ORD-${stamp}-${suffix}`,
+        qr_token: crypto.randomUUID(),
+        qr_used: false,
+        status: "pending_payment",
+        dispute_status: "none",
+        metadata: { product_id: String(l.product.id), quantity: l.qty, unit_price: l.unit, address: check.address, network }
+      };
     });
 
-    const parentMap = new Map(
-      parentOrders.map((order) => [
-        String(order.id),
-        order
-      ])
-    );
+    const ins = await writeWithOptional("escrow_orders", "POST", rows, OPTIONAL_COLS);
+    if (!ins.ok) {
+      console.error("complete: insert failed", ins.data);
+      return res.status(500).json({ ok: false, error: "تعذر حفظ الطلب؛ لم يُكمَل الدفع.", detail: ins.data?.message });
+    }
 
-    const merchantRows = sellerItems
-      .map((item) => {
-        const parent = parentMap.get(
-          String(item.escrow_order_id)
-        );
+    const done = await completeAtPi(payment, paymentId, txid);
+    if (!done.ok) return res.status(done.status || 502).json({ ok: false, error: "تعذر إكمال الدفعة عند Pi.", detail: done.data });
 
-        if (!parent) return null;
-
-        return {
-          ...parent,
-          ...item,
-
-          // الاحتفاظ بمعرف الطلب الرئيسي.
-          id: parent.id,
-          order_id: parent.id,
-          order_item_id: item.id,
-
-          // بيانات هذا التاجر وهذا المنتج فقط.
-          product_id: item.product_id,
-          product_name: item.product_name,
-          seller_username: item.seller_username,
-          quantity: item.quantity,
-
-          gross_amount: Number(item.gross_amount || 0),
-          amount_pi: Number(item.gross_amount || 0),
-
-          platform_fee: Number(item.platform_fee || 0),
-          seller_payout: Number(item.seller_payout || 0),
-
-          // بيانات الطلب الرئيسي.
-          payment_id: parent.payment_id,
-          txid: parent.txid,
-          status: parent.status,
-          created_at: parent.created_at,
-
-          notes:
-            parent.notes ||
-            parent.metadata?.address ||
-            ""
-        };
-      })
-      .filter(Boolean);
-
-    return res.status(200).json({
-      ok: true,
-      view: "merchant",
-      orders: merchantRows
-    });
-
+    const up = await promote(paymentId);
+    const saved = Array.isArray(up.data) && up.data.length ? up.data : ins.data;
+    return res.status(200).json({ ok: true, completed: true, paymentId, txid, network, warnings: ins.warnings, ...buyerView(saved) });
   } catch (err) {
-    console.error("Secure orders API error:", err);
-
-    return sendError(
-      err.status || 500,
-      err.status ? err.message : "Failed to load orders."
-    );
+    return res.status(500).json({ ok: false, error: err?.message || "Unexpected error in /api/pi/complete" });
   }
 }
