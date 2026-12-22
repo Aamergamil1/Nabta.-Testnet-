@@ -124,4 +124,4 @@ export default async function handler(req, res) {
       details: err?.message || String(err)
     });
   }
-  }
+}
