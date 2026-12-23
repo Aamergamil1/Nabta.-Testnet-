@@ -64,7 +64,40 @@ export default async function handler(req, res) {
     return { ok: true };
   }
 
-  // دالة مساعدة لتنفيذ الطلب وحذف أي عمود غير موجود في جدول Supabase تلقائياً وإعادة المحاولة
+  // توحيد شكل المنتج بين أعمدة الجدول القديمة/الجديدة والواجهة
+  function normalizeProductRow(row) {
+    const activeFlag =
+      row.active !== undefined ? row.active === true : row.is_active !== false;
+
+    const priceNum =
+      row.price_num !== undefined && row.price_num !== null
+        ? Number(row.price_num)
+        : row.price_pi !== undefined && row.price_pi !== null
+        ? Number(row.price_pi)
+        : Number(row.price ?? 0);
+
+    const photoUrl = row.photo_url || row.image_url || null;
+    const category = row.category || row.category_key || row.category_ar || "plants";
+
+    let approvalStatus = row.approval_status ?? row.review_status ?? row.moderation_status;
+    if (!approvalStatus) {
+      approvalStatus = activeFlag ? "approved" : "hidden";
+    }
+
+    return {
+      ...row,
+      price_num: Number.isFinite(priceNum) ? priceNum : 0,
+      price: Number.isFinite(priceNum) ? priceNum : 0,
+      price_pi: row.price_pi !== undefined ? row.price_pi : priceNum,
+      photo_url: photoUrl,
+      image_url: row.image_url !== undefined ? row.image_url : photoUrl,
+      category,
+      is_active: activeFlag,
+      is_approved: row.is_approved !== undefined ? row.is_approved === true : activeFlag,
+      approval_status: approvalStatus,
+    };
+  }
+
   async function sendWithColumnFallback(url, method, initialPayload) {
     let payload = initialPayload ? { ...initialPayload } : null;
     let lastResponse = null;
@@ -122,7 +155,6 @@ export default async function handler(req, res) {
       let response = await fetch(url, { method: "GET", headers });
       let data = await response.json().catch(() => ({}));
 
-      // احتياطي في حال عدم وجود عمود created_at
       if (!response.ok) {
         const fallbackParams = new URLSearchParams(params);
         fallbackParams.delete("order");
@@ -140,9 +172,8 @@ export default async function handler(req, res) {
         });
       }
 
-      let rows = Array.isArray(data) ? data : [];
+      let rows = (Array.isArray(data) ? data : []).map(normalizeProductRow);
 
-      // للعرض العام (عندما لا يكون all=true): استبعاد غير المعتمد أو المعلق أو المحجوب
       if (!includeAll) {
         rows = rows.filter((row) => {
           if (row.is_active === false || row.is_hidden === true) return false;
@@ -152,23 +183,17 @@ export default async function handler(req, res) {
             .trim()
             .toLowerCase();
 
-          if (["hidden", "blocked", "rejected", "pending_approval", "pending", "review"].includes(statusVal)) {
+          if (
+            ["hidden", "blocked", "rejected", "pending_approval", "pending", "review"].includes(
+              statusVal
+            )
+          ) {
             return false;
           }
-          if (statusVal === "approved" || statusVal === "published" || statusVal === "active") {
+          if (["approved", "published", "active"].includes(statusVal)) {
             return true;
           }
-          if (row.is_approved === true) {
-            return true;
-          }
-          // إذا لم يكن في الجدول عمود approval_status ولا is_approved، نعتمد على is_active !== false
-          const hasApprovalField =
-            row.approval_status !== undefined ||
-            row.review_status !== undefined ||
-            row.moderation_status !== undefined ||
-            row.is_approved !== undefined;
-
-          return !hasApprovalField && row.is_active !== false;
+          return row.is_approved === true;
         });
       }
 
@@ -204,6 +229,8 @@ export default async function handler(req, res) {
       const rawPrice =
         body.price_num !== undefined && body.price_num !== null && body.price_num !== ""
           ? Number(body.price_num)
+          : body.price_pi !== undefined && body.price_pi !== null && body.price_pi !== ""
+          ? Number(body.price_pi)
           : body.price !== undefined && body.price !== null && body.price !== ""
           ? Number(body.price)
           : 0;
@@ -224,24 +251,29 @@ export default async function handler(req, res) {
       }
 
       const photoUrl =
-        String(body.photo_url || "").trim() ||
+        String(body.photo_url || body.image_url || "").trim() ||
         (imagesArray.length > 0 ? imagesArray[0] : null);
 
       if (photoUrl && imagesArray.length === 0) {
         imagesArray = [photoUrl];
       }
 
+      const categoryVal = body.category ? String(body.category).trim() : null;
+
       const payload = {
         name,
-        category: body.category ? String(body.category).trim() : null,
+        category: categoryVal,
+        category_key: categoryVal,
         chip: body.chip ? String(body.chip).trim() : null,
         qty_label: String(body.qty_label || "1 وحدة").trim(),
         price_num: priceNum,
+        price_pi: priceNum,
         price_text: priceText,
         price: priceNum,
         location: body.location ? String(body.location).trim() : null,
         description: body.description ? String(body.description).trim() : null,
         photo_url: photoUrl,
+        image_url: photoUrl,
         images: imagesArray,
         seller_username: sellerHandle,
         store_name: body.store_name ? String(body.store_name).trim() : null,
@@ -249,6 +281,7 @@ export default async function handler(req, res) {
         review_status: "pending_approval",
         is_approved: false,
         is_active: false,
+        active: false,
       };
 
       const { response, data } = await sendWithColumnFallback(tableEndpoint, "POST", payload);
@@ -266,7 +299,7 @@ export default async function handler(req, res) {
       return res.status(201).json({
         ok: true,
         environment: envMode,
-        product: created,
+        product: created ? normalizeProductRow(created) : created,
       });
     }
 
@@ -295,18 +328,22 @@ export default async function handler(req, res) {
       const allowedFields = [
         "name",
         "category",
+        "category_key",
         "chip",
         "qty_label",
         "price_num",
+        "price_pi",
         "price_text",
         "price",
         "location",
         "description",
         "photo_url",
+        "image_url",
         "images",
         "seller_username",
         "store_name",
         "is_active",
+        "active",
         "is_approved",
         "approval_status",
         "review_status",
@@ -334,25 +371,39 @@ export default async function handler(req, res) {
         updatePayload.approval_status = "approved";
         updatePayload.review_status = "approved";
         updatePayload.is_approved = true;
-        if (updatePayload.is_active === undefined) {
-          updatePayload.is_active = true;
-        }
+        if (updatePayload.is_active === undefined) updatePayload.is_active = true;
+        if (updatePayload.active === undefined) updatePayload.active = true;
       } else if (["hidden", "blocked", "rejected"].includes(normalizedApproval)) {
         updatePayload.is_approved = false;
-        if (updatePayload.is_active === undefined) {
-          updatePayload.is_active = false;
-        }
+        if (updatePayload.is_active === undefined) updatePayload.is_active = false;
+        if (updatePayload.active === undefined) updatePayload.active = false;
       }
 
-      if (updatePayload.price_num !== undefined) {
-        const num = Number(updatePayload.price_num) || 0;
+      if (updatePayload.is_active !== undefined && updatePayload.active === undefined) {
+        updatePayload.active = Boolean(updatePayload.is_active);
+      }
+      if (updatePayload.active !== undefined && updatePayload.is_active === undefined) {
+        updatePayload.is_active = Boolean(updatePayload.active);
+      }
+
+      if (updatePayload.price_num !== undefined || updatePayload.price_pi !== undefined) {
+        const raw = updatePayload.price_num ?? updatePayload.price_pi;
+        const num = Number(raw) || 0;
         updatePayload.price_num = num;
+        updatePayload.price_pi = num;
         if (!updatePayload.price_text) {
           updatePayload.price_text = `${num} π`;
         }
         if (updatePayload.price === undefined) {
           updatePayload.price = num;
         }
+      }
+
+      if (updatePayload.photo_url !== undefined && updatePayload.image_url === undefined) {
+        updatePayload.image_url = updatePayload.photo_url;
+      }
+      if (updatePayload.image_url !== undefined && updatePayload.photo_url === undefined) {
+        updatePayload.photo_url = updatePayload.image_url;
       }
 
       const url = `${tableEndpoint}?id=eq.${encodeURIComponent(id)}`;
@@ -379,7 +430,7 @@ export default async function handler(req, res) {
       return res.status(200).json({
         ok: true,
         environment: envMode,
-        product: updated,
+        product: normalizeProductRow(updated),
       });
     }
 
