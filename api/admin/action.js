@@ -1,79 +1,184 @@
-import { handleCors, readJson, requireAdmin, sb } from "../_lib/common.js";
-
-// POST /api/admin/action — الهوية من توكن Pi (لا من ترويسة x-admin-username).
-const DEFAULT_NETWORK = "testnet";
-
-function normalizeNetwork(val) {
-  const s = String(val || "").trim().toLowerCase();
-  if (s === "mainnet" || s === "testnet") return s;
-  return DEFAULT_NETWORK;
-}
-
-function resolveNetwork(req, body) {
-  return normalizeNetwork(body?.network || req?.headers?.["x-pi-network"] || DEFAULT_NETWORK);
-}
-
 export default async function handler(req, res) {
-  if (handleCors(req, res)) return;
-  if (req.method !== "POST") return res.status(405).json({ success: false, error: "Method not allowed" });
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, x-admin-username");
+
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
+  }
+
+  if (req.method !== "POST") {
+    return res.status(405).json({ success: false, error: "Method not allowed. Use POST." });
+  }
 
   try {
-    const admin = await requireAdmin(req, res);
-    if (!admin) return;
-
-    const body = await readJson(req);
-    const network = resolveNetwork(req, body);
-    const action = String(body.action || "").trim();
-    const targetId = String(body.target_id || "").trim();
-    const reason = String(body.reason || "").trim().slice(0, 500);
-    if (!action || !/^[A-Za-z0-9_-]{1,64}$/.test(targetId)) {
-      return res.status(400).json({ success: false, error: "action و target_id صالح مطلوبان." });
+    const supabaseUrl = String(process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!supabaseUrl || !supabaseServiceKey) {
+      return res.status(500).json({ success: false, error: "Missing Supabase server configuration." });
     }
 
-    const now = new Date().toISOString();
-    const enc = encodeURIComponent(targetId);
-    let result; let details = "";
+    const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+    const adminUsername = String(req.headers["x-admin-username"] || body.admin_username || "")
+      .trim()
+      .replace(/^@+/, "")
+      .toLowerCase();
+
+    const { action, target_id, reason } = body;
+    const networkMode =
+      String(body.network || process.env.PI_NETWORK || "testnet")
+        .trim()
+        .toLowerCase() === "mainnet"
+        ? "mainnet"
+        : "testnet";
+
+    if (!adminUsername || !action || !target_id) {
+      return res.status(400).json({
+        success: false,
+        error: "admin_username, action, and target_id are required."
+      });
+    }
+
+    const headers = {
+      apikey: supabaseServiceKey,
+      Authorization: `Bearer ${supabaseServiceKey}`,
+      "Content-Type": "application/json",
+      Prefer: "return=representation"
+    };
+
+    async function postWithColumnFallback(tableName, initialPayload) {
+      let payload = { ...initialPayload };
+      for (let i = 0; i < 10; i++) {
+        const r = await fetch(`${supabaseUrl}/rest/v1/${tableName}`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(payload)
+        });
+        if (r.ok) return r;
+        const errJson = await r.json().catch(() => ({}));
+        const msg = String(errJson?.message || errJson?.details || "");
+        const colMatch =
+          msg.match(/Could not find the '([^']+)' column/i) ||
+          msg.match(/column "([^"]+)" of relation "[^"]+" does not exist/i);
+        if (colMatch && colMatch[1] && Object.prototype.hasOwnProperty.call(payload, colMatch[1])) {
+          delete payload[colMatch[1]];
+          continue;
+        }
+        return r;
+      }
+      return null;
+    }
+
+    // التحقق من صلاحية المدير
+    const adminCheckRes = await fetch(
+      `${supabaseUrl}/rest/v1/admin_users?pi_username=ilike.${encodeURIComponent(adminUsername)}&is_active=eq.true&select=*`,
+      { method: "GET", headers }
+    );
+    const adminRows = await adminCheckRes.json().catch(() => []);
+    if (!adminCheckRes.ok || !Array.isArray(adminRows) || adminRows.length === 0) {
+      return res.status(403).json({ success: false, error: "Access denied: Not an authorized admin." });
+    }
+
+    let logDetails = "";
 
     if (action === "toggle_merchant_active") {
-      const next = typeof body.is_active === "boolean" ? body.is_active : true;
-      result = await sb(`merchants?id=eq.${enc}`, { method: "PATCH", body: { is_active: next } });
-      const u = Array.isArray(result.data) ? result.data[0]?.pi_username : null;
-      details = `${next ? "تم تفعيل" : "تم إيقاف"} التاجر ${u ? "@" + u : targetId}`;
-    } else if (action === "approve_withdrawal") {
-      result = await sb(`withdrawals?id=eq.${enc}&status=eq.pending`, { method: "PATCH", body: { status: "approved", reviewed_by: admin.username, reviewed_at: now } });
-      details = `تمت الموافقة على طلب السحب (${targetId})`;
-    } else if (action === "reject_withdrawal") {
-      if (!reason) return res.status(400).json({ success: false, error: "سبب الرفض مطلوب." });
-      result = await sb(`withdrawals?id=eq.${enc}&status=eq.pending`, { method: "PATCH", body: { status: "rejected", rejection_reason: reason, reviewed_by: admin.username, reviewed_at: now } });
-      details = `تم رفض طلب السحب (${targetId}) — السبب: ${reason}`;
-    } else if (action === "resolve_dispute_seller" || action === "resolve_dispute_buyer") {
-      const toSeller = action === "resolve_dispute_seller";
-      result = await sb(`escrow_orders?id=eq.${enc}&status=eq.disputed`, {
-        method: "PATCH",
-        body: {
-          status: toSeller ? "released_to_seller" : "refunded_to_buyer",
-          dispute_status: "resolved",
-          resolution_note: reason || (toSeller ? "Resolved in favor of seller" : "Refunded to buyer"),
-          resolved_by: admin.username,
-          resolved_at: now
+      const nextActive = Boolean(body.is_active);
+      const patchRes = await fetch(
+        `${supabaseUrl}/rest/v1/merchants?id=eq.${encodeURIComponent(target_id)}`,
+        {
+          method: "PATCH",
+          headers,
+          body: JSON.stringify({ is_active: nextActive, updated_at: new Date().toISOString() })
         }
-      });
-      details = `تم حسم النزاع (${targetId}) لصالح ${toSeller ? "التاجر" : "المشتري"}`;
+      );
+      if (!patchRes.ok) {
+        return res.status(400).json({ success: false, error: "Failed to update merchant status." });
+      }
+      logDetails = `تغيير حالة التاجر (${target_id}) إلى ${nextActive ? "نشط" : "موقوف"}`;
+    } else if (action === "approve_withdrawal" || action === "reject_withdrawal") {
+      if (action === "reject_withdrawal" && !String(reason || "").trim()) {
+        return res.status(400).json({ success: false, error: "سبب الرفض مطلوب عند رفض طلب السحب." });
+      }
+      const nextStatus = action === "approve_withdrawal" ? "approved" : "rejected";
+      const patchRes = await fetch(
+        `${supabaseUrl}/rest/v1/withdrawal_requests?id=eq.${encodeURIComponent(target_id)}`,
+        {
+          method: "PATCH",
+          headers,
+          body: JSON.stringify({
+            status: nextStatus,
+            reject_reason: action === "reject_withdrawal" ? String(reason).trim() : null,
+            reviewed_by: adminUsername,
+            reviewed_at: new Date().toISOString()
+          })
+        }
+      );
+      if (!patchRes.ok) {
+        return res.status(400).json({ success: false, error: "Failed to update withdrawal request." });
+      }
+      logDetails =
+        action === "approve_withdrawal"
+          ? `الموافقة على طلب السحب (${target_id})`
+          : `رفض طلب السحب (${target_id}) — السبب: ${String(reason).trim()}`;
+    } else if (action === "resolve_dispute_seller" || action === "resolve_dispute_buyer") {
+      const resolutionStatus = action === "resolve_dispute_seller" ? "resolved_seller" : "resolved_buyer";
+      const escrowPatch =
+        action === "resolve_dispute_seller"
+          ? {
+              status: "released",
+              dispute_status: resolutionStatus,
+              admin_resolution_note: String(reason || "تحرير الضمان للتاجر بقرار إداري").trim(),
+              released_at: new Date().toISOString(),
+              updated_at: new Date().toISOString()
+            }
+          : {
+              status: "refunded",
+              dispute_status: resolutionStatus,
+              admin_resolution_note: String(reason || "استرداد المبلغ للمشتري بقرار إداري").trim(),
+              updated_at: new Date().toISOString()
+            };
+
+      const patchRes = await fetch(
+        `${supabaseUrl}/rest/v1/escrow_orders?id=eq.${encodeURIComponent(target_id)}`,
+        {
+          method: "PATCH",
+          headers,
+          body: JSON.stringify(escrowPatch)
+        }
+      );
+      if (!patchRes.ok) {
+        return res.status(400).json({ success: false, error: "Failed to resolve dispute order." });
+      }
+      logDetails =
+        action === "resolve_dispute_seller"
+          ? `حسم النزاع للطلب (${target_id}) لصالح التاجر (تحرير الضمان)`
+          : `حسم النزاع للطلب (${target_id}) لصالح المشتري (استرداد)`;
     } else {
-      return res.status(400).json({ success: false, error: `إجراء غير مدعوم: ${action}` });
+      return res.status(400).json({ success: false, error: "Unsupported admin action." });
     }
 
-    if (!result.ok) return res.status(500).json({ success: false, error: result.data?.message || "فشل تنفيذ الإجراء." });
-    if (action !== "toggle_merchant_active" && (!Array.isArray(result.data) || !result.data.length)) {
-      return res.status(409).json({ success: false, error: "العنصر غير موجود أو ليس في الحالة المطلوبة (معلّق/متنازع عليه)." });
-    }
-
-    await sb("admin_audit_logs", {
-      method: "POST",
-      body: { admin_username: admin.username, action, target_id: targetId, details: { message: details, reason: reason || null, network } }
+    // تسجيل القرار في سجل التدقيق (Audit Log)
+    await postWithColumnFallback("admin_audit_logs", {
+      admin_username: adminUsername,
+      action_type: action,
+      target_type: action.includes("merchant")
+        ? "merchant"
+        : action.includes("withdrawal")
+        ? "withdrawal"
+        : "escrow_order",
+      target_id: String(target_id),
+      network: networkMode,
+      details: logDetails
     }).catch(() => {});
-    return res.status(200).json({ success: true, action, target_id: targetId, network, message: "Action executed successfully", details });
+
+    return res.status(200).json({
+      success: true,
+      network: networkMode,
+      message: "Admin action completed.",
+      details: logDetails
+    });
   } catch (err) {
-    return res.status(500).json({ success: false, error: err?.message || "Unexpected server error in admin action" });
+    console.error("Error in /api/admin/action:", err);
+    return res.status(500).json({ success: false, error: "Internal server error in admin action." });
   }
-}
+    }
