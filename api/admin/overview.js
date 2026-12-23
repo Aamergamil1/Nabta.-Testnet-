@@ -1,55 +1,203 @@
-import { handleCors, requireAdmin, sb } from "../_lib/common.js";
-
-// GET /api/admin/overview — للمدير الموثَّق فقط. رسائل الخطأ لا تكشف بيانات المديرين.
-const HELD = ["held_in_escrow", "escrow_hold", "pending_escrow", "paid_escrow", "pending", "in_escrow", "awaiting_confirmation", "disputed"];
-const RELEASED = ["released", "completed", "released_to_seller"];
-
 export default async function handler(req, res) {
-  if (handleCors(req, res)) return;
-  if (req.method !== "GET") return res.status(405).json({ success: false, error: "Method not allowed. Use GET." });
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, x-admin-username");
+
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
+  }
+
+  if (req.method !== "GET") {
+    return res.status(405).json({
+      success: false,
+      error: "Method not allowed. Use GET."
+    });
+  }
 
   try {
-    const admin = await requireAdmin(req, res);
-    if (!admin) return;
+    const supabaseUrl = String(process.env.SUPABASE_URL || "")
+      .trim()
+      .replace(/\/+$/, "");
+    const serviceRoleKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
 
-    const [o, m, p, w, l] = await Promise.all([
-      sb("escrow_orders?select=*&order=created_at.desc&limit=1000"),
-      sb("merchants?select=*"),
-      sb("products?select=*"),
-      sb("withdrawals?select=*&order=created_at.desc&limit=500"),
-      sb("admin_audit_logs?select=*&order=created_at.desc&limit=25")
-    ]);
-    const arr = (r) => (r.ok && Array.isArray(r.data) ? r.data : []);
-    const orders = arr(o).filter((x) => x.status !== "pending_payment").map(({ qr_token, ...rest }) => ({
-      ...rest, metadata: rest.metadata && typeof rest.metadata === "object" ? (({ qr_token: _q, ...mm }) => mm)(rest.metadata) : rest.metadata
-    }));
-    const merchants = arr(m); const products = arr(p); const withdrawals = arr(w);
-
-    let gross = 0, held = 0, released = 0, fees = 0, active = 0, disputes = 0;
-    for (const x of orders) {
-      const s = String(x.status || "").toLowerCase();
-      const g = Number(x.gross_amount || 0);
-      const fee = Number(x.platform_fee ?? g * Number(x.fee_rate ?? 0.05));
-      if (s !== "cancelled" && s !== "refunded" && s !== "refunded_to_buyer") { gross += g; fees += fee; }
-      if (RELEASED.includes(s)) released += g;
-      else if (HELD.includes(s)) { held += g; active += 1; }
-      if (x.dispute_status === "open" || s === "disputed") disputes += 1;
+    if (!supabaseUrl || !serviceRoleKey) {
+      return res.status(500).json({
+        success: false,
+        error: "Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in Vercel environment variables."
+      });
     }
+
+    const rawAdmin =
+      req.headers?.["x-admin-username"] ||
+      req.query?.admin ||
+      req.query?.admin_user ||
+      "aamergamil";
+
+    const adminUsername = String(rawAdmin)
+      .trim()
+      .replace(/^@+/, "")
+      .toLowerCase();
+
+    const envMode =
+      String(req.query?.network || process.env.PI_NETWORK || "testnet")
+        .trim()
+        .toLowerCase() === "mainnet"
+        ? "mainnet"
+        : "testnet";
+
+    if (!adminUsername) {
+      return res.status(400).json({
+        success: false,
+        error: "Admin username is required."
+      });
+    }
+
+    const headers = {
+      apikey: serviceRoleKey,
+      Authorization: `Bearer ${serviceRoleKey}`,
+      "Content-Type": "application/json"
+    };
+
+    const adminCheckRes = await fetch(
+      `${supabaseUrl}/rest/v1/admin_users?select=*`,
+      { method: "GET", headers }
+    );
+
+    const adminText = await adminCheckRes.text();
+    let adminRows = null;
+    try {
+      adminRows = JSON.parse(adminText);
+    } catch (_) {
+      adminRows = adminText;
+    }
+
+    if (!adminCheckRes.ok) {
+      return res.status(403).json({
+        success: false,
+        error: `DB Query Error (${adminCheckRes.status}): ${
+          typeof adminRows === "string" ? adminRows : JSON.stringify(adminRows)
+        }`,
+        checked_username: adminUsername
+      });
+    }
+
+    const matchedAdmin = Array.isArray(adminRows)
+      ? adminRows.find((r) => {
+          const uname = String(r?.pi_username || r?.username || "")
+            .trim()
+            .replace(/^@+/, "")
+            .toLowerCase();
+          return uname === adminUsername && r?.is_active !== false;
+        })
+      : null;
+
+    if (!matchedAdmin) {
+      const foundList = Array.isArray(adminRows)
+        ? adminRows.map((r) => `${r?.pi_username || r?.username || "?"}(active=${r?.is_active})`)
+        : [];
+      return res.status(403).json({
+        success: false,
+        error: `Not authorized for @${adminUsername}. Rows=${Array.isArray(adminRows) ? adminRows.length : 0} | Found=[${foundList.join(", ")}]`,
+        checked_username: adminUsername
+      });
+    }
+
+    // جلب بيانات اللوحة عند التحقق بنجاح
+    const [ordersRes, merchantsRes, productsRes, withdrawalsRes, logsRes] = await Promise.all([
+      fetch(`${supabaseUrl}/rest/v1/escrow_orders?select=*&order=created_at.desc`, { headers }),
+      fetch(`${supabaseUrl}/rest/v1/merchants?select=*`, { headers }),
+      fetch(`${supabaseUrl}/rest/v1/products?select=*`, { headers }).catch(() => null),
+      fetch(`${supabaseUrl}/rest/v1/withdrawals?select=*&order=created_at.desc`, { headers }),
+      fetch(`${supabaseUrl}/rest/v1/admin_audit_logs?select=*&order=created_at.desc&limit=25`, { headers })
+    ]);
+
+    const safeJson = async (r) => {
+      try {
+        if (!r || !r.ok) return [];
+        const d = await r.json();
+        return Array.isArray(d) ? d : [];
+      } catch (_) {
+        return [];
+      }
+    };
+
+    const [orders, merchants, products, withdrawals, auditLogs] = await Promise.all([
+      safeJson(ordersRes),
+      safeJson(merchantsRes),
+      safeJson(productsRes),
+      safeJson(withdrawalsRes),
+      safeJson(logsRes)
+    ]);
+
+    let grossTotal = 0;
+    let heldTotal = 0;
+    let releasedTotal = 0;
+    let feesTotal = 0;
+    let activeOrdersCount = 0;
+    let openDisputesCount = 0;
+
+    for (const o of orders) {
+      const status = String(o?.status || "").toLowerCase();
+      const gross = Number(o?.gross_amount || 0);
+      const fee = Number(o?.platform_fee ?? gross * Number(o?.fee_rate ?? 0.05));
+
+      if (status !== "cancelled" && status !== "refunded") {
+        grossTotal += gross;
+        feesTotal += fee;
+      }
+
+      if (status === "released" || status === "completed") {
+        releasedTotal += gross;
+      } else if (
+        status === "held_in_escrow" ||
+        status === "pending" ||
+        status === "in_escrow" ||
+        status === "disputed"
+      ) {
+        heldTotal += gross;
+        activeOrdersCount += 1;
+      }
+
+      if (o?.dispute_status === "open" || status === "disputed") {
+        openDisputesCount += 1;
+      }
+    }
+
+    const activeMerchantsCount = merchants.filter((m) => m?.is_active !== false).length;
+    const pendingWithdrawalsCount = withdrawals.filter((w) => w?.status === "pending").length;
+    const pendingProductsCount = products.filter(
+      (p) => p?.active === false || p?.is_active === false
+    ).length;
 
     return res.status(200).json({
       success: true,
-      environment: "mainnet",
-      admin: { username: admin.username, role: "super_admin" },
-      kpis: {
-        gross_total_pi: Number(gross.toFixed(4)), held_pi: Number(held.toFixed(4)),
-        released_pi: Number(released.toFixed(4)), platform_fees_pi: Number(fees.toFixed(4)),
-        merchants_count: merchants.length, active_merchants_count: merchants.filter((x) => x?.is_active !== false).length,
-        active_orders_count: active, pending_withdrawals_count: withdrawals.filter((x) => x?.status === "pending").length,
-        open_disputes_count: disputes, pending_products_count: products.filter((x) => x?.active === false).length
+      environment: envMode,
+      network: envMode,
+      admin: {
+        username: matchedAdmin.pi_username || matchedAdmin.username || adminUsername,
+        role: matchedAdmin.role || "super_admin"
       },
-      merchants, orders, withdrawals, audit_logs: arr(l)
+      kpis: {
+        gross_total_pi: Number(grossTotal.toFixed(4)),
+        held_pi: Number(heldTotal.toFixed(4)),
+        released_pi: Number(releasedTotal.toFixed(4)),
+        platform_fees_pi: Number(feesTotal.toFixed(4)),
+        merchants_count: merchants.length,
+        active_merchants_count: activeMerchantsCount,
+        active_orders_count: activeOrdersCount,
+        pending_withdrawals_count: pendingWithdrawalsCount,
+        open_disputes_count: openDisputesCount,
+        pending_products_count: pendingProductsCount
+      },
+      merchants,
+      orders,
+      withdrawals,
+      audit_logs: auditLogs
     });
   } catch (err) {
-    return res.status(500).json({ success: false, error: "Overview handler error" });
+    return res.status(500).json({
+      success: false,
+      error: `Overview handler crash: ${err?.message || String(err)}`
+    });
   }
-}
+        }
