@@ -4337,9 +4337,13 @@
       const paymentResult = await executePiTestnetPayment({
         amount: totalPi, memo: `Nabta Afro: ${currentBuyingItem.name} (${qty})`,
         metadata: {
-          flow: "direct_buy", product_id: currentBuyingItem.id || null, product_name: currentBuyingItem.name,
-          seller_username: sellerHandle, quantity: qty, unit_price_pi: Number(currentBuyingItem.priceNum || 0) || 0,
-          gross_amount: totalPi, address
+          productId: currentBuyingItem.id, productName: currentBuyingItem.name,
+          sellerUsername: sellerHandle, qty, address,
+          items: [{
+            product_id: currentBuyingItem.id || null, product_name: currentBuyingItem.name,
+            seller_username: sellerHandle, quantity: qty,
+            unit_price_pi: Number(currentBuyingItem.priceNum || 0) || 0, gross_amount: totalPi, notes: address
+          }]
         }
       });
       const serverOrder = paymentResult?.order || null;
@@ -4352,7 +4356,7 @@
       closeModalById("buyModal");
       await Promise.all([loadOrdersFromApi(), loadMerchantOrdersAndSummary(), loadUserNotifications()]);
       renderBuyerOrdersList();
-      alert(`تم إتمام الدفع عبر Pi Testnet بنجاح (${formatPi(totalPi)}).`);
+      alert(`تم تأكيد دفع Testnet (${formatPi(totalPi)}) وحفظ الطلب في الضمان (Escrow).`);
     } catch (err) {
       alert(err.message || "تعذر إتمام الدفع عبر Pi Testnet.");
     } finally {
@@ -4360,177 +4364,25 @@
     }
   }
 
-  async function connectPiTestnet() {
-    const btn = document.getElementById("piConnectBtn");
-    if (btn) btn.disabled = true;
-
-    try {
-      const auth = await ensurePiPaymentsAuth();
-      const handle = auth.username;
-      const isFirstTimeWelcome = await registerUserAndCheckFirstTime(handle);
-
-      syncAdminVisibility();
-      loadCartFromStorage();
-      loadMerchantProfileFromStorage();
-      await Promise.all([loadProductsFromApi(), loadOrdersFromApi(), loadMerchantOrdersAndSummary(), loadUserNotifications()]);
-
-      if (isFirstTimeWelcome) {
-        await triggerNotification({
-          recipientUsername: handle, actorUsername: ADMIN_HANDLE, notifType: "welcome_user",
-          title: t("welcomeNotifTitle")(handle), body: t("welcomeBodyPlain")(handle),
-          targetTab: "welcome", referenceId: handle
-        });
-        await loadUserNotifications();
-        openWelcomePopupForUser(handle);
-      }
-      if (pendingIncompletePayments.length > 0) {
-        await processPendingIncompletePayments();
-      }
-      alert(`${t("connected")}: @${handle}`);
-    } catch (err) {
-      alert(err?.message || "تعذر الاتصال بمحفظة Pi.");
-    } finally {
-      if (btn) btn.disabled = false;
-      applyLanguageUI();
-    }
-  }
-
-  async function registerUserAndCheckFirstTime(handle) {
-    const clean = normalizeHandle(handle);
-    if (!clean) return false;
-    try {
-      const res = await fetch("/api/users/register", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: clean, role: "buyer", network: "testnet" })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && typeof data.isFirstTime === "boolean") return data.isFirstTime;
-    } catch (_) {}
-    const seenKey = `nabta_welcomed_${clean}`;
-    try {
-      if (!localStorage.getItem(seenKey)) { localStorage.setItem(seenKey, "1"); return true; }
-    } catch (_) {}
-    return false;
-  }
-
-  function openWelcomePopupForUser(handle) {
-    const clean = normalizeHandle(handle) || "user";
-    const badgeEl = document.getElementById("welcomeUserHandleBadge");
-    const titleEl = document.getElementById("welcomeModalTitleText");
-    const bodyEl = document.getElementById("welcomeUserMessageBody");
-    const ctaEl = document.getElementById("welcomeCtaBtnText");
-    if (badgeEl) badgeEl.textContent = `@${clean}`;
-    if (titleEl) titleEl.textContent = t("welcomePopupTitle");
-    if (bodyEl) bodyEl.innerHTML = t("welcomeBodyHtml")(clean);
-    if (ctaEl) ctaEl.textContent = t("welcomeCtaBtn");
-    document.getElementById("welcomeUserModal")?.classList.add("open");
-  }
-
-  // ===== الطلبات والضمان والنزاعات =====
+  // ===== الطلبات والنزاعات =====
   function normalizeDbOrder(row) {
     const gross = Number(row.gross_amount ?? row.amount_pi ?? row.total_pi ?? 0) || 0;
     const fee = Number(row.platform_fee ?? (gross * PLATFORM_COMMISSION_RATE)) || 0;
     const payout = Number(row.seller_payout ?? Math.max(0, gross - fee)) || 0;
     const rawStatus = String(row.status || "pending_escrow").toLowerCase();
+
     let bucket = "escrow";
     if (["released", "completed", "delivered"].includes(rawStatus)) bucket = "completed";
-    else if (rawStatus === "disputed") bucket = "disputed";
+    else if (["disputed", "dispute"].includes(rawStatus)) bucket = "disputed";
 
     return {
-      ...row,
-      id: row.id || row.order_id || row.escrow_order_id || `ORD-${Date.now()}`,
-      order_item_id: row.order_item_id || row.item_id || "",
-      order_code: row.order_code || row.escrow_code || String(row.id || ""),
-      txid: row.txid || row.payment_id || "",
-      product_name: row.product_name || row.item_title || "Order",
-      buyer_username: normalizeHandle(row.buyer_username || ""),
-      seller_username: normalizeHandle(row.seller_username || ""),
-      quantity: Number(row.quantity ?? row.qty ?? 1) || 1,
-      notes: row.notes || row.address || "",
-      gross_amount: gross, amount_pi: gross, platform_fee: fee, seller_payout: payout,
+      id: row.id ?? `ORD-${Date.now()}`, order_code: row.order_code || row.escrow_code || String(row.id || ""),
+      product_name: row.product_name || row.item_title || "منتج زراعي",
+      seller_username: normalizeHandle(row.seller_username || ""), buyer_username: normalizeHandle(row.buyer_username || ""),
+      quantity: Number(row.quantity ?? row.qty ?? 1) || 1, notes: row.notes || row.address || "",
+      txid: row.txid || row.payment_id || "", gross_amount: gross, platform_fee: fee, seller_payout: payout,
       status: rawStatus, bucket, created_at: row.created_at || new Date().toISOString()
     };
-  }
-
-  function mapOrderItemRow(itemRow, parentOrder = {}) {
-    const gross = Number(itemRow.gross_amount ?? itemRow.subtotal_pi ?? itemRow.amount_pi ?? parentOrder.gross_amount ?? parentOrder.amount_pi ?? 0) || 0;
-    const fee = Number(itemRow.platform_fee ?? (gross * PLATFORM_COMMISSION_RATE)) || 0;
-    const payout = Number(itemRow.seller_payout ?? Math.max(0, gross - fee)) || 0;
-    return normalizeDbOrder({
-      ...parentOrder, ...itemRow,
-      id: parentOrder.id || itemRow.order_id || itemRow.id,
-      order_item_id: itemRow.id || itemRow.order_item_id || "",
-      product_name: itemRow.product_name || itemRow.item_title || itemRow.name || parentOrder.product_name || "Order",
-      seller_username: itemRow.seller_username || parentOrder.seller_username || "",
-      buyer_username: itemRow.buyer_username || parentOrder.buyer_username || "",
-      quantity: itemRow.quantity ?? itemRow.qty ?? parentOrder.quantity ?? 1,
-      gross_amount: gross, amount_pi: gross, platform_fee: fee, seller_payout: payout,
-      status: itemRow.status || parentOrder.status || "held",
-      created_at: itemRow.created_at || parentOrder.created_at || new Date().toISOString()
-    });
-  }
-
-  function flattenOrdersResponsePayload(data) {
-    const rawOrders = Array.isArray(data?.orders) ? data.orders : [];
-    const rawItems = Array.isArray(data?.items) ? data.items : [];
-    const rows = [];
-
-    for (const ord of rawOrders) {
-      const nested = Array.isArray(ord?.items) ? ord.items : (Array.isArray(ord?.order_items) ? ord.order_items : []);
-      if (nested.length > 0) {
-        for (const it of nested) rows.push(mapOrderItemRow(it, ord));
-      } else {
-        const matched = rawItems.filter((it) => String(it?.order_id || "") === String(ord?.id || ""));
-        if (matched.length > 0) {
-          for (const it of matched) rows.push(mapOrderItemRow(it, ord));
-        } else {
-          rows.push(normalizeDbOrder(ord));
-        }
-      }
-    }
-    if (!rows.length && rawItems.length > 0) {
-      for (const it of rawItems) rows.push(mapOrderItemRow(it, {}));
-    }
-    return rows;
-  }
-
-  async function loadOrdersFromApi() {
-    const buyer = getCurrentUserHandle();
-    if (!buyer) { userOrders = []; renderOrdersCount(); return; }
-    try {
-      const res = await fetch(`/api/orders?buyer=${encodeURIComponent(buyer)}`);
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.ok) {
-        userOrders = flattenOrdersResponsePayload(data);
-        renderOrdersCount();
-        if (document.getElementById("ordersModal")?.classList.contains("open")) renderBuyerOrdersList();
-      }
-    } catch (err) { console.warn("Failed to load buyer orders:", err); }
-  }
-
-  async function loadMerchantOrdersAndSummary() {
-    const seller = getCurrentUserHandle();
-    if (!seller) {
-      merchantOrders = [];
-      recalculateMerchantSummaryFromOrders([]);
-      renderMerchantProductsList();
-      return;
-    }
-    try {
-      const res = await fetch(`/api/orders?seller=${encodeURIComponent(seller)}`);
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.ok) {
-        merchantOrders = flattenOrdersResponsePayload(data);
-        recalculateMerchantSummaryFromOrders(merchantOrders);
-        await syncLatestEscrowOrderToForm();
-        renderMerchantProductsList();
-      }
-    } catch (err) { console.warn("Failed to load merchant orders:", err); }
-  }
-
-  function renderOrdersCount() {
-    const el = document.getElementById("ordersCount");
-    if (el) el.textContent = String(userOrders.length);
   }
 
   function setBuyerOrdersFilter(filterKey, btnEl) {
@@ -4540,148 +4392,159 @@
     renderBuyerOrdersList();
   }
 
-  function copyOrderTxRef(txRef) {
-    if (!txRef) return;
-    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txRef).catch(() => {});
+  function copyOrderTxRef(txid) {
+    if (!txid) return;
+    navigator.clipboard?.writeText(txid).catch(() => {});
     alert(t("copiedTxToast"));
   }
 
-  async function confirmBuyerOrderDelivery(orderId) {
-    const ord = userOrders.find((o) => String(o.id) === String(orderId));
-    if (!ord) return;
-    try {
-      const res = await fetch("/api/orders", {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: ord.id, status: "released", released_at: new Date().toISOString() })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data?.ok === false) throw new Error(data?.error || "تعذر تأكيد التسليم.");
-
-      const seller = normalizeHandle(ord.seller_username || "");
-      const buyer = getCurrentUserHandle();
-      if (seller && seller !== buyer) {
-        await triggerNotification({
-          recipientUsername: seller, actorUsername: buyer, notifType: "escrow_released",
-          title: `✅ أكد المشتري الاستلام (${String(ord.id).slice(0, 8)})`,
-          body: `تم تحرير الضمان للطلب ${ord.product_name} بقيمة ${formatPi(ord.gross_amount)}`,
-          targetTab: "orders", referenceId: String(ord.id)
-        });
-      }
-      await Promise.all([loadOrdersFromApi(), loadMerchantOrdersAndSummary()]);
-      renderBuyerOrdersList();
-    } catch (err) { alert(err?.message || "حدث خطأ أثناء تأكيد الاستلام."); }
-  }
-
-  async function openBuyerOrderDispute(orderId) {
-    const ord = userOrders.find((o) => String(o.id) === String(orderId));
-    if (!ord) return;
-    const reason = prompt(t("disputePrompt"));
-    if (!reason || !reason.trim()) return;
-    const buyer = getCurrentUserHandle() || "buyer";
-    const seller = normalizeHandle(ord.seller_username || "");
-
-    try {
-      await fetch("/api/orders", {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: ord.id, status: "disputed", dispute_reason: reason.trim() })
-      }).catch(() => null);
-
-      await triggerNotification({
-        recipientUsername: ADMIN_HANDLE, actorUsername: buyer, notifType: "dispute",
-        title: `⚠️ بلاغ نزاع على طلب (${String(ord.id).slice(0, 8)})`,
-        body: `المنتج: ${ord.product_name} • المشتري: @${buyer} • البائع: @${seller || "-"} • السبب: ${reason.trim()}`,
-        targetTab: "disputes", referenceId: String(ord.id)
-      });
-      if (seller) {
-        await triggerNotification({
-          recipientUsername: seller, actorUsername: buyer, notifType: "dispute",
-          title: `⚠️ تم فتح نزاع على الطلب (${String(ord.id).slice(0, 8)})`,
-          body: `المنتج: ${ord.product_name} • السبب: ${reason.trim()}`,
-          targetTab: "orders", referenceId: String(ord.id)
-        });
-      }
-      await Promise.all([loadOrdersFromApi(), loadMerchantOrdersAndSummary(), loadUserNotifications()]);
-      renderBuyerOrdersList();
-      alert(t("disputeSubmittedToast"));
-    } catch (err) { alert(err?.message || "تعذر إرسال بلاغ النزاع."); }
-  }
-
   function renderBuyerOrdersList() {
-    const body = document.getElementById("ordersListBody");
-    if (!body) return;
-    const filtered = userOrders.filter((o) => activeBuyerOrderFilter === "all" || o.bucket === activeBuyerOrderFilter);
-    if (!filtered.length) {
-      body.innerHTML = `<p style="text-align:center;color:var(--text-muted);padding:16px 0;">${escapeHtml(t("noOrders"))}</p>`;
-      return;
-    }
+    const el = document.getElementById("ordersListBody");
+    if (!el) return;
+    const filtered = activeBuyerOrderFilter === "all" ? userOrders : userOrders.filter((o) => o.bucket === activeBuyerOrderFilter);
+    if (!filtered.length) { el.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-muted);">${escapeHtml(t("noOrders"))}</div>`; return; }
 
-    body.innerHTML = filtered.map((o) => {
+    el.innerHTML = filtered.map((o) => {
       const badgeClass = o.bucket === "completed" ? "completed" : (o.bucket === "disputed" ? "disputed" : "escrow");
       const badgeText = o.bucket === "completed" ? t("orderStatusCompleted") : (o.bucket === "disputed" ? t("orderStatusDisputed") : t("orderStatusEscrow"));
-      const seller = normalizeHandle(o.seller_username || "");
-      const txRef = String(o.txid || o.payment_id || "");
-
       return `
         <div class="order-item-card">
           <div class="order-card-top">
             <div>
               <div style="font-weight:800;color:var(--primary);font-size:13px;">${escapeHtml(o.product_name)}</div>
-              <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(t("orderNumShort"))} <span class="handle-ltr">${escapeHtml(String(o.id).slice(0, 12))}</span></div>
+              <div class="order-meta-grid">${escapeHtml(t("orderNumShort"))} <strong>${escapeHtml(o.order_code)}</strong> • ${escapeHtml(t("qtyShort"))} ${escapeHtml(String(o.quantity))} • ${escapeHtml(formatPi(o.gross_amount))}${o.seller_username ? `<br>${escapeHtml(t("sellerLabel"))} <span class="handle-ltr">@${escapeHtml(o.seller_username)}</span>` : ""}${o.notes ? `<br>${escapeHtml(t("addrShort"))} ${escapeHtml(o.notes)}` : ""}</div>
             </div>
             <span class="order-status-badge ${badgeClass}">${escapeHtml(badgeText)}</span>
           </div>
-          <div class="order-meta-grid">
-            <div><strong>${escapeHtml(t("priceField"))}</strong> ${escapeHtml(formatPi(o.gross_amount))} • <strong>${escapeHtml(t("qtyShort"))}</strong> ${escapeHtml(String(o.quantity))}</div>
-            ${seller ? `<div><strong>${escapeHtml(t("sellerLabel"))}</strong> <span class="handle-ltr">@${escapeHtml(seller)}</span></div>` : ""}
-            ${o.notes ? `<div><strong>${escapeHtml(t("addrShort"))}</strong> ${escapeHtml(o.notes)}</div>` : ""}
-          </div>
-          ${txRef ? `<div class="order-tx-row"><span class="order-tx-text">${escapeHtml(t("txRefShort"))} ${escapeHtml(txRef)}</span><button type="button" class="btn-copy-tx" onclick="copyOrderTxRef('${escapeHtml(txRef)}')">${escapeHtml(t("copyTxBtn"))}</button></div>` : ""}
+          ${o.txid ? `<div class="order-tx-row"><span class="order-tx-text">${escapeHtml(t("txRefShort"))} ${escapeHtml(o.txid)}</span><button type="button" class="btn-copy-tx" onclick="copyOrderTxRef('${escapeHtml(o.txid)}')">${escapeHtml(t("copyTxBtn"))}</button></div>` : ""}
           <div class="order-actions-row">
-            ${o.bucket === "escrow" ? `<button type="button" class="btn-order-confirm" onclick="confirmBuyerOrderDelivery('${escapeHtml(String(o.id))}')">${escapeHtml(t("confirmDeliveryBtn"))}</button>` : ""}
-            ${seller ? `<button type="button" class="btn-order-chat" onclick="closeModalById('ordersModal'); openChatModal({ peerHandle: '${escapeHtml(seller)}', productId: '${escapeHtml(String(o.product_id || ""))}', productName: '${escapeHtml(o.product_name || "")}' });">${escapeHtml(t("messageSellerBtn"))}</button>` : ""}
-            ${o.bucket !== "completed" ? `<button type="button" class="btn-order-dispute" onclick="openBuyerOrderDispute('${escapeHtml(String(o.id))}')">${escapeHtml(t("openDisputeBtn"))}</button>` : ""}
+            ${o.bucket === "escrow" ? `<button type="button" class="btn-order-confirm" onclick="buyerConfirmOrderDelivery('${escapeHtml(String(o.id))}', '${escapeHtml(o.order_code)}')">${escapeHtml(t("confirmDeliveryBtn"))}</button>` : ""}
+            ${o.seller_username ? `<button type="button" class="btn-order-chat" onclick="closeModalById('ordersModal'); openChatModal({ peerHandle: '${escapeHtml(o.seller_username)}', productId: '${escapeHtml(String(o.id))}', productName: '${escapeHtml(o.product_name)}' });">${escapeHtml(t("messageSellerBtn"))}</button>` : ""}
+            ${o.bucket !== "completed" && o.bucket !== "disputed" ? `<button type="button" class="btn-order-dispute" onclick="buyerOpenOrderDispute('${escapeHtml(String(o.id))}', '${escapeHtml(o.order_code)}', '${escapeHtml(o.seller_username)}')">${escapeHtml(t("openDisputeBtn"))}</button>` : ""}
           </div>
         </div>
       `;
     }).join("");
   }
 
-  async function openOrdersModal() {
-    await loadOrdersFromApi();
-    renderBuyerOrdersList();
-    document.getElementById("ordersModal").classList.add("open");
+  async function buyerConfirmOrderDelivery(orderId, orderCode) {
+    try {
+      const res = await fetch("/api/orders", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: orderId, order_code: orderCode, status: "released", qr_used: true, released_at: new Date().toISOString() })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.ok === false) throw new Error(data?.error || "تعذر تأكيد الاستلام.");
+      const target = userOrders.find((o) => String(o.id) === String(orderId));
+      if (target?.seller_username) {
+        await triggerNotification({
+          recipientUsername: target.seller_username, actorUsername: getCurrentUserHandle(), notifType: "escrow_released",
+          title: `✅ أكد المشتري الاستلام (${orderCode})`, body: `تم تحرير الضمان للطلب ${orderCode} بواسطة المشتري.`,
+          targetTab: "finance", referenceId: String(orderId)
+        });
+      }
+      await Promise.all([loadOrdersFromApi(), loadMerchantOrdersAndSummary()]);
+      renderBuyerOrdersList();
+      alert(`تم تأكيد الاستلام وتحرير الضمان للطلب ${orderCode}.`);
+    } catch (err) { alert(err?.message || "حدث خطأ أثناء تأكيد الاستلام."); }
   }
 
-  // ===== الإشعارات =====
-  async function triggerNotification({ recipientUsername, actorUsername, notifType, title, body, targetTab = "orders", referenceId = null }) {
+  async function buyerOpenOrderDispute(orderId, orderCode, sellerHandle) {
+    const reason = prompt(t("disputePrompt"));
+    if (!reason || !reason.trim()) return;
+    const buyer = getCurrentUserHandle() || "buyer";
+    try {
+      await fetch("/api/orders", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: orderId, order_code: orderCode, status: "disputed", dispute_reason: reason.trim() })
+      }).catch(() => null);
+      await triggerNotification({
+        recipientUsername: ADMIN_HANDLE, actorUsername: buyer, notifType: "dispute",
+        title: `⚠️ بلاغ نزاع جديد على الطلب (${orderCode})`, body: `المشتري @${buyer} ضد @${sellerHandle || "seller"}: ${reason.trim()}`,
+        targetTab: "disputes", referenceId: String(orderId)
+      });
+      await Promise.all([loadOrdersFromApi(), loadMerchantOrdersAndSummary()]);
+      renderBuyerOrdersList();
+      alert(t("disputeSubmittedToast"));
+    } catch (_) { alert("تعذر إرسال بلاغ النزاع حالياً."); }
+  }
+
+  async function loadOrdersFromApi() {
+    const buyer = getCurrentUserHandle();
+    if (!buyer) {
+      userOrders = [];
+      const el = document.getElementById("ordersCount"); if (el) el.textContent = "0";
+      renderBuyerOrdersList();
+      return;
+    }
+    try {
+      const res = await fetch(`/api/orders?buyer_username=${encodeURIComponent(buyer)}`);
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok && Array.isArray(data.orders)) {
+        userOrders = data.orders.map(normalizeDbOrder).filter((o) => normalizeHandle(o.buyer_username) === buyer);
+        const el = document.getElementById("ordersCount"); if (el) el.textContent = String(userOrders.length);
+        renderBuyerOrdersList();
+      }
+    } catch (err) { console.warn("loadOrdersFromApi error:", err); }
+  }
+
+  async function loadMerchantOrdersAndSummary() {
+    const seller = getCurrentUserHandle();
+    if (!seller) {
+      merchantOrders = [];
+      recalculateMerchantSummaryFromOrders([]);
+      return;
+    }
+    try {
+      const res = await fetch(`/api/orders?seller_username=${encodeURIComponent(seller)}`);
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok && Array.isArray(data.orders)) {
+        merchantOrders = data.orders.map(normalizeDbOrder).filter((o) => normalizeHandle(o.seller_username) === seller);
+        recalculateMerchantSummaryFromOrders(merchantOrders);
+        await syncLatestEscrowOrderToForm();
+      }
+    } catch (err) { console.warn("loadMerchantOrdersAndSummary error:", err); }
+  }
+
+  function openOrdersModal() {
+    document.getElementById("ordersModal").classList.add("open");
+    renderBuyerOrdersList();
+    loadOrdersFromApi();
+  }
+
+  // ===== الإشعارات والترحيب =====
+  function renderUserNotificationBadge() {
+    const pill = document.getElementById("userNotifCount");
+    if (!pill) return;
+    const count = Math.max(0, Number(userUnreadNotificationsCount || 0));
+    pill.textContent = String(count);
+    pill.classList.toggle("zero", count === 0);
+  }
+
+  async function triggerNotification({ recipientUsername, actorUsername, notifType, title, body, targetTab = "", referenceId = "" }) {
     const recipient = normalizeHandle(recipientUsername);
     if (!recipient) return;
     try {
       await fetch("/api/notifications", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ recipient_username: recipient, actor_username: normalizeHandle(actorUsername || ""), notif_type: notifType || "system", title, body: body || "", target_tab: targetTab, reference_id: referenceId })
+        body: JSON.stringify({
+          recipient_username: recipient, actor_username: normalizeHandle(actorUsername) || null,
+          notif_type: notifType || "general", title, body: body || "", target_tab: targetTab || null, reference_id: referenceId || null
+        })
       });
     } catch (_) {}
   }
 
-  function renderUserNotificationsBadge() {
-    const badge = document.getElementById("userNotifCount");
-    if (!badge) return;
-    const count = Number(userUnreadNotificationsCount || 0);
-    badge.textContent = String(count);
-    badge.classList.toggle("zero", count <= 0);
-  }
-
   async function loadUserNotifications() {
     const handle = getCurrentUserHandle();
-    if (!handle) { userNotifications = []; userUnreadNotificationsCount = 0; renderUserNotificationsBadge(); return; }
+    if (!handle) { userNotifications = []; userUnreadNotificationsCount = 0; renderUserNotificationBadge(); return; }
     try {
-      const res = await fetch(`/api/notifications?recipient=${encodeURIComponent(handle)}&limit=40`);
+      const res = await fetch(`/api/notifications?recipient_username=${encodeURIComponent(handle)}&limit=30`);
       const data = await res.json().catch(() => ({}));
-      if (res.ok && data.ok) {
-        userNotifications = Array.isArray(data.notifications) ? data.notifications : [];
+      if (res.ok && data.ok && Array.isArray(data.notifications)) {
+        userNotifications = data.notifications;
         userUnreadNotificationsCount = Number(data.unreadCount ?? userNotifications.filter((n) => !n.is_read).length);
-        renderUserNotificationsBadge();
+        renderUserNotificationBadge();
         if (document.getElementById("userNotificationsModal")?.classList.contains("open")) renderUserNotificationsModalList();
       }
     } catch (_) {}
@@ -4693,127 +4556,136 @@
     if (!userNotifications.length) { listEl.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-muted);font-size:12.5px;">لا توجد إشعارات حالياً.</div>`; return; }
 
     listEl.innerHTML = userNotifications.map((n) => `
-      <div class="user-notif-item ${n.is_read ? "" : "unread"}" onclick="handleUserNotificationClick('${escapeHtml(String(n.id))}', '${escapeHtml(String(n.notif_type || ""))}', '${escapeHtml(String(n.reference_id || ""))}', '${escapeHtml(String(n.actor_username || ""))}')">
-        <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;">
+      <div class="user-notif-item ${n.is_read ? "" : "unread"}" onclick="markUserNotificationRead('${escapeHtml(String(n.id))}', '${escapeHtml(String(n.notif_type || ""))}')">
+        <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:3px;">
           <strong style="font-size:12.5px;color:var(--text-main);">${escapeHtml(n.title || "إشعار")}</strong>
           <span style="font-size:10px;color:var(--text-muted);">${escapeHtml(formatDateTime(n.created_at))}</span>
         </div>
-        ${n.body ? `<div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">${escapeHtml(n.body)}</div>` : ""}
+        ${n.body ? `<div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(n.body)}</div>` : ""}
       </div>
     `).join("");
   }
 
-  async function handleUserNotificationClick(notifId, notifType, refId, actorUsername) {
-    try {
-      await fetch("/api/notifications", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: notifId, is_read: true }) });
-    } catch (_) {}
-    await loadUserNotifications();
-    closeModalById("userNotificationsModal");
+  function openUserNotificationsModal() { document.getElementById("userNotificationsModal").classList.add("open"); renderUserNotificationsModalList(); loadUserNotifications(); }
 
-    if (notifType === "welcome_user") { openWelcomePopupForUser(getCurrentUserHandle() || actorUsername || "user"); return; }
-    if (notifType === "chat_message") { await openChatModal({ peerHandle: normalizeHandle(actorUsername || refId || "") }); return; }
-    if (notifType === "community_reply" || notifType === "community_post") {
-      navigateTo("community");
-      const targetPost = catalogItems.find((i) => i.isCommunity && String(i.id) === String(refId));
-      if (targetPost) openCommunityThreadModal(targetPost.id);
-      return;
-    }
-    if (notifType === "new_order" || notifType === "escrow_released" || notifType === "dispute") { await openOrdersModal(); return; }
-    if (notifType === "product_approved" || notifType === "product_rejected" || notifType === "product_submitted") {
-      if (isApprovedMerchant || isCurrentUserAdmin()) navigateTo("merchant");
-    }
+  async function markUserNotificationRead(notifId, notifType = "") {
+    const handle = getCurrentUserHandle();
+    if (!handle) return;
+    try {
+      await fetch("/api/notifications", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: notifId, recipient_username: handle }) });
+      await loadUserNotifications();
+    } catch (_) {}
+    closeModalById("userNotificationsModal");
+    if (notifType === "new_order" || notifType === "escrow_released") { navigateTo("merchant"); refreshMerchantDashboardData(); }
+    else if (notifType === "chat_message") openInboxModal();
   }
 
   async function markAllUserNotificationsRead() {
     const handle = getCurrentUserHandle();
     if (!handle) return;
     try {
-      await fetch("/api/notifications", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ recipient_username: handle, mark_all_read: true }) });
+      await fetch("/api/notifications", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mark_all_read: true, recipient_username: handle }) });
       await loadUserNotifications();
     } catch (_) {}
   }
 
-  async function openUserNotificationsModal() {
-    await loadUserNotifications();
-    renderUserNotificationsModalList();
-    document.getElementById("userNotificationsModal").classList.add("open");
+  function openWelcomePopupForUser(username) {
+    const clean = normalizeHandle(username);
+    if (!clean) return;
+    const badge = document.getElementById("welcomeUserHandleBadge");
+    const titleEl = document.getElementById("welcomeModalTitleText");
+    const bodyEl = document.getElementById("welcomeUserMessageBody");
+    const ctaBtn = document.getElementById("welcomeCtaBtnText");
+    if (badge) badge.textContent = `@${clean}`;
+    if (titleEl) titleEl.textContent = t("welcomePopupTitle");
+    if (bodyEl) bodyEl.innerHTML = t("welcomeBodyHtml")(clean);
+    if (ctaBtn) ctaBtn.textContent = t("welcomeCtaBtn");
+    document.getElementById("welcomeUserModal")?.classList.add("open");
   }
 
-  // ===== المحادثات =====
-  let activeChatContext = { peerHandle: "", productId: null, productName: "" };
-  let chatPollTimer = null;
+  async function ensureWelcomeNotificationForUser(username) {
+    const clean = normalizeHandle(username);
+    if (!clean) return;
+    const storageKey = `nabta_welcome_notified_${clean}`;
+    let alreadyWelcomed = false;
+    try { alreadyWelcomed = localStorage.getItem(storageKey) === "1"; } catch (_) {}
+    if (alreadyWelcomed) return;
 
-  function buildThreadKey(userA, userB, productId = null) {
-    const pair = [normalizeHandle(userA), normalizeHandle(userB)].sort().join("__");
-    return productId ? `${pair}__prod_${productId}` : `${pair}__general`;
+    const welcomeTitle = t("welcomeNotifTitle")(clean);
+    const welcomeBody = t("welcomeBodyPlain")(clean);
+    try {
+      await triggerNotification({ recipientUsername: clean, actorUsername: ADMIN_HANDLE, notifType: "welcome", title: welcomeTitle, body: welcomeBody, targetTab: "home", referenceId: `welcome_${clean}` });
+      try { localStorage.setItem(storageKey, "1"); } catch (_) {}
+      await loadUserNotifications();
+    } catch (_) {}
+    openWelcomePopupForUser(clean);
   }
 
-  async function openChatModal({ peerHandle, productId = null, productName = "" }) {
-    const me = getCurrentUserHandle();
+  // ===== الدردشة =====
+  let activeChatContext = { peerHandle: "", productId: "", productName: "" };
+
+  function openChatModal({ peerHandle, productId = "", productName = "" }) {
     const peer = normalizeHandle(peerHandle);
-    if (!me) { alert("يرجى ربط حسابك أولاً لاستخدام الدردشة."); return; }
-    if (!peer || peer === me) { alert("تعذر فتح المحادثة مع هذا الحساب."); return; }
+    const me = getCurrentUserHandle();
+    if (!peer) { alert("بيانات البائع غير متوفرة للمحادثة."); return; }
+    if (me && peer === me) { alert("لا يمكنك مراسلة حسابك الخاص."); return; }
 
-    activeChatContext = { peerHandle: peer, productId: productId || null, productName: productName || "" };
+    activeChatContext = { peerHandle: peer, productId: String(productId || ""), productName: String(productName || "") };
     document.getElementById("chatModalTitle").textContent = `💬 @${peer}`;
-    document.getElementById("chatModalSubtitle").textContent = productName ? `بخصوص: ${productName}` : "محادثة مباشرة";
+    document.getElementById("chatModalSubtitle").textContent = productName ? `بخصوص: ${productName}` : "محادثة داخل المنصة";
+    document.getElementById("chatMessageInput").value = "";
     document.getElementById("chatModal").classList.add("open");
-
-    await loadChatMessages();
-    if (chatPollTimer) clearInterval(chatPollTimer);
-    chatPollTimer = setInterval(() => {
-      if (document.getElementById("chatModal")?.classList.contains("open")) loadChatMessages();
-    }, 5000);
+    loadChatMessages();
   }
 
   async function loadChatMessages() {
     const me = getCurrentUserHandle();
-    const { peerHandle, productId } = activeChatContext;
-    if (!me || !peerHandle) return;
-    const threadKey = buildThreadKey(me, peerHandle, productId);
+    const peer = activeChatContext.peerHandle;
     const box = document.getElementById("chatMessagesBox");
     if (!box) return;
+    if (!me || !peer) { box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;margin:auto;">اربط حسابك أولاً لعرض الرسائل.</div>`; return; }
 
     try {
-      const res = await fetch(`/api/messages?threadKey=${encodeURIComponent(threadKey)}&limit=80`);
+      const res = await fetch(`/api/messages?user_a=${encodeURIComponent(me)}&user_b=${encodeURIComponent(peer)}`);
       const data = await res.json().catch(() => ({}));
-      const messages = Array.isArray(data.messages) ? data.messages : [];
-      if (!messages.length) { box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;margin:auto;">${escapeHtml(t("emptyChatText"))}</div>`; return; }
+      const msgs = Array.isArray(data.messages) ? data.messages : [];
+      if (!msgs.length) { box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;margin:auto;">${escapeHtml(t("emptyChatText"))}</div>`; return; }
 
-      box.innerHTML = messages.map((m) => {
+      box.innerHTML = msgs.map((m) => {
         const isMine = normalizeHandle(m.sender_username) === me;
         return `
-          <div style="align-self:${isMine ? "flex-start" : "flex-end"};max-width:82%;background:${isMine ? "#eafaf1" : "#ffffff"};border:1px solid ${isMine ? "#a9dfbf" : "#e0e4e8"};border-radius:12px;padding:8px 10px;">
-            <div style="font-size:10px;color:var(--text-muted);margin-bottom:2px;">@${escapeHtml(m.sender_username)} • ${escapeHtml(formatDateTime(m.created_at, true))}</div>
-            <div style="font-size:12.5px;color:var(--text-main);line-height:1.45;word-break:break-word;">${escapeHtml(m.body)}</div>
+          <div style="align-self:${isMine ? "flex-start" : "flex-end"};max-width:82%;background:${isMine ? "#eafaf1" : "#ffffff"};border:1px solid ${isMine ? "#a9dfbf" : "#e0e4e8"};border-radius:12px;padding:8px 10px;font-size:12px;">
+            <div style="font-size:10px;font-weight:800;color:${isMine ? "var(--secondary-dark)" : "var(--primary)"};margin-bottom:2px;">@${escapeHtml(m.sender_username)}</div>
+            <div style="line-height:1.45;word-break:break-word;">${escapeHtml(m.body)}</div>
+            <div style="font-size:9.5px;color:var(--text-muted);margin-top:3px;text-align:end;">${escapeHtml(formatDateTime(m.created_at, true))}</div>
           </div>
         `;
       }).join("");
       box.scrollTop = box.scrollHeight;
-    } catch (_) {}
+    } catch (_) { box.innerHTML = `<div style="text-align:center;color:var(--danger);font-size:12px;margin:auto;">تعذر تحميل الرسائل.</div>`; }
   }
 
   async function handleSendChatMessage(event) {
     event.preventDefault();
     const me = getCurrentUserHandle();
-    const { peerHandle, productId, productName } = activeChatContext;
+    const peer = activeChatContext.peerHandle;
     const input = document.getElementById("chatMessageInput");
     const body = (input?.value || "").trim();
-    if (!me || !peerHandle || !body) return;
+    if (!body || !peer) return;
+    if (!me) { alert("يرجى ربط حسابك أولاً لإرسال الرسالة."); return; }
 
-    const threadKey = buildThreadKey(me, peerHandle, productId);
     try {
       const res = await fetch("/api/messages", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ thread_key: threadKey, sender_username: me, recipient_username: peerHandle, product_id: productId || null, body })
+        body: JSON.stringify({ sender_username: me, recipient_username: peer, product_id: activeChatContext.productId || null, body })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) throw new Error(data.error || "Failed to send message");
 
       await triggerNotification({
-        recipientUsername: peerHandle, actorUsername: me, notifType: "chat_message",
-        title: `💬 رسالة جديدة من @${me}`, body: productName ? `${productName}: ${body}` : body,
-        targetTab: "chat", referenceId: me
+        recipientUsername: peer, actorUsername: me, notifType: "chat_message",
+        title: `💬 رسالة جديدة من @${me}`, body: body.slice(0, 120),
+        targetTab: "messages", referenceId: activeChatContext.productId || me
       });
       input.value = "";
       await loadChatMessages();
@@ -4823,198 +4695,199 @@
   async function openInboxModal() {
     const me = getCurrentUserHandle();
     const listEl = document.getElementById("inboxThreadsList");
-    if (!me) { alert("يرجى ربط حسابك أولاً لعرض المحادثات."); return; }
     document.getElementById("inboxModal").classList.add("open");
-    if (listEl) listEl.innerHTML = `<div style="text-align:center;padding:14px;color:var(--text-muted);font-size:12px;">...</div>`;
+    if (!me) { listEl.innerHTML = `<div style="text-align:center;padding:16px;color:var(--text-muted);font-size:12.5px;">اربط حسابك أولاً لعرض محادثاتك.</div>`; return; }
 
+    listEl.innerHTML = `<div style="text-align:center;padding:14px;color:var(--text-muted);font-size:12px;">...</div>`;
     try {
-      const res = await fetch(`/api/messages?user=${encodeURIComponent(me)}&limit=120`);
+      const res = await fetch(`/api/messages?inbox_user=${encodeURIComponent(me)}`);
       const data = await res.json().catch(() => ({}));
-      const messages = Array.isArray(data.messages) ? data.messages : [];
-      const map = new Map();
-      for (const m of messages) {
-        const sender = normalizeHandle(m.sender_username);
-        const recipient = normalizeHandle(m.recipient_username);
-        const peer = sender === me ? recipient : sender;
-        if (!peer) continue;
-        const key = m.thread_key || buildThreadKey(me, peer, m.product_id);
-        if (!map.has(key)) map.set(key, { peer, productId: m.product_id || null, lastBody: m.body, lastAt: m.created_at });
-      }
-      const threads = Array.from(map.values());
+      const threads = Array.isArray(data.threads) ? data.threads : [];
       if (!threads.length) { listEl.innerHTML = `<div style="text-align:center;padding:16px;color:var(--text-muted);font-size:12.5px;">${escapeHtml(t("emptyInboxText"))}</div>`; return; }
 
       listEl.innerHTML = threads.map((th) => `
-        <div class="user-notif-item" onclick="closeModalById('inboxModal'); openChatModal({ peerHandle: '${escapeHtml(th.peer)}', productId: ${th.productId ? `'${escapeHtml(String(th.productId))}'` : "null"} });">
-          <div style="display:flex;justify-content:space-between;gap:8px;">
-            <strong style="font-size:13px;color:var(--primary);">@${escapeHtml(th.peer)}</strong>
-            <span style="font-size:10px;color:var(--text-muted);">${escapeHtml(formatDateTime(th.lastAt))}</span>
+        <div class="user-notif-item" onclick="closeModalById('inboxModal'); openChatModal({ peerHandle: '${escapeHtml(th.peer_username)}' });">
+          <div style="display:flex;justify-content:space-between;gap:6px;">
+            <strong style="font-size:13px;color:var(--primary);">@${escapeHtml(th.peer_username)}</strong>
+            <span style="font-size:10px;color:var(--text-muted);">${escapeHtml(formatDateTime(th.last_at))}</span>
           </div>
-          <div style="font-size:12px;color:var(--text-main);margin-top:3px;">${escapeHtml(th.lastBody || "")}</div>
+          <div style="font-size:12px;color:var(--text-main);margin-top:3px;">${escapeHtml(th.last_body || "")}</div>
         </div>
       `).join("");
-    } catch (_) {
-      if (listEl) listEl.innerHTML = `<div style="text-align:center;padding:16px;color:var(--danger);font-size:12px;">تعذر تحميل المحادثات.</div>`;
-    }
+    } catch (_) { listEl.innerHTML = `<div style="text-align:center;padding:16px;color:var(--danger);font-size:12.5px;">تعذر تحميل المحادثات.</div>`; }
   }
 
   // ===== المجتمع والمنتدى =====
+  let communityPostsCache = [];
   let activeCommunityThreadId = null;
 
-  function ensureCommunityStorageKey() { return "nabta_community_posts_v1"; }
-  function getCommunityLikesStorageKey() { const h = getCurrentUserHandle(); return h ? `nabta_community_likes_${h}` : "nabta_community_likes_guest"; }
-
-  function loadCommunityLikes() {
-    try { const arr = JSON.parse(localStorage.getItem(getCommunityLikesStorageKey()) || "[]"); return new Set(Array.isArray(arr) ? arr.map(String) : []); } catch (_) { return new Set(); }
+  function normalizeDbCommunityPost(row) {
+    let comments = [];
+    if (Array.isArray(row.comments)) comments = row.comments;
+    else if (typeof row.comments === "string" && row.comments.trim()) {
+      try { const p = JSON.parse(row.comments); if (Array.isArray(p)) comments = p; } catch (_) {}
+    }
+    let likes = [];
+    if (Array.isArray(row.likes)) likes = row.likes.map(normalizeHandle).filter(Boolean);
+    else if (typeof row.likes === "string" && row.likes.trim()) {
+      try { const p = JSON.parse(row.likes); if (Array.isArray(p)) likes = p.map(normalizeHandle).filter(Boolean); } catch (_) {}
+    }
+    return {
+      id: String(row.id ?? `COMM-${Date.now()}`), author: normalizeHandle(row.author_username || row.author || ADMIN_HANDLE),
+      chip: row.chip || "مناقشات المزارعين", title: row.title || "مشاركة مجتمعية", body: row.body || "",
+      likes, comments, createdAt: row.created_at || new Date().toISOString()
+    };
   }
-  function saveCommunityLikes(setObj) { try { localStorage.setItem(getCommunityLikesStorageKey(), JSON.stringify(Array.from(setObj))); } catch (_) {} }
 
-  function loadCommunityPostsFromStorage() {
+  async function loadCommunityPostsFromApi() {
     try {
-      const saved = JSON.parse(localStorage.getItem(ensureCommunityStorageKey()) || "[]");
-      if (Array.isArray(saved) && saved.length) {
-        const existingIds = new Set(catalogItems.map((i) => String(i.id)));
-        for (const p of saved) {
-          if (p && !existingIds.has(String(p.id))) {
-            catalogItems.push({ ...p, isCommunity: true, category: "community", approvalStatus: "approved", isActive: true, comments: Array.isArray(p.comments) ? p.comments : [], likesCount: Number(p.likesCount || 0) });
-          }
-        }
+      const res = await fetch("/api/community");
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok && Array.isArray(data.posts)) {
+        communityPostsCache = data.posts.map(normalizeDbCommunityPost);
+        if (activePage === "community") renderSubpageItems("community", activeChipByPage.community || subpagesChips.community[0]);
+        if (activeCommunityThreadId) openCommunityThreadModal(activeCommunityThreadId, true);
       }
     } catch (_) {}
   }
 
-  function saveCommunityPostsToStorage() {
-    try {
-      const posts = catalogItems.filter((i) => i && i.isCommunity).map((p) => ({
-        id: p.id, name: p.name, desc: p.desc, chip: p.chip || "مناقشات المزارعين",
-        author: normalizeHandle(p.author || p.sellerUsername || ADMIN_HANDLE), sellerUsername: normalizeHandle(p.sellerUsername || p.author || ADMIN_HANDLE),
-        createdAt: p.createdAt || new Date().toISOString(), likesCount: Number(p.likesCount || 0),
-        comments: Array.isArray(p.comments) ? p.comments : [], icon: p.icon || "💬"
-      }));
-      localStorage.setItem(ensureCommunityStorageKey(), JSON.stringify(posts));
-    } catch (_) {}
-  }
-
-  function openNewCommunityPostModal() {
-    if (!getCurrentUserHandle()) { alert("يرجى ربط حسابك أولاً للمشاركة في المجتمع."); return; }
-    document.getElementById("communityPostModal")?.classList.add("open");
+  function openCommunityPostModal() {
+    if (!getCurrentUserHandle()) { alert("يرجى ربط حسابك أولاً للنشر في المجتمع."); return; }
+    document.getElementById("communityPostModal").classList.add("open");
   }
 
   async function submitCommunityPost(event) {
     event.preventDefault();
     const author = getCurrentUserHandle();
     if (!author) { alert("يرجى ربط حسابك أولاً."); return; }
-    const chip = document.getElementById("commPostChip")?.value || "مناقشات المزارعين";
-    const title = (document.getElementById("commPostTitle")?.value || "").trim();
-    const body = (document.getElementById("commPostBody")?.value || "").trim();
+    const chip = document.getElementById("commPostChip").value;
+    const title = document.getElementById("commPostTitle").value.trim();
+    const body = document.getElementById("commPostBody").value.trim();
     if (!title || !body) return;
 
-    const newPost = {
-      id: "COMM-" + Date.now(), name: title, desc: body, chip, category: "community", isCommunity: true,
-      approvalStatus: "approved", isActive: true, author, sellerUsername: author, createdAt: new Date().toISOString(),
-      likesCount: 0, comments: [], icon: "💬", priceText: `0 ${uiText("btn_comment")}`, location: uiText("community_title")
-    };
-    catalogItems.unshift(newPost);
-    saveCommunityPostsToStorage();
-    document.getElementById("commPostTitle").value = "";
-    document.getElementById("commPostBody").value = "";
-    closeModalById("communityPostModal");
-    if (activePage === "community") initSubpage("community");
+    try {
+      const res = await fetch("/api/community", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ author_username: author, chip, title, body })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || "Failed to publish post");
+
+      document.getElementById("commPostTitle").value = "";
+      document.getElementById("commPostBody").value = "";
+      closeModalById("communityPostModal");
+      await loadCommunityPostsFromApi();
+    } catch (err) { alert(err.message || "تعذر نشر الموضوع."); }
   }
 
-  function toggleCommunityPostLike(postId) {
-    const post = catalogItems.find((i) => i.isCommunity && String(i.id) === String(postId));
-    if (!post) return;
-    const likesSet = loadCommunityLikes();
-    const key = String(postId);
-    if (likesSet.has(key)) { likesSet.delete(key); post.likesCount = Math.max(0, Number(post.likesCount || 0) - 1); }
-    else { likesSet.add(key); post.likesCount = Number(post.likesCount || 0) + 1; }
-    saveCommunityLikes(likesSet);
-    saveCommunityPostsToStorage();
-    if (activePage === "community") renderSubpageItems("community", activeChipByPage.community || "مناقشات المزارعين");
-  }
-
-  function openCommunityThreadModal(postId) {
-    const post = catalogItems.find((i) => i.isCommunity && String(i.id) === String(postId));
-    if (!post) return;
-    activeCommunityThreadId = post.id;
-    const author = normalizeHandle(post.author || post.sellerUsername || ADMIN_HANDLE);
+  async function toggleCommunityPostLike(postId) {
     const me = getCurrentUserHandle();
-    const comments = Array.isArray(post.comments) ? post.comments : [];
+    if (!me) { alert("يرجى ربط حسابك أولاً للإعجاب."); return; }
+    try {
+      const res = await fetch("/api/community", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "toggle_like", id: postId, actor_username: me })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) await loadCommunityPostsFromApi();
+    } catch (_) {}
+  }
 
-    document.getElementById("commThreadTitle").textContent = post.name;
-    document.getElementById("commThreadMeta").innerHTML = `<span class="handle-ltr">@${escapeHtml(author)}</span> • ${escapeHtml(trSubchip(post.chip || "مناقشات المزارعين"))} • ${escapeHtml(formatDateTime(post.createdAt))}`;
-    document.getElementById("commThreadBody").textContent = post.desc || "";
-    document.getElementById("commThreadCommentsCount").textContent = String(comments.length);
+  function openCommunityThreadModal(postId, silentRefresh = false) {
+    const post = communityPostsCache.find((p) => String(p.id) === String(postId));
+    if (!post) return;
+    activeCommunityThreadId = String(post.id);
+    const me = getCurrentUserHandle();
 
-    const actionBox = document.getElementById("commThreadAuthorAction");
-    if (actionBox) {
-      actionBox.innerHTML = (me && author && me !== author)
-        ? `<button type="button" class="btn-mini-outline" onclick="closeModalById('communityThreadModal'); openChatModal({ peerHandle: '${escapeHtml(author)}', productName: '${escapeHtml(post.name)}' });">💬 مراسلة الكاتب (@${escapeHtml(author)})</button>`
-        : "";
-    }
+    document.getElementById("commThreadTitle").textContent = post.title;
+    document.getElementById("commThreadMeta").textContent = `@${post.author} • ${trSubchip(post.chip)} • ${formatDateTime(post.createdAt)}`;
+    document.getElementById("commThreadBody").textContent = post.body;
+    document.getElementById("commThreadCommentsCount").textContent = String((post.comments || []).length);
 
-    const listEl = document.getElementById("commThreadCommentsList");
-    if (listEl) {
-      listEl.innerHTML = comments.length
-        ? comments.map((c) => `<div class="community-comment-item"><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><strong class="handle-ltr" style="color:var(--primary);">@${escapeHtml(c.author || "member")}</strong><span style="font-size:10px;color:var(--text-muted);">${escapeHtml(formatDateTime(c.createdAt))}</span></div><div style="color:var(--text-main);line-height:1.5;">${escapeHtml(c.text)}</div></div>`).join("")
-        : `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:10px;">لا توجد تعليقات بعد.</div>`;
-    }
-    document.getElementById("communityThreadModal")?.classList.add("open");
+    const actionEl = document.getElementById("commThreadAuthorAction");
+    actionEl.innerHTML = me && me !== post.author
+      ? `<button type="button" class="btn-mini-outline" onclick="closeModalById('communityThreadModal'); openChatModal({ peerHandle: '${escapeHtml(post.author)}', productId: '${escapeHtml(post.id)}', productName: '${escapeHtml(post.title)}' });">💬 مراسلة الكاتب (@${escapeHtml(post.author)})</button>`
+      : "";
+
+    const commentsList = document.getElementById("commThreadCommentsList");
+    commentsList.innerHTML = (post.comments || []).length
+      ? post.comments.map((c) => `
+          <div class="community-comment-item">
+            <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-muted);margin-bottom:3px;">
+              <strong style="color:var(--primary);">@${escapeHtml(c.author || "member")}</strong>
+              <span>${escapeHtml(formatDateTime(c.createdAt))}</span>
+            </div>
+            <div style="line-height:1.5;">${escapeHtml(c.text || "")}</div>
+          </div>
+        `).join("")
+      : `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:10px;">لا توجد تعليقات بعد.</div>`;
+
+    if (!silentRefresh) document.getElementById("communityThreadModal").classList.add("open");
   }
 
   async function submitCommunityComment(event) {
     event.preventDefault();
     const me = getCurrentUserHandle();
-    if (!me) { alert("يرجى ربط حسابك أولاً لإضافة تعليق."); return; }
+    if (!me) { alert("يرجى ربط حسابك أولاً للتعليق."); return; }
     const input = document.getElementById("commCommentInput");
     const text = (input?.value || "").trim();
     if (!text || !activeCommunityThreadId) return;
-    const post = catalogItems.find((i) => i.isCommunity && String(i.id) === String(activeCommunityThreadId));
-    if (!post) return;
 
-    if (!Array.isArray(post.comments)) post.comments = [];
-    post.comments.push({ id: "CMT-" + Date.now(), author: me, text, createdAt: new Date().toISOString() });
-    saveCommunityPostsToStorage();
-
-    const author = normalizeHandle(post.author || post.sellerUsername || "");
-    if (author && author !== me) {
-      await triggerNotification({
-        recipientUsername: author, actorUsername: me, notifType: "community_reply",
-        title: `💬 رد جديد من @${me} على منشورك`, body: `${post.name}: ${text}`,
-        targetTab: "community", referenceId: String(post.id)
+    try {
+      const res = await fetch("/api/community", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "add_comment", id: activeCommunityThreadId, author_username: me, text })
       });
-    }
-    input.value = "";
-    openCommunityThreadModal(post.id);
-    if (activePage === "community") renderSubpageItems("community", activeChipByPage.community || "مناقشات المزارعين");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || "Failed to add comment");
+
+      const post = communityPostsCache.find((p) => String(p.id) === String(activeCommunityThreadId));
+      if (post?.author && post.author !== me) {
+        await triggerNotification({
+          recipientUsername: post.author, actorUsername: me, notifType: "community_comment",
+          title: `💬 تعليق جديد على موضوعك: ${post.title}`, body: text.slice(0, 120),
+          targetTab: "community", referenceId: post.id
+        });
+      }
+      input.value = "";
+      await loadCommunityPostsFromApi();
+    } catch (err) { alert(err.message || "تعذر إضافة التعليق."); }
   }
 
-  function renderSubpageItems(pageKey, selectedChip) {
+  function renderSubpageItems(pageKey, chipName) {
     const grid = document.getElementById(`grid-${pageKey}`);
     if (!grid) return;
 
     if (pageKey === "community") {
-      const likesSet = loadCommunityLikes();
-      const posts = catalogItems.filter((item) => item.isCommunity && (!selectedChip || item.chip === selectedChip));
-      const toolbarHtml = `<div class="community-toolbar-card" style="grid-column:1/-1;margin:0 0 8px 0;"><span style="font-size:12px;font-weight:700;color:var(--text-main);">${escapeHtml(uiText("community_title"))}</span><button type="button" class="btn-mini-green" onclick="openNewCommunityPostModal()">${escapeHtml(uiText("btn_new_post"))}</button></div>`;
-      if (!posts.length) { grid.innerHTML = `${toolbarHtml}<div style="grid-column:1/-1;text-align:center;padding:20px;font-size:13px;color:var(--text-muted);">${escapeHtml(t("noSubpageItems"))}</div>`; return; }
+      const toolbarHtml = `
+        <div class="community-toolbar-card" style="grid-column:1/-1;margin:0 0 4px 0;">
+          <span style="font-size:12px;font-weight:700;color:var(--text-muted);">${escapeHtml(trSubchip(chipName || ""))}</span>
+          <button type="button" class="btn-mini-green" onclick="openCommunityPostModal()">${escapeHtml(uiText("btn_new_post"))}</button>
+        </div>
+      `;
+      const me = getCurrentUserHandle();
+      const filteredPosts = communityPostsCache.filter((p) => !chipName || p.chip === chipName);
+      if (!filteredPosts.length) {
+        grid.innerHTML = `${toolbarHtml}<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--text-muted);font-size:13px;">${escapeHtml(t("noSubpageItems"))}</div>`;
+        return;
+      }
 
-      grid.innerHTML = toolbarHtml + posts.map((post) => {
-        const author = normalizeHandle(post.author || post.sellerUsername || ADMIN_HANDLE);
-        const isLiked = likesSet.has(String(post.id));
-        const likesCount = Number(post.likesCount || 0);
-        const commentsCount = Array.isArray(post.comments) ? post.comments.length : 0;
+      grid.innerHTML = toolbarHtml + filteredPosts.map((p) => {
+        const liked = Boolean(me && Array.isArray(p.likes) && p.likes.includes(me));
         return `
           <div class="community-post-card">
-            <div class="community-post-header"><span class="handle-ltr">@${escapeHtml(author)} • ${escapeHtml(formatDateTime(post.createdAt))}</span><span class="community-tag-pill">${escapeHtml(trSubchip(post.chip || "مناقشات المزارعين"))}</span></div>
-            <div class="community-post-title">${escapeHtml(post.name)}</div>
-            <div class="community-post-excerpt">${escapeHtml(post.desc || "")}</div>
+            <div class="community-post-header">
+              <span><span class="handle-ltr">@${escapeHtml(p.author)}</span> • ${escapeHtml(formatDateTime(p.createdAt))}</span>
+              <span class="community-tag-pill">${escapeHtml(trSubchip(p.chip))}</span>
+            </div>
+            <div class="community-post-title">${escapeHtml(p.title)}</div>
+            <div class="community-post-excerpt">${escapeHtml(p.body)}</div>
             <div class="community-post-stats">
               <div style="display:flex;gap:6px;align-items:center;">
-                <button type="button" class="community-like-btn ${isLiked ? "liked" : ""}" onclick="toggleCommunityPostLike('${escapeHtml(String(post.id))}')">${escapeHtml(isLiked ? uiText("btn_liked") : uiText("btn_like"))} (${likesCount})</button>
-                <span>💬 ${commentsCount} ${escapeHtml(uiText("btn_comment"))}</span>
+                <button type="button" class="community-like-btn ${liked ? "liked" : ""}" onclick="toggleCommunityPostLike('${escapeHtml(p.id)}')">${escapeHtml(liked ? uiText("btn_liked") : uiText("btn_like"))} (${(p.likes || []).length})</button>
+                <button type="button" class="btn-mini-outline" onclick="openCommunityThreadModal('${escapeHtml(p.id)}')">💬 ${escapeHtml(uiText("btn_comment"))} (${(p.comments || []).length})</button>
               </div>
-              <button type="button" class="btn-mini-outline" onclick="openCommunityThreadModal('${escapeHtml(String(post.id))}')">${escapeHtml(uiText("btn_open_thread"))}</button>
+              <button type="button" class="btn-mini-outline" onclick="openCommunityThreadModal('${escapeHtml(p.id)}')">${escapeHtml(uiText("btn_open_thread"))}</button>
             </div>
           </div>
         `;
@@ -5022,36 +4895,60 @@
       return;
     }
 
-    const items = catalogItems.filter((item) => isProductPubliclyVisible(item) && item.category === pageKey && (!selectedChip || item.chip === selectedChip));
-    grid.innerHTML = items.length ? items.map((item) => buildProductCardHTML(item)).join("") : `<div style="grid-column:1/-1;text-align:center;padding:20px;font-size:13px;color:var(--text-muted);">${escapeHtml(t("noSubpageItems"))}</div>`;
+    const list = catalogItems.filter((i) => isProductPubliclyVisible(i) && i.category === pageKey && (!chipName || i.chip === chipName));
+    grid.innerHTML = list.length ? list.map((item) => buildProductCardHTML(item)).join("") : `<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--text-muted);font-size:13px;">${escapeHtml(t("noSubpageItems"))}</div>`;
   }
 
-  let forumTopics = [];
+  let forumTopicsCache = [];
   let activeForumBoard = "all";
   let activeForumSort = "latest";
   let activeForumTopicId = null;
 
-  function loadForumTopics() {
-    try {
-      const saved = JSON.parse(localStorage.getItem("nabta_forum_topics_v1") || "null");
-      forumTopics = Array.isArray(saved) && saved.length ? saved : JSON.parse(JSON.stringify(DEFAULT_FORUM_TOPICS));
-    } catch (_) { forumTopics = JSON.parse(JSON.stringify(DEFAULT_FORUM_TOPICS)); }
+  function normalizeDbForumTopic(row) {
+    let replies = [];
+    if (Array.isArray(row.replies)) replies = row.replies;
+    else if (typeof row.replies === "string" && row.replies.trim()) {
+      try { const p = JSON.parse(row.replies); if (Array.isArray(p)) replies = p; } catch (_) {}
+    }
+    let likes = [];
+    if (Array.isArray(row.likes)) likes = row.likes.map(normalizeHandle).filter(Boolean);
+    else if (typeof row.likes === "string" && row.likes.trim()) {
+      try { const p = JSON.parse(row.likes); if (Array.isArray(p)) likes = p.map(normalizeHandle).filter(Boolean); } catch (_) {}
+    }
+    return {
+      id: String(row.id ?? `FRM-${Date.now()}`), board: row.board || "crops",
+      title: row.title || "موضوع في المنتدى", body: row.body || "",
+      author: normalizeHandle(row.author_username || row.author || ADMIN_HANDLE),
+      isPinned: Boolean(row.is_pinned ?? row.isPinned), likes, replies,
+      createdAt: row.created_at || new Date().toISOString(), lastActivityAt: row.last_activity_at || row.created_at || new Date().toISOString()
+    };
   }
-  function saveForumTopics() { try { localStorage.setItem("nabta_forum_topics_v1", JSON.stringify(forumTopics)); } catch (_) {} }
+
+  async function loadForumTopicsFromApi() {
+    try {
+      const res = await fetch("/api/forum");
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok && Array.isArray(data.topics)) {
+        forumTopicsCache = data.topics.map(normalizeDbForumTopic);
+        if (activePage === "forum") renderForumThreads();
+        if (activeForumTopicId) openForumTopicModal(activeForumTopicId, true);
+      } else if (!forumTopicsCache.length) forumTopicsCache = DEFAULT_FORUM_TOPICS.map(normalizeDbForumTopic);
+    } catch (_) {
+      if (!forumTopicsCache.length) forumTopicsCache = DEFAULT_FORUM_TOPICS.map(normalizeDbForumTopic);
+    }
+  }
 
   function filterForumBoard(boardKey, btnEl) {
     activeForumBoard = boardKey || "all";
-    document.querySelectorAll("#forumBoardsBar .chip").forEach((c) => c.classList.remove("active"));
+    document.querySelectorAll("#forumBoardsBar .chip").forEach((b) => b.classList.remove("active"));
     if (btnEl) btnEl.classList.add("active");
     renderForumThreads();
   }
 
-  function setForumSort(sortMode) {
-    activeForumSort = sortMode === "active" ? "active" : "latest";
-    const latestBtn = document.getElementById("forumSortLatestBtn");
-    const activeBtn = document.getElementById("forumSortActiveBtn");
-    if (latestBtn) latestBtn.className = activeForumSort === "latest" ? "btn-mini-green" : "btn-mini-outline";
-    if (activeBtn) activeBtn.className = activeForumSort === "active" ? "btn-mini-green" : "btn-mini-outline";
+  function setForumSort(sortKey) {
+    activeForumSort = sortKey === "active" ? "active" : "latest";
+    document.getElementById("forumSortLatestBtn").className = activeForumSort === "latest" ? "btn-mini-green" : "btn-mini-outline";
+    document.getElementById("forumSortActiveBtn").className = activeForumSort === "active" ? "btn-mini-green" : "btn-mini-outline";
     renderForumThreads();
   }
 
@@ -5059,42 +4956,38 @@
     const listEl = document.getElementById("forumThreadsList");
     if (!listEl) return;
     const me = getCurrentUserHandle();
-    const filtered = forumTopics.filter((tp) => activeForumBoard === "all" || tp.board === activeForumBoard);
-    filtered.sort((a, b) => {
-      if (Boolean(a.isPinned) !== Boolean(b.isPinned)) return a.isPinned ? -1 : 1;
-      if (activeForumSort === "active") {
-        const scoreA = (a.replies?.length || 0) * 2 + (a.likes?.length || 0);
-        const scoreB = (b.replies?.length || 0) * 2 + (b.likes?.length || 0);
-        if (scoreB !== scoreA) return scoreB - scoreA;
-      }
-      return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
-    });
+    const filtered = forumTopicsCache
+      .filter((topic) => activeForumBoard === "all" || topic.board === activeForumBoard)
+      .sort((a, b) => {
+        if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
+        return activeForumSort === "active"
+          ? (new Date(b.lastActivityAt || b.createdAt).getTime() + (b.replies?.length || 0) * 3600000) - (new Date(a.lastActivityAt || a.createdAt).getTime() + (a.replies?.length || 0) * 3600000)
+          : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      });
 
-    if (!filtered.length) { listEl.innerHTML = `<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">${escapeHtml(t("forumNoTopicsText"))}</div>`; return; }
+    if (!filtered.length) { listEl.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px;">${escapeHtml(t("forumNoTopicsText"))}</div>`; return; }
 
-    listEl.innerHTML = filtered.map((tp) => {
-      const replies = Array.isArray(tp.replies) ? tp.replies : [];
-      const likes = Array.isArray(tp.likes) ? tp.likes : [];
-      const hasAccepted = replies.some((r) => r.accepted);
-      const isLiked = me && likes.includes(me);
+    listEl.innerHTML = filtered.map((topic) => {
+      const liked = Boolean(me && Array.isArray(topic.likes) && topic.likes.includes(me));
+      const hasAccepted = (topic.replies || []).some((r) => r.accepted);
       return `
-        <div class="forum-topic-card ${tp.isPinned ? "pinned" : ""}">
+        <div class="forum-topic-card ${topic.isPinned ? "pinned" : ""}">
           <div class="community-post-header">
-            <span class="handle-ltr">@${escapeHtml(tp.author || ADMIN_HANDLE)} • ${escapeHtml(formatDateTime(tp.createdAt))}</span>
-            <div style="display:flex;gap:5px;align-items:center;">
-              ${tp.isPinned ? `<span class="forum-pin-pill">${escapeHtml(t("forumPinnedBadge"))}</span>` : ""}
-              <span class="community-tag-pill">${escapeHtml(getForumBoardLabel(tp.board))}</span>
+            <span><span class="handle-ltr">@${escapeHtml(topic.author)}</span> • ${escapeHtml(formatDateTime(topic.createdAt))}</span>
+            <div style="display:flex;gap:4px;align-items:center;">
+              ${topic.isPinned ? `<span class="forum-pin-pill">${escapeHtml(t("forumPinnedBadge"))}</span>` : ""}
+              <span class="community-tag-pill">${escapeHtml(getForumBoardLabel(topic.board))}</span>
             </div>
           </div>
-          <div class="community-post-title">${escapeHtml(tp.title)}</div>
-          <div class="community-post-excerpt">${escapeHtml(tp.body)}</div>
+          <div class="community-post-title">${escapeHtml(topic.title)}</div>
+          <div class="community-post-excerpt">${escapeHtml(topic.body)}</div>
           <div class="community-post-stats">
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <button type="button" class="community-like-btn ${isLiked ? "liked" : ""}" onclick="toggleForumTopicLike('${escapeHtml(tp.id)}')">${escapeHtml(isLiked ? uiText("btn_liked") : uiText("btn_like"))} (${likes.length})</button>
-              <span>💬 ${replies.length}</span>
-              ${hasAccepted ? `<span style="color:var(--secondary-dark);font-weight:800;">${escapeHtml(t("forumAcceptedBadge"))}</span>` : ""}
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="community-like-btn ${liked ? "liked" : ""}" onclick="toggleForumTopicLike('${escapeHtml(topic.id)}')">${escapeHtml(liked ? uiText("btn_liked") : uiText("btn_like"))} (${(topic.likes || []).length})</button>
+              <span style="font-size:11px;color:var(--text-muted);">💬 ${(topic.replies || []).length}</span>
+              ${hasAccepted ? `<span class="status-pill active">${escapeHtml(t("forumAcceptedBadge"))}</span>` : ""}
             </div>
-            <button type="button" class="btn-mini-outline" onclick="openForumTopicModal('${escapeHtml(tp.id)}')">${escapeHtml(t("forumOpenTopicBtn"))}</button>
+            <button type="button" class="btn-mini-outline" onclick="openForumTopicModal('${escapeHtml(topic.id)}')">${escapeHtml(t("forumOpenTopicBtn"))}</button>
           </div>
         </div>
       `;
@@ -5102,212 +4995,238 @@
   }
 
   function openForumNewTopicModal() {
-    if (!getCurrentUserHandle()) { alert("يرجى ربط حسابك أولاً لفتح موضوع جديد في المنتدى."); return; }
-    document.getElementById("forumNewTopicModal")?.classList.add("open");
+    if (!getCurrentUserHandle()) { alert("يرجى ربط حسابك أولاً لفتح موضوع في المنتدى."); return; }
+    document.getElementById("forumNewTopicModal").classList.add("open");
   }
 
-  function submitForumNewTopic(event) {
+  async function submitForumNewTopic(event) {
     event.preventDefault();
     const author = getCurrentUserHandle();
     if (!author) { alert("يرجى ربط حسابك أولاً."); return; }
-    const board = document.getElementById("forumTopicBoard")?.value || "crops";
-    const title = (document.getElementById("forumTopicTitle")?.value || "").trim();
-    const body = (document.getElementById("forumTopicBody")?.value || "").trim();
+    const board = document.getElementById("forumTopicBoard").value;
+    const title = document.getElementById("forumTopicTitle").value.trim();
+    const body = document.getElementById("forumTopicBody").value.trim();
     if (!title || !body) return;
 
-    forumTopics.unshift({ id: "FRM-" + Date.now(), board, title, body, author, isPinned: false, likes: [], createdAt: new Date().toISOString(), replies: [] });
-    saveForumTopics();
-    document.getElementById("forumTopicTitle").value = "";
-    document.getElementById("forumTopicBody").value = "";
-    closeModalById("forumNewTopicModal");
-    renderForumThreads();
+    try {
+      const res = await fetch("/api/forum", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ author_username: author, board, title, body })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || "Failed to publish topic");
+
+      document.getElementById("forumTopicTitle").value = "";
+      document.getElementById("forumTopicBody").value = "";
+      closeModalById("forumNewTopicModal");
+      await loadForumTopicsFromApi();
+    } catch (err) { alert(err.message || "تعذر نشر الموضوع."); }
   }
 
-  function toggleForumTopicLike(topicId) {
+  async function toggleForumTopicLike(topicId) {
     const me = getCurrentUserHandle();
-    if (!me) { alert("يرجى ربط حسابك أولاً للإعجاب بالمواضيع."); return; }
-    const tp = forumTopics.find((tItem) => String(tItem.id) === String(topicId));
-    if (!tp) return;
-    if (!Array.isArray(tp.likes)) tp.likes = [];
-    const idx = tp.likes.indexOf(me);
-    if (idx >= 0) tp.likes.splice(idx, 1); else tp.likes.push(me);
-    saveForumTopics();
-    renderForumThreads();
+    if (!me) { alert("يرجى ربط حسابك أولاً للإعجاب."); return; }
+    try {
+      const res = await fetch("/api/forum", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "toggle_like", id: topicId, actor_username: me })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) await loadForumTopicsFromApi();
+    } catch (_) {}
   }
 
-  function openForumTopicModal(topicId) {
-    const tp = forumTopics.find((tItem) => String(tItem.id) === String(topicId));
-    if (!tp) return;
-    activeForumTopicId = tp.id;
+  function openForumTopicModal(topicId, silentRefresh = false) {
+    const topic = forumTopicsCache.find((tp) => String(tp.id) === String(topicId));
+    if (!topic) return;
+    activeForumTopicId = String(topic.id);
     const me = getCurrentUserHandle();
-    const isAdmin = isCurrentUserAdmin();
-    const isAuthor = me && normalizeHandle(tp.author) === me;
-    const replies = Array.isArray(tp.replies) ? tp.replies : [];
 
-    document.getElementById("forumModalTitle").textContent = tp.title;
-    document.getElementById("forumModalMeta").innerHTML = `<span class="handle-ltr">@${escapeHtml(tp.author || ADMIN_HANDLE)}</span> • ${escapeHtml(getForumBoardLabel(tp.board))} • ${escapeHtml(formatDateTime(tp.createdAt))}`;
-    document.getElementById("forumModalBody").textContent = tp.body;
-    document.getElementById("forumModalRepliesHeading").innerHTML = `${escapeHtml(t("forumRepliesHeadingPrefix"))} (<span id="forumModalRepliesCount">${replies.length}</span>)`;
+    document.getElementById("forumModalTitle").textContent = topic.title;
+    document.getElementById("forumModalMeta").textContent = `@${topic.author} • ${getForumBoardLabel(topic.board)} • ${formatDateTime(topic.createdAt)}`;
+    document.getElementById("forumModalBody").textContent = topic.body;
+    document.getElementById("forumModalRepliesHeading").innerHTML = `${escapeHtml(t("forumRepliesHeadingPrefix"))} (<span id="forumModalRepliesCount">${(topic.replies || []).length}</span>)`;
 
     const actionsEl = document.getElementById("forumModalActions");
-    if (actionsEl) {
-      const btns = [];
-      if (isAdmin) btns.push(`<button type="button" class="btn-mini-outline" onclick="toggleForumPin('${escapeHtml(tp.id)}')">${tp.isPinned ? "إلغاء التثبيت" : "تثبيت الموضوع"}</button>`);
-      if (me && normalizeHandle(tp.author) !== me) btns.push(`<button type="button" class="btn-mini-outline" onclick="closeModalById('forumTopicModal'); openChatModal({ peerHandle: '${escapeHtml(tp.author)}', productName: '${escapeHtml(tp.title)}' });">💬 مراسلة الكاتب</button>`);
-      actionsEl.innerHTML = btns.join("");
-    }
+    const buttons = [];
+    if (me && me !== topic.author) buttons.push(`<button type="button" class="btn-mini-outline" onclick="closeModalById('forumTopicModal'); openChatModal({ peerHandle: '${escapeHtml(topic.author)}', productId: '${escapeHtml(topic.id)}', productName: '${escapeHtml(topic.title)}' });">💬 مراسلة الكاتب (@${escapeHtml(topic.author)})</button>`);
+    if (me === ADMIN_HANDLE) buttons.push(`<button type="button" class="btn-mini-outline" onclick="toggleForumPin('${escapeHtml(topic.id)}')">${topic.isPinned ? "إلغاء التثبيت" : "📌 تثبيت الموضوع"}</button>`);
+    actionsEl.innerHTML = buttons.join("");
 
-    const repliesEl = document.getElementById("forumModalRepliesList");
-    if (repliesEl) {
-      repliesEl.innerHTML = replies.length
-        ? replies.map((r) => `
-            <div class="forum-reply-item ${r.accepted ? "accepted" : ""}">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
-                <span class="handle-ltr" style="font-weight:800;color:var(--primary);">@${escapeHtml(r.author || "member")}</span>
-                <span style="font-size:10px;color:var(--text-muted);">${escapeHtml(formatDateTime(r.createdAt))}</span>
-              </div>
-              <div style="color:var(--text-main);line-height:1.55;margin-bottom:5px;">${escapeHtml(r.text)}</div>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                ${r.accepted ? `<span style="font-size:10.5px;font-weight:800;color:var(--secondary-dark);">${escapeHtml(t("forumAcceptedBadge"))}</span>` : "<span></span>"}
-                ${(isAuthor || isAdmin) && !r.accepted ? `<button type="button" class="btn-mini-outline" onclick="acceptForumReply('${escapeHtml(tp.id)}', '${escapeHtml(r.id)}')">${escapeHtml(t("forumAcceptReplyBtn"))}</button>` : ""}
-              </div>
+    const repliesList = document.getElementById("forumModalRepliesList");
+    repliesList.innerHTML = (topic.replies || []).length
+      ? topic.replies.map((r) => `
+          <div class="forum-reply-item ${r.accepted ? "accepted" : ""}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10.5px;color:var(--text-muted);margin-bottom:4px;">
+              <span><strong style="color:var(--primary);">@${escapeHtml(r.author || "member")}</strong> • ${escapeHtml(formatDateTime(r.createdAt))}</span>
+              ${r.accepted ? `<span class="status-pill active">${escapeHtml(t("forumAcceptedBadge"))}</span>` : (me === topic.author || me === ADMIN_HANDLE ? `<button type="button" class="btn-mini-outline" style="padding:2px 7px;font-size:10px;" onclick="acceptForumReply('${escapeHtml(topic.id)}', '${escapeHtml(r.id)}')">${escapeHtml(t("forumAcceptReplyBtn"))}</button>` : "")}
             </div>
-          `).join("")
-        : `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:12px;">${escapeHtml(t("forumNoRepliesText"))}</div>`;
-    }
-    document.getElementById("forumTopicModal")?.classList.add("open");
-  }
+            <div style="line-height:1.5;">${escapeHtml(r.text || "")}</div>
+          </div>
+        `).join("")
+      : `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:10px;">${escapeHtml(t("forumNoRepliesText"))}</div>`;
 
-  function toggleForumPin(topicId) {
-    if (!isCurrentUserAdmin()) return;
-    const tp = forumTopics.find((tItem) => String(tItem.id) === String(topicId));
-    if (!tp) return;
-    tp.isPinned = !tp.isPinned;
-    saveForumTopics();
-    openForumTopicModal(topicId);
-    renderForumThreads();
-  }
-
-  function acceptForumReply(topicId, replyId) {
-    const me = getCurrentUserHandle();
-    const tp = forumTopics.find((tItem) => String(tItem.id) === String(topicId));
-    if (!tp || (!isCurrentUserAdmin() && normalizeHandle(tp.author) !== me)) return;
-    tp.replies = (tp.replies || []).map((r) => ({ ...r, accepted: String(r.id) === String(replyId) }));
-    saveForumTopics();
-    openForumTopicModal(topicId);
-    renderForumThreads();
+    if (!silentRefresh) document.getElementById("forumTopicModal").classList.add("open");
   }
 
   async function submitForumReply(event) {
     event.preventDefault();
     const me = getCurrentUserHandle();
-    if (!me) { alert("يرجى ربط حسابك أولاً لإضافة رد."); return; }
+    if (!me) { alert("يرجى ربط حسابك أولاً للرد."); return; }
     const input = document.getElementById("forumReplyInput");
     const text = (input?.value || "").trim();
     if (!text || !activeForumTopicId) return;
-    const tp = forumTopics.find((tItem) => String(tItem.id) === String(activeForumTopicId));
-    if (!tp) return;
 
-    if (!Array.isArray(tp.replies)) tp.replies = [];
-    tp.replies.push({ id: "RPL-" + Date.now(), author: me, text, accepted: false, createdAt: new Date().toISOString() });
-    saveForumTopics();
-
-    const author = normalizeHandle(tp.author || "");
-    if (author && author !== me) {
-      await triggerNotification({
-        recipientUsername: author, actorUsername: me, notifType: "community_reply",
-        title: `💬 رد جديد من @${me} في المنتدى`, body: `${tp.title}: ${text}`,
-        targetTab: "forum", referenceId: String(tp.id)
+    try {
+      const res = await fetch("/api/forum", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "add_reply", id: activeForumTopicId, author_username: me, text })
       });
-    }
-    input.value = "";
-    openForumTopicModal(tp.id);
-    renderForumThreads();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || "Failed to post reply");
+
+      const topic = forumTopicsCache.find((tp) => String(tp.id) === String(activeForumTopicId));
+      if (topic?.author && topic.author !== me) {
+        await triggerNotification({
+          recipientUsername: topic.author, actorUsername: me, notifType: "forum_reply",
+          title: `💬 رد جديد في المنتدى: ${topic.title}`, body: text.slice(0, 120),
+          targetTab: "forum", referenceId: topic.id
+        });
+      }
+      input.value = "";
+      await loadForumTopicsFromApi();
+    } catch (err) { alert(err.message || "تعذر إرسال الرد."); }
   }
 
-  // ===== التنقل والقوائم =====
+  async function acceptForumReply(topicId, replyId) {
+    const me = getCurrentUserHandle();
+    if (!me) return;
+    try {
+      const res = await fetch("/api/forum", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "accept_reply", id: topicId, reply_id: replyId, actor_username: me })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) await loadForumTopicsFromApi();
+    } catch (_) {}
+  }
+
+  async function toggleForumPin(topicId) {
+    const me = getCurrentUserHandle();
+    if (me !== ADMIN_HANDLE) return;
+    const topic = forumTopicsCache.find((tp) => String(tp.id) === String(topicId));
+    if (!topic) return;
+    try {
+      const res = await fetch("/api/forum", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "toggle_pin", id: topicId, is_pinned: !topic.isPinned, actor_username: me })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) await loadForumTopicsFromApi();
+    } catch (_) {}
+  }
+
+  // ===== التنقل والقائمة الجانبية والنوافذ =====
   function navigateTo(pageKey) {
+    if (pageKey === "auctions") { showAuctionsSoonNotice(); return; }
+    if (pageKey === "market") pageKey = "home";
     activePage = pageKey;
     document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
-    const target = document.getElementById(`page-${pageKey}`) || document.getElementById("page-home");
-    if (target) target.classList.add("active");
+    const targetPage = document.getElementById(`page-${pageKey}`) || document.getElementById("page-home");
+    targetPage.classList.add("active");
 
-    document.getElementById("backBtn").style.display = pageKey === "home" ? "none" : "inline-block";
+    const backBtn = document.getElementById("backBtn");
+    if (backBtn) backBtn.style.display = pageKey === "home" ? "none" : "inline-block";
+
     document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
     if (pageKey === "home") document.getElementById("nav-home")?.classList.add("active");
-    if (pageKey === "community") document.getElementById("nav-community")?.classList.add("active");
+    else if (pageKey === "community") document.getElementById("nav-community")?.classList.add("active");
 
     if (pageKey === "merchant") {
-      syncAdminVisibility();
-      loadMerchantProfileFromStorage();
-      loadMerchantOrdersAndSummary();
+      syncAdminVisibility(); loadMerchantProfileFromStorage(); renderMerchantProductsList();
+      renderMerchantKpis(); render30DaysSalesChart(); loadMerchantOrdersAndSummary();
     } else if (pageKey === "forum") {
-      renderForumThreads();
+      renderForumThreads(); loadForumTopicsFromApi();
     } else if (pageKey !== "home") {
       initSubpage(pageKey);
+      if (pageKey === "community") loadCommunityPostsFromApi();
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function closeModalById(modalId, event) {
+  function closeModalById(id, event) {
     if (event && event.target !== event.currentTarget) return;
-    document.getElementById(modalId)?.classList.remove("open");
-    if (modalId === "chatModal" && chatPollTimer) { clearInterval(chatPollTimer); chatPollTimer = null; }
+    document.getElementById(id)?.classList.remove("open");
+    if (id === "buyModal") { currentBuyingItem = null; refreshDeliveryAlerts(); }
   }
 
-  (function initNabtaSidebar() {
+  (function initNabtaDrawer() {
     const trigger = document.getElementById("nabta-menu-trigger");
     const drawer = document.getElementById("nabta-sidebar-drawer");
     const backdrop = document.getElementById("nabta-drawer-backdrop");
     const closeBtn = document.getElementById("nabta-sb-close");
-    if (!trigger || !drawer || !backdrop || !closeBtn) return;
+    if (!trigger || !drawer || !backdrop) return;
 
     const openDrawer = () => { syncAdminVisibility(); drawer.classList.add("open"); backdrop.classList.add("open"); drawer.setAttribute("aria-hidden", "false"); };
     const closeDrawer = () => { drawer.classList.remove("open"); backdrop.classList.remove("open"); drawer.setAttribute("aria-hidden", "true"); };
 
-    trigger.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); drawer.classList.contains("open") ? closeDrawer() : openDrawer(); });
-    closeBtn.addEventListener("click", closeDrawer);
+    trigger.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openDrawer(); });
+    closeBtn?.addEventListener("click", closeDrawer);
     backdrop.addEventListener("click", closeDrawer);
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && drawer.classList.contains("open")) closeDrawer(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
 
-    drawer.querySelectorAll(".nabta-sb-link").forEach((link) => {
-      if (link.dataset.external === "1") return;
+    drawer.querySelectorAll(".nabta-sb-link[data-route]").forEach((link) => {
       link.addEventListener("click", (e) => {
-        const route = link.dataset.route;
-        if (!route) return;
+        const route = link.getAttribute("data-route");
+        if (route === "admin") { if (!isCurrentUserAdmin()) { e.preventDefault(); closeDrawer(); return; } closeDrawer(); return; }
         e.preventDefault();
         closeDrawer();
-        if (route === "admin") {
-          if (!isCurrentUserAdmin()) { alert("هذه الصفحة مخصصة للإدارة فقط."); return; }
-          const url = new URL(link.getAttribute("href"), window.location.origin);
-          url.searchParams.set("lang", currentLang);
-          window.location.href = `${url.pathname}${url.search}`;
-          return;
-        }
-        if (route === "home" || route === "market") { navigateTo("home"); if (route === "market") document.getElementById("homeProductsSectionHeader")?.scrollIntoView({ behavior: "smooth" }); }
-        else if (route === "community") navigateTo("community");
-        else if (route === "forum") navigateTo("forum");
-        else if (route === "merchant") navigateTo("merchant");
+        navigateTo(route);
       });
     });
   })();
 
+  async function connectPiTestnet() {
+    const btn = document.getElementById("piConnectBtn");
+    const origLabel = btn ? btn.textContent : t("connectWallet");
+    if (btn) { btn.disabled = true; btn.textContent = "..."; }
+    try {
+      const auth = await ensurePiPaymentsAuth();
+      const username = normalizeHandle(auth?.username || "");
+      if (!username) throw new Error("لم يتم استلام اسم المستخدم من Pi.");
+
+      setCurrentUserHandle(username);
+      if (btn) { btn.textContent = t("connected"); btn.title = `${t("reconnect")} (@${username})`; }
+      syncAdminVisibility(); loadMerchantProfileFromStorage(); loadCartFromStorage();
+      await Promise.all([loadOrdersFromApi(), loadMerchantOrdersAndSummary(), loadUserNotifications(), loadCommunityPostsFromApi(), loadForumTopicsFromApi()]);
+      renderMerchantProductsList(); applyFilters();
+      await ensureWelcomeNotificationForUser(username);
+      await processPendingIncompletePayments();
+    } catch (err) {
+      if (btn) btn.textContent = origLabel;
+      alert(err?.message || "تعذر ربط محفظة Pi حالياً. تأكد من فتح التطبيق داخل Pi Browser.");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   // ===== التهيئة الأولية =====
-  loadCommunityPostsFromStorage();
-  loadForumTopics();
   applyLanguageUI();
   loadHomeBannersFromSupabase();
-  syncAdminVisibility();
   loadCartFromStorage();
+  renderDeliveryAddressManagers();
+  syncAdminVisibility();
   loadMerchantProfileFromStorage();
-  generateOrderQr();
   renderMerchantKpis();
   render30DaysSalesChart();
+  generateOrderQr();
   applyFilters();
   loadProductsFromApi();
   loadOrdersFromApi();
   loadMerchantOrdersAndSummary();
   loadUserNotifications();
+  loadCommunityPostsFromApi();
+  loadForumTopicsFromApi();
 </script>
 </body>
 </html>
