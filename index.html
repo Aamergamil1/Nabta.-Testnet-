@@ -2382,9 +2382,10 @@
 
   async function inspectOrdersSample(sellerHandle, authToken) {
     authToken = typeof authToken === "string" ? authToken : "";
+    const requestedSeller = String(sellerHandle || "").trim();
 
     const res = await fetch(
-      `/api/orders?seller=${encodeURIComponent(sellerHandle)}&role=seller`,
+      `/api/orders?seller=${encodeURIComponent(requestedSeller)}&role=seller`,
       {
         cache: "no-store",
         headers: authToken
@@ -2393,15 +2394,39 @@
       }
     );
 
+    const contentType = res.headers.get("content-type");
+    const text = await res.text();
+    let raw = null;
+    let parseError = null;
+
+    try {
+      raw = text ? JSON.parse(text) : null;
+    } catch (e) {
+      parseError = e?.message || "Invalid JSON";
+    }
+
+    const rawType = Array.isArray(raw) ? "array" : typeof raw;
+    const rawKeys =
+      raw && typeof raw === "object" && !Array.isArray(raw)
+        ? Object.keys(raw).slice(0, 15)
+        : [];
+
     if (!res.ok) {
       return {
         status: res.status,
         authSent: Boolean(authToken),
+        seller_requested: requestedSeller,
+        content_type: contentType,
+        raw_type: rawType,
+        raw_keys: rawKeys,
+        response_ok: raw?.ok ?? null,
+        response_view: raw?.view ?? null,
+        response_error: raw?.error ?? null,
+        response_details: raw?.details ?? null,
+        parse_error: parseError,
         note: "فشل الطلب؛ لم يتم تحليل البيانات."
       };
     }
-
-    const raw = await res.json();
 
     const rows = Array.isArray(raw)
       ? raw
@@ -2409,57 +2434,22 @@
         ? raw.orders
         : [];
 
-    const getItems = (r) =>
-      Array.isArray(r?.items)
-        ? r.items
-        : Array.isArray(r?.order_items)
-          ? r.order_items
-          : [];
-
-    const orderKeys = rows
-      .map(r => String(r?.order_id ?? r?.id ?? "").trim())
-      .filter(Boolean);
-
-    const uniqueOrderKeys = new Set(orderKeys).size;
-
-    const sample = rows.slice(0, 5).map((r, idx) => {
-      const items = getItems(r);
-
-      return {
-        sample_id: `SAMPLE-${idx + 1}`,
-        order_id_present: Boolean(r?.order_id || r?.id),
-        status: r?.status ?? null,
-        gross_amount: r?.gross_amount ?? null,
-        platform_fee: r?.platform_fee ?? null,
-        seller_amount: r?.seller_amount ?? null,
-        seller_payout: r?.seller_payout ?? null,
-        created_at: r?.created_at ?? null,
-        updated_at: r?.updated_at ?? null,
-        released_at: r?.released_at ?? null,
-        items_count: items.length,
-        items_financials: items.slice(0, 3).map(it => ({
-          gross_amount: it?.gross_amount ?? null,
-          platform_fee: it?.platform_fee ?? null,
-          seller_amount: it?.seller_amount ?? null,
-          seller_payout: it?.seller_payout ?? null,
-          seller_username_present: Boolean(it?.seller_username)
-        }))
-      };
-    });
-
     return {
       status: res.status,
       authSent: Boolean(authToken),
+      seller_requested: requestedSeller,
+      content_type: contentType,
+      raw_type: rawType,
+      raw_keys: rawKeys,
+      response_ok: raw?.ok ?? null,
+      response_view: raw?.view ?? null,
+      response_error: raw?.error ?? null,
+      response_details: raw?.details ?? null,
+      raw_is_array: Array.isArray(raw),
+      raw_has_orders_array: Array.isArray(raw?.orders),
+      parse_error: parseError,
       row_count: rows.length,
-      rows_with_order_id: orderKeys.length,
-      unique_order_count: uniqueOrderKeys,
-      duplicate_order_rows: Math.max(
-        0, orderKeys.length - uniqueOrderKeys
-      ),
-      rows_without_items: rows.filter(
-        r => getItems(r).length === 0
-      ).length,
-      sample
+      sample_keys: rows[0] ? Object.keys(rows[0]).slice(0, 12) : []
     };
   }
 
